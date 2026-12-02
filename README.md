@@ -6,7 +6,7 @@
 
 Günün eserini, bir soruyu ve bir şarkıyı buluşturan sakin bir dijital alan.
 
-[**Sofra’ya uğra ↗**](https://sofra-art.netlify.app) · [**Pinterest ↗**](https://tr.pinterest.com/sofravibes/) · [English](#english)
+[**Sofra’ya uğra ↗**](https://sofrart.tr) · [**Pinterest ↗**](https://tr.pinterest.com/sofravibes/) · [English](#english)
 
 [![Quality checks](https://github.com/Furkanfidanogl/sofra-art/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/Furkanfidanogl/sofra-art/actions/workflows/quality.yml)
 
@@ -69,7 +69,7 @@ Yorum, takma ad ve ilgili soru kelime listesi yerine bağlamıyla değerlendiril
 
 Tekrar gönderimler transaction ve istek kimliğiyle aynı yoruma bağlanır; sürüm denetimleri eşzamanlı editörlerin birbirinin değişikliğini ezmesini engeller. Editoryal AI yanıtları da isteği başlatan hesaba ve açık forma bağlıdır; hesap, sekme veya tarih değişirse eski öneri uygulanmaz.
 
-**Veri akışı:** otomatik değerlendirme için takma ad, yorum ve ilgili soru Gemini’ye gönderilebilir. Hesap e-postası ve UID bu model isteğine eklenmez; yorum metnine yazılan kişisel bilgiler yine metinle birlikte iletilebilir. Onaylanan takma ad ve yorum herkese görünür. Ayrıntılar: [Gizlilik ve verilerin](https://sofra-art.netlify.app/gizlilik/).
+**Veri akışı:** otomatik değerlendirme için takma ad, yorum ve ilgili soru Gemini’ye gönderilebilir. Hesap e-postası ve UID bu model isteğine eklenmez; yorum metnine yazılan kişisel bilgiler yine metinle birlikte iletilebilir. Onaylanan takma ad ve yorum herkese görünür. Ayrıntılar: [Gizlilik ve verilerin](https://sofrart.tr/gizlilik/).
 
 ## English
 
@@ -108,7 +108,7 @@ Moderation evaluates the nickname, comment and related question in context rathe
 
 Transactions and request IDs make comment retries idempotent, while version checks prevent concurrent editors from overwriting each other. Editorial AI responses are bound to the initiating account and form context; changing the account, tab or date invalidates a stale suggestion.
 
-**Data flow:** a nickname, comment and related question may be sent to Gemini for moderation. The account email and UID are not added to that request; personal information written inside the comment can still travel with its text. Approved nicknames and comments become public. See [Privacy and your data](https://sofra-art.netlify.app/gizlilik/) (Turkish).
+**Data flow:** a nickname, comment and related question may be sent to Gemini for moderation. The account email and UID are not added to that request; personal information written inside the comment can still travel with its text. Approved nicknames and comments become public. See [Privacy and your data](https://sofrart.tr/gizlilik/) (Turkish).
 
 ## Kod haritası · Code map
 

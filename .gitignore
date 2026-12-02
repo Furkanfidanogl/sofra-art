@@ -51,6 +51,10 @@ scratch/
 coverage/
 .nyc_output/
 
+# Local AI handoff
+/chat.md
+/gemini.md
+
 # OS & Editor
 .DS_Store
 Thumbs.db

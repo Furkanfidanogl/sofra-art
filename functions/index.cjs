@@ -30,8 +30,9 @@ const content=()=>service ||= createContentService({
   }),
 });
 const EXPECTED_APP_ID='1:449977598604:web:17dcbd3c9665e0413eb1a9';
+const ALLOWED_ORIGINS=['https://sofrart.tr'];
 const options={region:'europe-west1',serviceAccount:'sofra-runtime@sofra-512816.iam.gserviceaccount.com',enforceAppCheck:true,maxInstances:2,minInstances:0,
-  invoker:'public',concurrency:20,timeoutSeconds:30,memory:'256MiB',cors:['https://sofra-art.netlify.app']};
+  invoker:'public',concurrency:20,timeoutSeconds:30,memory:'256MiB',cors:ALLOWED_ORIGINS};
 
 function secured(name,kind,handler,extra={}) {
   return onCall({...options,...extra},async request=>{
@@ -71,7 +72,7 @@ exports.getArtwork=secured('getArtwork','admin',async(_,data)=>{
 // Publication gateway: only the sanitized image of a currently published work.
 // Storage stays private. No asset ID, draft preview or download token is public.
 exports.publicArtwork=onRequest({region:'europe-west1',serviceAccount:options.serviceAccount,invoker:'public',
-  maxInstances:2,minInstances:0,timeoutSeconds:30,memory:'256MiB',cors:['https://sofra-art.netlify.app']},async(req,res)=>{
+  maxInstances:2,minInstances:0,timeoutSeconds:30,memory:'256MiB',cors:ALLOWED_ORIGINS},async(req,res)=>{
   res.set('Cache-Control','no-store');res.set('X-Content-Type-Options','nosniff');
   if(!['GET','HEAD'].includes(req.method)){res.status(405).set('Allow','GET, HEAD').end();return;}
   try {

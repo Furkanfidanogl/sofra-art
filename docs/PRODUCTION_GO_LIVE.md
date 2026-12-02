@@ -2,7 +2,7 @@
 
 Bu belge güncel kabul kapsamını özetler; geliştirme günlüğü veya eksiksiz güvenlik sertifikası değildir. / This is a concise acceptance record, not a development diary or universal security certification.
 
-Canlı adres / Live site: **https://sofra-art.netlify.app**
+Canlı adres / Live site: **https://sofrart.tr**
 
 ## Teknik kontroller
 

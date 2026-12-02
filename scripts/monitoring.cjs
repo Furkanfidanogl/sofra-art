@@ -28,7 +28,7 @@ async function main() {
     if (!check) check = (await monitor.post(`${base}/uptimeCheckConfigs`, {
       displayName: 'Sofra public homepage', timeout: '10s', period: '300s',
       selectedRegions: ['EUROPE', 'USA', 'ASIA_PACIFIC'],
-      monitoredResource: { type: 'uptime_url', labels: { project_id: projectId, host: 'sofra-art.netlify.app' } },
+      monitoredResource: { type: 'uptime_url', labels: { project_id: projectId, host: 'sofrart.tr' } },
       httpCheck: { path: '/', port: 443, useSsl: true, validateSsl: true, requestMethod: 'GET', acceptedResponseStatusCodes: [{ statusValue: 200 }] },
       contentMatchers: [{ content: 'Sofra Art', matcher: 'CONTAINS_STRING' }]
     })).body;
