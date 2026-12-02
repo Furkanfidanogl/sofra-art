@@ -6,7 +6,7 @@
 
 Günün eserini, bir soruyu ve bir şarkıyı buluşturan sakin bir dijital alan.
 
-[**Sofra’ya uğra ↗**](https://sofrart.tr) · [**Pinterest ↗**](https://tr.pinterest.com/sofravibes/) · [English](#english)
+[**Sofra’ya uğra ↗**](https://sofrart.tr) · [**Pinterest ↗**](https://tr.pinterest.com/SofraVibes/) · [English](#english)
 
 [![Quality checks](https://github.com/Furkanfidanogl/sofra-art/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/Furkanfidanogl/sofra-art/actions/workflows/quality.yml)
 
@@ -44,20 +44,20 @@ Ziyaretçi deneyiminin arkasında, içeriklerin taslak olarak hazırlandığı v
 | Sunucu / Server | Node.js 22, Firebase Cloud Functions v2 |
 | Veri / Data | Cloud Firestore, transactions, indexes, private Cloud Storage |
 | Yapay zekâ / AI | Google Gemini **`gemini-3.5-flash-lite`** |
-| Yayın / Delivery | Netlify, responsive WebP images, self-hosted WOFF2 fonts |
+| Yayın / Delivery | `sofrart.tr`, Netlify CDN & DNS (TLSv1.3), responsive WebP images, self-hosted WOFF2 fonts |
 | Kalite / Quality | Node.js test runner, Firebase Emulator Suite, GitHub Actions, dependency audits, publication and asset checks |
 
 ## Mimari
 
 ```mermaid
 flowchart LR
-    U[Ziyaretçi] --> W[Netlify · Web arayüzü]
-    W --> A[Firebase Auth ve App Check]
-    A --> F[Cloud Functions · doğrulama ve yetki]
-    F --> D[(Özel Firestore)]
-    F --> S[(Özel Storage)]
-    F --> G[Gemini · moderasyon ve taslak]
-    W --> P[Yayınlanmış görsel geçidi]
+    U["Ziyaretçi"] --> W["sofrart.tr<br/>Netlify CDN · TLS"]
+    W --> A["Firebase Auth<br/>App Check"]
+    A --> F["Cloud Functions v2<br/>Yetki ve doğrulama"]
+    F --> D[("Özel Firestore")]
+    F --> S[("Özel Storage")]
+    F --> G["Google Gemini<br/>Moderasyon ve taslak"]
+    W --> P["Görsel geçidi<br/>Yalnız yayındaki eser"]
     P --> S
 ```
 
@@ -90,13 +90,13 @@ The public experience is backed by an editorial workspace. Content starts privat
 
 ```mermaid
 flowchart LR
-    U[Visitor] --> W[Netlify · Web interface]
-    W --> A[Firebase Auth and App Check]
-    A --> F[Cloud Functions · validation and authorization]
-    F --> D[(Private Firestore)]
-    F --> S[(Private Storage)]
-    F --> G[Gemini · moderation and drafts]
-    W --> P[Published image gateway]
+    U["Visitor"] --> W["sofrart.tr<br/>Netlify CDN · TLS"]
+    W --> A["Firebase Auth<br/>App Check"]
+    A --> F["Cloud Functions v2<br/>Auth and validation"]
+    F --> D[("Private Firestore")]
+    F --> S[("Private Storage")]
+    F --> G["Google Gemini<br/>Moderation and drafts"]
+    W --> P["Image gateway<br/>Published works only"]
     P --> S
 ```
 
