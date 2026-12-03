@@ -4,7 +4,7 @@ import {pageTemplate} from '../src/page-template.js';
 import {daily,artworks} from '../src/content.js';
 test('the shared public shell contains visible first-paint content and working anchor targets without private account state',()=>{
   const html=pageTemplate({d:daily,art:artworks[0],account:{loading:true,label:''},dateLabel:'BİRAZ DUR.'});
-  assert.match(html,/<h1>Biraz dur\./);assert.match(html,/id="night"/);assert.match(html,/id="library"/);
+  assert.match(html,/<h1>Biraz dur\./);assert.match(html,/id="gece-masasi"/);assert.match(html,/id="kutuphane"/);assert.match(html,/id="gunun-dozu"/);assert.match(html,/id="okuma"/);
   assert.match(html,/srcset=/);assert.equal((html.match(/<h1>/g)||[]).length,1);
   assert.doesNotMatch(html,/fatihfidanogl|Furkan|admin-dialog|Bearer /);
 });

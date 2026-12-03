@@ -31,7 +31,7 @@ let artworkId=null;
 let artworkEditor=null;
 let selectedAsset=null;
 let commentStatus='pending';
-let forcedOriginal=false;
+let publicLoaded=!backendEnabled();
 let currentMood = 'all';
 let savedOnly = false;
 let currentArtId = null;
@@ -82,8 +82,10 @@ async function refreshPublic(id,updateDaily=false) {
   remoteComments.set(id,value.comments);
   remotePending=remotePending.filter(c=>c.artId!==id || !value.comments.some(approved=>approved.id===c.id));
   if(updateDaily){
+    const wasLoaded=publicLoaded;
+    publicLoaded=true;
     const dayChanged=tableKey!==(value.tableKey || 'legacy');
-    const contentChanged=dayChanged || JSON.stringify(remoteDaily)!==JSON.stringify(value.daily) || JSON.stringify(catalog)!==JSON.stringify(value.artworks || [...artworks]);
+    const contentChanged=!wasLoaded || dayChanged || JSON.stringify(remoteDaily)!==JSON.stringify(value.daily) || JSON.stringify(catalog)!==JSON.stringify(value.artworks || [...artworks]);
     tableKey=value.tableKey || 'legacy';remoteDaily=value.daily;catalog=value.artworks || [...artworks];catalogCursor=value.catalogCursor;
     if(dayChanged){remotePending=remotePending.filter(c=>c.artId!=='table');remoteComments.set('table',id==='table'?value.comments:[]);}
     displayedDay=value.serverDate || dayKey();
@@ -105,7 +107,7 @@ function render() {
   const d = getDaily();
   const art = getArt(d.artwork);
   const account = accountPresentation(session);
-  document.querySelector('#app').innerHTML = pageTemplate({d,art,account,dateLabel:todayDate().toLocaleUpperCase('tr'),playing,savedOnly,savedCount:demo.saved.length,currentMood,backend:backendEnabled(),defaultQuestion});
+  document.querySelector('#app').innerHTML = pageTemplate({d,art,account,dateLabel:todayDate().toLocaleUpperCase('tr'),playing,savedOnly,savedCount:demo.saved.length,currentMood,backend:backendEnabled(),dailyLoading:backendEnabled()&&!publicLoaded,defaultQuestion});
   renderTable(); renderGallery();imageLoading.refresh();
 }
 
@@ -215,24 +217,24 @@ function toggleSave(id) {
 }
 
 function renderPlayer() {
-  const selected=getDaily();
-  const d=forcedOriginal && selected.spotifyUrl?{...daily}:selected;
   const root=document.querySelector('#player-root');
+  if(!publicLoaded){root.dataset.spotify='';root.innerHTML='';return;}
+  const d=getDaily();
   const spotify=spotifyTrackUrl(d.spotifyUrl);
-  if(spotify && !forcedOriginal){
+  if(spotify){
     audio.pause();
     const playerKey=spotifyAllowed?spotify:`blocked:${spotify}`;
     if(root.dataset.spotify===playerKey)return;
     root.dataset.spotify=playerKey;
-    if(!spotifyAllowed){root.innerHTML=`<aside class="spotify-player spotify-consent" aria-label="Günün şarkısı"><div><strong>${esc(d.songTitle)}</strong><p>Spotify oynatıcısı yüklenince Spotify cihaz ve bağlantı bilgilerini alabilir. Seçimin bu tarayıcıda hatırlanır. <a href="/gizlilik/">Gizlilik</a></p></div><div><button class="btn" data-action="spotify-allow">Spotify oynatıcısını yükle</button><button data-action="original-audio">Sofra kaydını dinle</button><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">Spotify’da aç ↗</a></div></aside>`;return;}
-    root.innerHTML=`<aside class="spotify-player" aria-label="Günün Spotify seçkisi"><iframe title="Günün Spotify seçkisi" src="${esc(spotify.replace('open.spotify.com/','open.spotify.com/embed/'))}?theme=0" width="100%" height="80" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">Spotify’da aç ↗</a><button data-action="original-audio">Sofra kaydını dinle</button></div></aside>`;return;
+    if(!spotifyAllowed){root.innerHTML=`<aside class="spotify-player spotify-consent" aria-label="Günün şarkısı"><div><strong>${esc(d.songTitle)}</strong><p>Spotify oynatıcısı yüklenince Spotify cihaz ve bağlantı bilgilerini alabilir. Seçimin bu tarayıcıda hatırlanır. <a href="/gizlilik/">Gizlilik</a></p></div><div><button class="btn" data-action="spotify-allow">Spotify oynatıcısını yükle</button><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">Spotify’da aç ↗</a></div></aside>`;return;}
+    root.innerHTML=`<aside class="spotify-player" aria-label="Günün Spotify seçkisi"><iframe title="Günün Spotify seçkisi" src="${esc(spotify.replace('open.spotify.com/','open.spotify.com/embed/'))}?theme=0" width="100%" height="80" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">Spotify’da aç ↗</a></div></aside>`;return;
   }
   root.dataset.spotify='';
 
   document.querySelector('#player-root').innerHTML=`<aside class="player ${playing?'playing':''}" aria-label="Günün müzik oynatıcısı"><div class="player-track"><img class="player-cover" src="${imageSource('/images/moon-terrace.webp')}" ${imageAttributes('/images/moon-terrace.webp','48px')} alt="Akşam Aralığı kapak görseli" decoding="async" width="48" height="48" /><div><p class="song-title">${esc(d.songTitle)}</p><p>${esc(d.songArtist)} <span aria-hidden="true">·</span> Günün şarkısı</p></div></div><div class="player-controls"><button class="icon-button" data-action="restart" aria-label="Şarkıyı başa al">${icon('prev')}</button><button class="play-main" data-action="play" aria-label="${playing?'Şarkıyı duraklat':'Şarkıyı oynat'}">${icon(playing?'pause':'play')}</button></div><div class="player-progress"><span class="player-time" id="elapsed">0:00</span><input class="range" id="seek" type="range" min="0" max="100" value="0" step=".1" aria-label="Şarkıda ilerle" /><span class="track-context"><span class="audio-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SOFRA SESSIONS</span><button class="volume-button" data-action="mute" aria-label="Sesi kapat">${icon(audio.muted?'mute':'sound')}</button></div></aside>`;
 }
 async function togglePlay() {
-  if(getDaily().spotifyUrl && !forcedOriginal){document.querySelector('.spotify-player')?.scrollIntoView({block:'nearest'});toast('Müziği alttaki Spotify oynatıcısından başlatabilirsin.');return;}
+  if(spotifyTrackUrl(getDaily().spotifyUrl)){document.querySelector('.spotify-player')?.scrollIntoView({block:'nearest'});toast('Müziği alttaki Spotify oynatıcısından başlatabilirsin.');return;}
   try { if(audio.paused)await audio.play();else audio.pause(); }
   catch { toast('Müzik açılamadı. Birazdan oynat düğmesine yeniden dokun.'); }
 }
@@ -300,7 +302,7 @@ function showAccount() {
 }
 
 function showMusicSettings(){
-  renderDialog('#account-dialog',`<div class="account-body"><h2>Müzik tercihlerin</h2><p>Spotify oynatıcısı isteğe bağlıdır. İzin vermediğinde bu site Spotify iframe’i yüklemez. Sofra’nın özgün kaydını her zaman dinleyebilirsin.</p><p>Şu an Spotify oynatıcısı: <strong>${spotifyAllowed?'izinli':'kapalı'}</strong>. İzin vermek otomatik müzik başlatmaz.</p><div class="account-buttons"><button class="btn" data-action="spotify-allow">Spotify’a izin ver</button><button class="btn" data-action="spotify-deny">Spotify iznini kaldır</button><a class="text-link" href="/gizlilik/">Gizlilik ve verilerin</a></div></div>`,'music-settings',true);
+  renderDialog('#account-dialog',`<div class="account-body"><h2>Müzik tercihlerin</h2><p>Spotify oynatıcısı isteğe bağlıdır. İzin vermediğinde bu site Spotify iframe’i yüklemez; günün şarkısını doğrudan Spotify’da açabilirsin. Günün Spotify seçkisi olmayan günlerde Sofra’nın özgün kaydı çalar.</p><p>Şu an Spotify oynatıcısı: <strong>${spotifyAllowed?'izinli':'kapalı'}</strong>. İzin vermek otomatik müzik başlatmaz.</p><div class="account-buttons"><button class="btn" data-action="spotify-allow">Spotify’a izin ver</button><button class="btn" data-action="spotify-deny">Spotify iznini kaldır</button><a class="text-link" href="/gizlilik/">Gizlilik ve verilerin</a></div></div>`,'music-settings',true);
 }
 
 function returnAfterSignIn() {
@@ -410,15 +412,15 @@ document.addEventListener('click',async e=>{
   if(action==='save')toggleSave(id);
   if(action==='save-detail'){toggleSave(id);b.innerHTML=`${icon('bookmark')} ${demo.saved.includes(id)?'Kaydedildi':'Sonraya sakla'}`;b.classList.toggle('btn-primary',demo.saved.includes(id));}
   if(action==='filter'){currentMood=id;renderGallery();}
-  if(action==='saved'){savedOnly=!savedOnly;currentMood='all';renderGallery();document.querySelector('#library').scrollIntoView({behavior:'smooth'});}
+  if(action==='saved'){savedOnly=!savedOnly;currentMood='all';renderGallery();document.querySelector('#kutuphane').scrollIntoView({behavior:'smooth'});}
   if(action==='menu'){const open=document.body.classList.toggle('mobile-nav-open');b.setAttribute('aria-expanded',open);}
-  if(action==='play'){if(getDaily().spotifyUrl && !b.closest('.player')){forcedOriginal=false;renderPlayer();toast('Müziği alttaki Spotify oynatıcısından başlatabilirsin.');}else await togglePlay();}
+  if(action==='play'){if(spotifyTrackUrl(getDaily().spotifyUrl)){renderPlayer();toast('Müziği alttaki Spotify oynatıcısından başlatabilirsin.');}else await togglePlay();}
   if(action==='restart'){audio.currentTime=0;toast('Acele yok, baştan dinleyelim.');}
   if(action==='mute'){audio.muted=!audio.muted;b.innerHTML=icon(audio.muted?'mute':'sound');b.setAttribute('aria-label',audio.muted?'Sesi aç':'Sesi kapat');}
   if(action==='quiz')showQuiz();
   if(action==='quiz-answer'){quizAnswers.push(id);renderQuiz();}
   if(action==='quiz-back'){quizAnswers.pop();renderQuiz();}
-  if(action==='quiz-discover'){document.querySelector('#quiz-dialog').close();currentMood=id;savedOnly=false;renderGallery();document.querySelector('#library').scrollIntoView({behavior:'smooth'});}
+  if(action==='quiz-discover'){document.querySelector('#quiz-dialog').close();currentMood=id;savedOnly=false;renderGallery();document.querySelector('#kutuphane').scrollIntoView({behavior:'smooth'});}
   if(action==='account')showAccount();
   if(action==='google'){
     if(authBusy || session.loading)return;
@@ -482,9 +484,8 @@ document.addEventListener('click',async e=>{
   if(action==='ai-draft'){await editorialCtrl.onDraftClick(b.dataset);return;}
   if(action==='admin')showAdmin();
   if(action==='admin-tab'){viewRevision++;rememberEditor();showAdmin(id,backendEnabled()&&!adminSnapshot);}
-  if(action==='original-audio'){forcedOriginal=true;renderPlayer();togglePlay();}
-  if(action==='spotify-allow'){spotifyAllowed=true;saveSpotifyPreference(browserStorage,true);forcedOriginal=false;renderPlayer();if(document.querySelector('#account-dialog[open]')?.dataset.view==='music-settings')showMusicSettings();toast('Spotify iznin kaydedildi. Tercihini sayfanın altından değiştirebilirsin.');}
-  if(action==='spotify-deny'){spotifyAllowed=false;saveSpotifyPreference(browserStorage,false);renderPlayer();if(document.querySelector('#account-dialog[open]')?.dataset.view==='music-settings')showMusicSettings();toast('Spotify oynatıcısı kapatıldı. Sofra kaydını dinlemeye devam edebilirsin.');}
+  if(action==='spotify-allow'){spotifyAllowed=true;saveSpotifyPreference(browserStorage,true);renderPlayer();if(document.querySelector('#account-dialog[open]')?.dataset.view==='music-settings')showMusicSettings();toast('Spotify iznin kaydedildi. Tercihini sayfanın altından değiştirebilirsin.');}
+  if(action==='spotify-deny'){spotifyAllowed=false;saveSpotifyPreference(browserStorage,false);renderPlayer();if(document.querySelector('#account-dialog[open]')?.dataset.view==='music-settings')showMusicSettings();toast('Spotify oynatıcısı kapatıldı. Günün şarkısını istersen Spotify’da açabilirsin.');}
   if(action==='spotify-settings')showMusicSettings();
   if(action==='gallery-more'){
     if(!catalogCursor)return;b.disabled=true;
@@ -568,7 +569,7 @@ document.addEventListener('click',async e=>{
         toast('Not bu cihazda görünür hâle getirildi.');
       }
     }}
-  if(action==='share-art'){try{const url=new URL(location.href);url.hash=`art-${id}`;await navigator.clipboard.writeText(url.href);toast('Bu eserin bağlantısı kopyalandı.');}catch{toast('Bağlantı kopyalanamadı. Adres çubuğundan paylaşabilirsin.');}}
+  if(action==='share-art'){try{const url=new URL(location.href);url.hash=`eser-${id}`;await navigator.clipboard.writeText(url.href);toast('Bu eserin bağlantısı kopyalandı.');}catch{toast('Bağlantı kopyalanamadı. Adres çubuğundan paylaşabilirsin.');}}
   if(action==='about')openDialog('#account-dialog',`<div class="account-body about-body"><div class="brand">${brand}</div><h2>Küçük bir dijital sığınak.</h2><p>Dışarısı biraz bekleyebilir. Burada bir resimde oyalanabilir, bir şarkının içinde kalabilir, birkaç satırla kendine dönebilirsin.</p><div class="notice">Sofra, günün gürültüsüne küçük bir ara. Merak ettiğin bir kapıyı aç, sana iyi geleni yanında tut. Bir yere yetişmen gerekmiyor; burada biraz durman yeter.</div><button class="btn about-return" data-action="close">Sofraya dön ${icon('arrow')}</button></div>`,'about');
 });
 
@@ -638,7 +639,7 @@ document.addEventListener('submit',async e=>{
     const setBusy=busy=>{
       const f=document.querySelector('[data-form="upload"]');if(!f)return;
       const button=f.querySelector('[type="submit"]');button.disabled=busy;button.setAttribute('aria-busy',String(busy));
-      button.innerHTML=busy?'<span class="button-spinner" aria-hidden="true"></span> Yükleniyor…':'Görseli ekle';
+      button.innerHTML=busy?'<span class="button-spinner" aria-hidden="true"></span> Yükleniyor…':'Yükle ve eser bilgilerini yaz →';
       f.querySelector('[type="file"]').disabled=busy;
     };
     setBusy(true);
@@ -646,8 +647,10 @@ document.addEventListener('submit',async e=>{
       const result=await uploadArtwork(file,currentUploadId);
       if(user?.uid!==uid)return;
       pendingUpload=null;
-      if(sameView(revision,uid))selectedAsset=result.id;
-      if(sameView(revision,uid) && isAdmin() && document.querySelector('#admin-dialog[open]')){await showAdmin(currentAdminTab);toast('Görselin güvenle eklendi.');}
+      if(sameView(revision,uid)){
+        selectedAsset=result.id;artworkId=null;artworkEditor=null;
+      }
+      if(sameView(revision,uid) && isAdmin() && document.querySelector('#admin-dialog[open]')){await showAdmin('gallery',true);toast('Görselin güvenle yüklendi ve seçildi. Bilgileri doldurup hemen paylaşabilirsin.');}
     }
     catch(error){if(user?.uid===uid)toast(backendErrorMessage(error));}
     finally {uploadBusy=false;setBusy(false);}
@@ -655,11 +658,28 @@ document.addEventListener('submit',async e=>{
   if(form.dataset.form==='artwork'){
     if(!isAdmin())return;
     rememberEditor();const revision=viewRevision,uid=user.uid;
+    const makeDaily=e.submitter?.name==='publishDaily';
+    const shouldPublish=e.submitter?.name==='publish' || makeDaily;
     const buttons=[...form.querySelectorAll('[type="submit"]')];buttons.forEach(b=>b.disabled=true);
-    try{const result=await manageContent({operation:e.submitter?.name==='publish'?'publishArtwork':'saveArtwork',...(form.dataset.id?{id:form.dataset.id}:{}),version:Number(form.dataset.version),artwork:artworkEditor});
+    try{const result=await manageContent({operation:shouldPublish?'publishArtwork':'saveArtwork',...(form.dataset.id?{id:form.dataset.id}:{}),version:Number(form.dataset.version),artwork:artworkEditor});
       if(user?.uid!==uid)return;
       if(sameView(revision,uid)){artworkId=result.id;artworkEditor=null;}
-      await refreshOpenAdmin(revision,uid);await refreshPublic('table',true);toast(result.status==='published'?'Eser galeriye yayınlandı.':'Eser taslağı kaydedildi.');
+      let dailyNotice=result.status==='published'?'Eser galeriye yayınlandı.':'Eser taslağı kaydedildi.';
+      if(makeDaily && result.status==='published'){
+        await new Promise(resolve=>setTimeout(resolve,600));
+        if(user?.uid!==uid)return;
+        const base=adminSnapshot?.daily || adminSnapshot?.legacyDaily || getDaily();
+        const nextDaily={quote:String(base.quote||daily.quote).trim(),question:String(base.question||defaultQuestion).trim(),artwork:result.id,songTitle:String(base.songTitle||daily.songTitle).trim()};
+        const track=spotifyTrackUrl(base.spotifyUrl||'');
+        if(track)nextDaily.spotifyUrl=track;
+        try{
+          await manageContent({operation:'publishDaily',daily:nextDaily,version:Number(adminSnapshot?.version||0)});
+          dailyNotice='Eser galeriye yayınlandı ve Günün Eseri olarak seçildi.';
+        }catch{
+          dailyNotice='Eser galeriye yayınlandı; ancak Günün Eseri güncellenemedi. Günün sofrası sekmesinden seçebilirsin.';
+        }
+      }
+      await refreshOpenAdmin(revision,uid);await refreshPublic('table',true);toast(dailyNotice);
     }catch(error){toast(backendErrorMessage(error));buttons.forEach(b=>b.disabled=false);}
   }
   if(form.dataset.form==='daily'){
@@ -678,7 +698,6 @@ document.addEventListener('submit',async e=>{
       await manageContent({operation,...(operation==='unschedulePackage'?{}:{daily:value}),version:Number(form.dataset.version),...(date?{date}:{})});
       if(user?.uid!==uid)return;
       if(sameView(revision,uid))adminEditor=null;
-      forcedOriginal=false;
       await refreshOpenAdmin(revision,uid);await refreshPublic('table',true);
       toast(operation==='schedulePackage'?'Günün sofrası için yayın planlandı.':operation==='unschedulePackage'?'Yayın planı kaldırıldı.':operation==='publishDaily'?'Günün sofrası yayınlandı.':'Taslağın kaydedildi.');
     }catch(error){toast(backendErrorMessage(error));buttons.forEach(b=>b.disabled=false);}
@@ -687,7 +706,7 @@ document.addEventListener('submit',async e=>{
 });
 
 function handleHash(){
-  const match=location.hash.match(/^#art-([a-zA-Z0-9_-]+)$/);
+  const match=location.hash.match(/^#(?:eser|art)-([a-zA-Z0-9_-]+)$/);
   if(match){showArt(match[1]);return;}
   // Back/forward away from a shared artwork must also dismiss its modal.
   // Invalidate any artwork request still in flight before it can reopen it.
@@ -701,6 +720,7 @@ setInterval(()=>{if(dayKey()!==displayedDay){if(backendEnabled())refreshPublic('
 document.addEventListener('visibilitychange',()=>{if(!document.hidden && backendEnabled())refreshPublic('table',true).catch(()=>{});});
 render();renderPlayer();handleHash();
 refreshPublic('table',true).then(()=>{if(!document.querySelector('dialog[open]'))handleHash();}).catch(error=>{
+  if(!publicLoaded){publicLoaded=true;render();renderPlayer();}
   if(typeof error?.code==='string' && /^(functions|appCheck)\/[a-z-]+$/.test(error.code))console.warn('Sofra content connection',error.code);
   toast('Günün sofrasına bağlanamadık. Birazdan yeniden deneyebilirsin.');
 });

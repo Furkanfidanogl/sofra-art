@@ -16,16 +16,26 @@ test('browser configuration evaluates without a Node process global', () => {
   assert.equal(vm.runInNewContext(`${prefix}\nauthConfigured()`,{}),false);
 });
 
-test('the real Spotify renderer creates no external iframe before opt-in or after revocation', () => {
+test('the real Spotify renderer creates no external iframe before opt-in or after revocation, hides fallback while loading or when Spotify is active, and plays Sofra recording only when no Spotify track is set', () => {
   const source=fs.readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
   const renderer=source.slice(source.indexOf('function renderPlayer()'),source.indexOf('async function togglePlay()'));
   const root={dataset:{},innerHTML:''};
-  const context={imageSource,imageAttributes,document:{querySelector:()=>root},getDaily:()=>({spotifyUrl:'https://open.spotify.com/track/6qqdFWe7C4LsBjWbXQdsHA',songTitle:'Seçilen şarkı'}),audio:{pause(){}},esc:s=>s,spotifyTrackUrl:s=>s,forcedOriginal:false,spotifyAllowed:false};
+  let currentDaily={spotifyUrl:'https://open.spotify.com/track/6qqdFWe7C4LsBjWbXQdsHA',songTitle:'Seçilen şarkı',songArtist:'Sofra Sessions'};
+  const context={imageSource,imageAttributes,document:{querySelector:()=>root},getDaily:()=>currentDaily,audio:{pause(){},muted:false},icon:()=>'',playing:false,esc:s=>s,spotifyTrackUrl:s=>s||null,publicLoaded:false,spotifyAllowed:false};
   vm.createContext(context);vm.runInContext(renderer+';renderPlayer()',context);
+  assert.equal(root.innerHTML,'','Player must stay hidden before live daily content resolves');
+  context.publicLoaded=true;vm.runInContext('renderPlayer()',context);
   assert.equal(root.innerHTML.includes('<iframe'),false);
   assert.match(root.innerHTML,/Spotify oynatıcısını yükle/);
-  context.spotifyAllowed=true;vm.runInContext('renderPlayer()',context);assert.match(root.innerHTML,/<iframe/);
+  assert.equal(root.innerHTML.includes('Sofra kaydını dinle'),false);
+  context.spotifyAllowed=true;vm.runInContext('renderPlayer()',context);
+  assert.match(root.innerHTML,/<iframe/);
+  assert.equal(root.innerHTML.includes('Sofra kaydını dinle'),false);
   context.spotifyAllowed=false;vm.runInContext('renderPlayer()',context);assert.equal(root.innerHTML.includes('<iframe'),false);
+  currentDaily={spotifyUrl:'',songTitle:'Akşam Aralığı',songArtist:'Sofra Sessions'};
+  vm.runInContext('renderPlayer()',context);
+  assert.match(root.innerHTML,/SOFRA SESSIONS/);
+  assert.match(root.innerHTML,/Akşam Aralığı/);
 });
 
 test('account erasure requires recent identity and cannot remove the administrator', () => {

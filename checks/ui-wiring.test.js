@@ -57,9 +57,11 @@ test('in-place dialog rendering preserves the shared live feedback element',()=>
 
 test('artwork hash navigation closes the modal on Back and invalidates an in-flight open',()=>{
   const dialog={open:true};let shown=null,closed=0;
-  const sandbox={location:{hash:'#art-moon'},currentArtId:'moon',viewRevision:1,showArt:id=>shown=id,document:{querySelector:()=>dialog},closeDialog:()=>{closed++;dialog.open=false;}};
+  const sandbox={location:{hash:'#eser-moon'},currentArtId:'moon',viewRevision:1,showArt:id=>shown=id,document:{querySelector:()=>dialog},closeDialog:()=>{closed++;dialog.open=false;}};
   vm.createContext(sandbox);vm.runInContext(section('function handleHash()',"window.addEventListener('hashchange'")+ ';handleHash()',sandbox);
   assert.equal(shown,'moon');assert.equal(closed,0);
-  sandbox.location.hash='#library';vm.runInContext('handleHash()',sandbox);
+  sandbox.location.hash='#kutuphane';vm.runInContext('handleHash()',sandbox);
   assert.equal(closed,1);assert.equal(dialog.open,false);assert.equal(sandbox.viewRevision,2);
+  shown=null;sandbox.location.hash='#art-moon';vm.runInContext('handleHash()',sandbox);
+  assert.equal(shown,'moon');
 });
