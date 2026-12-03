@@ -573,7 +573,14 @@ document.addEventListener('click',async e=>{
   if(action==='about')openDialog('#account-dialog',`<div class="account-body about-body"><div class="brand">${brand}</div><h2>Küçük bir dijital sığınak.</h2><p>Dışarısı biraz bekleyebilir. Burada bir resimde oyalanabilir, bir şarkının içinde kalabilir, birkaç satırla kendine dönebilirsin.</p><div class="notice">Sofra, günün gürültüsüne küçük bir ara. Merak ettiğin bir kapıyı aç, sana iyi geleni yanında tut. Bir yere yetişmen gerekmiyor; burada biraz durman yeter.</div><button class="btn about-return" data-action="close">Sofraya dön ${icon('arrow')}</button></div>`,'about');
 });
 
-document.addEventListener('click',e=>{if(e.target.closest('.nav a')){document.body.classList.remove('mobile-nav-open');document.querySelector('[data-action="menu"]')?.setAttribute('aria-expanded','false');}});
+document.addEventListener('click',e=>{
+  if(e.target.closest('.nav a')){document.body.classList.remove('mobile-nav-open');document.querySelector('[data-action="menu"]')?.setAttribute('aria-expanded','false');}
+  if(e.target.closest('a[href="#anasayfa"]')){
+    e.preventDefault();
+    if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+});
 document.addEventListener('submit',async e=>{
   const form=e.target;if(!form.dataset.form)return;e.preventDefault();
   const data=new FormData(form);
@@ -705,7 +712,20 @@ document.addEventListener('submit',async e=>{
 
 });
 
+function resetInitialPosition(){
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
+  const navType=performance.getEntriesByType?.('navigation')?.[0]?.type;
+  const isArtHash=/^#(?:eser|art)-([a-zA-Z0-9_-]+)$/.test(location.hash);
+  if(location.hash==='#anasayfa' || (navType==='reload' && location.hash && !isArtHash)){
+    history.replaceState(null,'',location.pathname+location.search);
+  }
+  if(!isArtHash && (navType==='reload' || !location.hash || location.hash==='#anasayfa'))window.scrollTo(0,0);
+}
 function handleHash(){
+  if(location.hash==='#anasayfa'){
+    history.replaceState(null,'',location.pathname+location.search);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
   const match=location.hash.match(/^#(?:eser|art)-([a-zA-Z0-9_-]+)$/);
   if(match){showArt(match[1]);return;}
   // Back/forward away from a shared artwork must also dismiss its modal.
@@ -718,6 +738,7 @@ window.addEventListener('hashchange',handleHash);
 // Request-time server resolution also works when the site was closed at midnight.
 setInterval(()=>{if(dayKey()!==displayedDay){if(backendEnabled())refreshPublic('table',true).catch(()=>{});else{displayedDay=dayKey();render();}}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden && backendEnabled())refreshPublic('table',true).catch(()=>{});});
+resetInitialPosition();
 render();renderPlayer();handleHash();
 refreshPublic('table',true).then(()=>{if(!document.querySelector('dialog[open]'))handleHash();}).catch(error=>{
   if(!publicLoaded){publicLoaded=true;render();renderPlayer();}

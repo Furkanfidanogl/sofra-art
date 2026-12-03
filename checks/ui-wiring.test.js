@@ -56,12 +56,37 @@ test('in-place dialog rendering preserves the shared live feedback element',()=>
 });
 
 test('artwork hash navigation closes the modal on Back and invalidates an in-flight open',()=>{
-  const dialog={open:true};let shown=null,closed=0;
-  const sandbox={location:{hash:'#eser-moon'},currentArtId:'moon',viewRevision:1,showArt:id=>shown=id,document:{querySelector:()=>dialog},closeDialog:()=>{closed++;dialog.open=false;}};
+  const dialog={open:true};let shown=null,closed=0,replaced=null,scrolled=null;
+  const sandbox={location:{hash:'#eser-moon',pathname:'/',search:''},history:{replaceState:(_,__,u)=>{replaced=u;sandbox.location.hash='';}},window:{scrollTo:(a,b)=>{scrolled=[a,b];}},currentArtId:'moon',viewRevision:1,showArt:id=>shown=id,document:{querySelector:()=>dialog},closeDialog:()=>{closed++;dialog.open=false;}};
   vm.createContext(sandbox);vm.runInContext(section('function handleHash()',"window.addEventListener('hashchange'")+ ';handleHash()',sandbox);
   assert.equal(shown,'moon');assert.equal(closed,0);
   sandbox.location.hash='#kutuphane';vm.runInContext('handleHash()',sandbox);
   assert.equal(closed,1);assert.equal(dialog.open,false);assert.equal(sandbox.viewRevision,2);
   shown=null;sandbox.location.hash='#art-moon';vm.runInContext('handleHash()',sandbox);
   assert.equal(shown,'moon');
+  sandbox.location.hash='#anasayfa';vm.runInContext('handleHash()',sandbox);
+  assert.equal(replaced,'/');assert.equal(scrolled[0]?.top,0);assert.equal(scrolled[0]?.behavior,'smooth');
+});
+
+test('reload resets section hashes to clean main URL and scrolls to top while preserving artwork shares',()=>{
+  let replaced=[],scrolled=[];
+  const makeSandbox=(hash,navType)=>({
+    location:{hash,pathname:'/',search:''},
+    history:{scrollRestoration:'auto',replaceState:(_,__,u)=>{replaced.push(u);}},
+    performance:{getEntriesByType:()=>[{type:navType}]},
+    window:{scrollTo:(x,y)=>scrolled.push([x,y])}
+  });
+  const fn=section('function resetInitialPosition()','function handleHash()');
+  const s1=makeSandbox('#kutuphane','reload');
+  vm.runInNewContext(fn+';resetInitialPosition()',s1);
+  assert.equal(s1.history.scrollRestoration,'manual');
+  assert.deepEqual(replaced,['/']);assert.deepEqual(scrolled,[[0,0]]);
+  replaced=[];scrolled=[];
+  const s2=makeSandbox('#eser-moon','reload');
+  vm.runInNewContext(fn+';resetInitialPosition()',s2);
+  assert.deepEqual(replaced,[]);assert.deepEqual(scrolled,[]);
+  replaced=[];scrolled=[];
+  const s3=makeSandbox('#anasayfa','navigate');
+  vm.runInNewContext(fn+';resetInitialPosition()',s3);
+  assert.deepEqual(replaced,['/']);
 });
