@@ -15,7 +15,7 @@ import { guestSession, authErrorMessage, isAuthorizedGoogleAdmin } from './auth-
 import { accountPresentation, commentNickname, accountGreeting, accountIdentityNote, accountButtonsHTML } from './account-presentation.js';
 import { backendEnabled, getPublicContent, getAdminDashboard, submitComment, manageContent, uploadArtwork, getArtworkUrl, generateEditorial, manageMyData, backendErrorMessage } from './backend.js';
 import { validateEditorialContext, applyEditorialDraft, createEditorialController } from './editorial-client.js';
-import { readLang, saveLang, t, localizeArtwork, localizeDaily, EN_QUIZ_QUESTIONS, EN_QUIZ_RESULTS } from './i18n.js';
+import { readLang, saveLang, t, localizeArtwork, localizeDaily, EN_QUIZ_QUESTIONS, EN_QUIZ_RESULTS, STARTER_NOTES } from './i18n.js';
 import { shareQuoteCard } from './quote-card.js';
 
 const defaultQuestion = 'Bugün sana iyi gelen küçücük şey neydi?';
@@ -51,6 +51,7 @@ const DELETE_ACCOUNT_LABEL = 'Google ile doğrula ve hesabımı sil';
 let dataBusy = false;
 let currentAdminTab = 'daily';
 let playing = false;
+let playerMinimized = false;
 let remoteDaily=null;
 let adminSnapshot=null;
 let adminEditor=null;
@@ -101,7 +102,7 @@ async function refreshPublic(id,updateDaily=false) {
   } else if(id==='table')renderTable();
   if(currentCommentId===id && document.querySelector('#detail-dialog[open]') && (id!=='table' || document.querySelector('[data-form="comment"]')?.dataset.tableKey===(value.tableKey || 'legacy'))) {
     const list=document.querySelector('#detail-dialog .approved-comments');
-    if(list)list.innerHTML=commentList(id).map(previewComment).join('')||'<p class="comment-empty">İlk sözü sen bırak.</p>';
+    if(list)list.innerHTML=commentList(id).map(previewComment).join('')||(id==='table'?tableStarterHTML(3):'<p class="comment-empty">İlk sözü sen bırak.</p>');
   }
 }
 const feedback=createFeedback({document,viewport:window.visualViewport,window});
@@ -117,8 +118,15 @@ function render() {
   renderTable(); renderGallery();imageLoading.refresh();
 }
 
+function tableStarterHTML(limit = 3) {
+  const notes = (STARTER_NOTES[lang] || STARTER_NOTES.tr).slice(0, limit);
+  return `<p class="starter-notes-caption">${esc(t(lang).starterNotesCaption)}</p>${notes.map((c, i) => previewComment(c, i)).join('')}`;
+}
 function renderTable() {
-  document.querySelector('#table-preview').innerHTML = commentList('table').slice(-2).map((c,i) => previewComment(c,i)).join('') || `<p class="table-invitation">${t(lang).tableEmptyHtml}</p>`;
+  const approved = commentList('table');
+  document.querySelector('#table-preview').innerHTML = approved.length
+    ? approved.slice(-2).map((c, i) => previewComment(c, i)).join('')
+    : tableStarterHTML(3);
 }
 function previewComment(c, i=0) { return `<div class="comment-preview"><span class="avatar ${i%2?'amber':''}" aria-hidden="true">${esc(c.name[0])}</span><div><span class="comment-name">${esc(c.name)}</span><p>${esc(c.text)}</p></div></div>`; }
 function renderGallery() {
@@ -186,7 +194,9 @@ document.querySelectorAll('dialog').forEach(d => {
 
 function commentsHTML(id, question) {
   const pending = (backendEnabled()?remotePending:demo.comments).filter(c=>c.artId===id && c.status==='pending');
-  return `<div class="comments"><h3>Sofrada bir söz de senden.</h3><p class="question-text">${esc(question)}</p><div class="notice">${backendEnabled()?'Sofra, birbirimize nezaketle alan açtığımız sakin bir sığınak. Paylaştığın düşünceler, ortamın huzurunu koruyan özenli bir süzgeçten geçerek masada yerini alır.':'Buraya bıraktığın notlar bu cihazda sana özel saklanır; diğer ziyaretçilere gösterilmez.'}</div><div class="approved-comments">${commentList(id).map(previewComment).join('') || '<p class="comment-empty">Bu görsel sana ne hissettirdi?</p>'}</div>${pending.map(c=>`<div class="pending-comment">${previewComment(c)}<small>${backendEnabled()?'Onay bekliyor':'Bu cihazda saklandı · Sana özel'}</small></div>`).join('')}
+  const approved = commentList(id);
+  const approvedMarkup = approved.length ? approved.map(previewComment).join('') : (id==='table' ? tableStarterHTML(3) : '<p class="comment-empty">Bu görsel sana ne hissettirdi?</p>');
+  return `<div class="comments"><h3>Sofrada bir söz de senden.</h3><p class="question-text">${esc(question)}</p><div class="notice">${backendEnabled()?'Sofra, birbirimize nezaketle alan açtığımız sakin bir sığınak. Paylaştığın düşünceler, ortamın huzurunu koruyan özenli bir süzgeçten geçerek masada yerini alır.':'Buraya bıraktığın notlar bu cihazda sana özel saklanır; diğer ziyaretçilere gösterilmez.'}</div><div class="approved-comments">${approvedMarkup}</div>${pending.map(c=>`<div class="pending-comment">${previewComment(c)}<small>${backendEnabled()?'Onay bekliyor':'Bu cihazda saklandı · Sana özel'}</small></div>`).join('')}
     <form class="comment-form" data-form="comment" data-id="${id}" data-table-key="${esc(tableKey)}"><label><span class="field-label">Sofradaki adın</span><input class="input" name="name" required minlength="2" maxlength="32" placeholder="Bir takma ad seç" value="${esc(commentNickname(user))}" autocomplete="nickname" /></label><label><span class="field-label">Aklından geçen</span><textarea class="input" name="text" required minlength="1" maxlength="500" placeholder="Acele etmeden, içinden geldiği gibi…"></textarea></label><div class="form-bottom"><small>En fazla 500 karakter · Birbirimize nazik davranıyoruz.</small><button class="btn btn-primary" type="submit" ${backendEnabled()&&!user?'disabled':''}>${backendEnabled()&&!user?'Yazmak için giriş yap':'Sofraya bırak'} ${icon('send')}</button></div></form></div>`;
 }
 
@@ -227,7 +237,8 @@ function renderPlayer() {
   const root=document.querySelector('#player-root');
   if(!publicLoaded){root.dataset.spotify='';root.innerHTML='';return;}
   const activeLang=typeof lang==='string'?lang:'tr';
-  const tx=typeof t==='function'?t(activeLang):{spotifyConsentText:'Spotify oynatıcısı yüklenince Spotify cihaz ve bağlantı bilgilerini alabilir. Seçimin bu tarayıcıda hatırlanır.',spotifyConsentPrivacy:'Gizlilik',spotifyLoadBtn:'Spotify oynatıcısını yükle',spotifyOpen:'Spotify’da aç ↗',playerDailySong:'Günün şarkısı'};
+  const isMin=typeof playerMinimized==='boolean'?playerMinimized:false;
+  const tx=typeof t==='function'?t(activeLang):{spotifyConsentText:'Spotify oynatıcısı yüklenince Spotify cihaz ve bağlantı bilgilerini alabilir. Seçimin bu tarayıcıda hatırlanır.',spotifyConsentPrivacy:'Gizlilik',spotifyLoadBtn:'Spotify oynatıcısını yükle',spotifyOpen:'Spotify’da aç ↗',playerDailySong:'Günün şarkısı',playerMinimize:'Küçült',playerExpand:'Müzik'};
   const rawDaily=getDaily();
   const d=typeof localizeDaily==='function'?localizeDaily(rawDaily,activeLang):rawDaily;
   const spotify=spotifyTrackUrl(d.spotifyUrl);
@@ -236,17 +247,31 @@ function renderPlayer() {
     const playerKey=`${activeLang}:${spotifyAllowed?spotify:`blocked:${spotify}`}`;
     if(root.dataset.spotify===playerKey)return;
     root.dataset.spotify=playerKey;
-    if(!spotifyAllowed){root.innerHTML=`<aside class="spotify-player spotify-consent" aria-label="${esc(tx.playerDailySong)}"><div><strong>${esc(d.songTitle)}</strong><p>${esc(tx.spotifyConsentText)} <a href="/gizlilik/">${esc(tx.spotifyConsentPrivacy)}</a></p></div><div><button class="btn" data-action="spotify-allow">${esc(tx.spotifyLoadBtn)}</button><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">${esc(tx.spotifyOpen)}</a></div></aside>`;return;}
-    root.innerHTML=`<aside class="spotify-player" aria-label="Spotify"><iframe title="Spotify" src="${esc(spotify.replace('open.spotify.com/','open.spotify.com/embed/'))}?theme=0" width="100%" height="80" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">${esc(tx.spotifyOpen)}</a></div></aside>`;return;
+    const expandBtn=`<button class="spotify-expand" data-action="player-toggle" aria-expanded="${!isMin}" aria-label="${esc(tx.playerExpand)}"><span class="spotify-note" aria-hidden="true">♪</span><span>${esc(tx.playerExpand)}</span></button>`;
+    const minBtn=`<button class="spotify-min-btn" data-action="player-toggle" aria-expanded="${!isMin}">${esc(tx.playerMinimize)} −</button>`;
+    if(!spotifyAllowed){root.innerHTML=`<aside class="spotify-player spotify-consent ${isMin?'minimized':''}" aria-label="${esc(tx.playerDailySong)}">${expandBtn}<div class="spotify-inner"><div class="spotify-head"><strong>${esc(d.songTitle)}</strong>${minBtn}</div><p class="spotify-consent-copy">${esc(tx.spotifyConsentText)} <a href="/gizlilik/">${esc(tx.spotifyConsentPrivacy)}</a></p><div class="spotify-bar"><button class="btn spotify-load-btn" data-action="spotify-allow">${esc(tx.spotifyLoadBtn)}</button><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">${esc(tx.spotifyOpen)}</a></div></div></aside>`;return;}
+    root.innerHTML=`<aside class="spotify-player ${isMin?'minimized':''}" aria-label="Spotify">${expandBtn}<div class="spotify-inner"><iframe title="Spotify" src="${esc(spotify.replace('open.spotify.com/','open.spotify.com/embed/'))}?theme=0" width="100%" height="80" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="spotify-bar"><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">${esc(tx.spotifyOpen)}</a>${minBtn}</div></div></aside>`;return;
   }
   root.dataset.spotify='';
 
   document.querySelector('#player-root').innerHTML=`<aside class="player ${playing?'playing':''}" aria-label="${esc(tx.playerDailySong)}"><div class="player-track"><img class="player-cover" src="${imageSource('/images/moon-terrace.webp')}" ${imageAttributes('/images/moon-terrace.webp','48px')} alt="${esc(d.songTitle)}" decoding="async" width="48" height="48" /><div><p class="song-title">${esc(d.songTitle)}</p><p>${esc(d.songArtist)} <span aria-hidden="true">·</span> ${esc(tx.playerDailySong)}</p></div></div><div class="player-controls"><button class="icon-button" data-action="restart" aria-label="Restart">${icon('prev')}</button><button class="play-main" data-action="play" aria-label="${playing?'Pause':'Play'}">${icon(playing?'pause':'play')}</button></div><div class="player-progress"><span class="player-time" id="elapsed">0:00</span><input class="range" id="seek" type="range" min="0" max="100" value="0" step=".1" aria-label="Seek" /><span class="track-context"><span class="audio-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SOFRA SESSIONS</span><button class="volume-button" data-action="mute" aria-label="Mute">${icon(audio.muted?'mute':'sound')}</button></div></aside>`;
 }
 async function togglePlay() {
-  if(spotifyTrackUrl(getDaily().spotifyUrl)){document.querySelector('.spotify-player')?.scrollIntoView({block:'nearest'});toast('Müziği alttaki Spotify oynatıcısından başlatabilirsin.');return;}
+  if(spotifyTrackUrl(getDaily().spotifyUrl)){
+    if(playerMinimized){
+      playerMinimized=false;
+      const playerEl=document.querySelector('#player-root .spotify-player');
+      if(playerEl){
+        playerEl.classList.remove('minimized');
+        playerEl.querySelectorAll('[data-action="player-toggle"]').forEach(btn=>btn.setAttribute('aria-expanded','true'));
+      }
+    }
+    document.querySelector('.spotify-player')?.scrollIntoView({block:'nearest'});
+    toast(lang==='en'?'Start playback from the Spotify player in the bottom-right corner.':'Müziği sağ alttaki Spotify oynatıcısından başlatabilirsin.');
+    return;
+  }
   try { if(audio.paused)await audio.play();else audio.pause(); }
-  catch { toast('Müzik açılamadı. Birazdan oynat düğmesine yeniden dokun.'); }
+  catch { toast(lang==='en'?'Could not start audio. Tap play again in a moment.':'Müzik açılamadı. Birazdan oynat düğmesine yeniden dokun.'); }
 }
 function syncPlay() {
   playing=!audio.paused;
@@ -498,9 +523,18 @@ document.addEventListener('click',async e=>{
   if(action==='ai-draft'){await editorialCtrl.onDraftClick(b.dataset);return;}
   if(action==='admin')showAdmin();
   if(action==='admin-tab'){viewRevision++;rememberEditor();showAdmin(id,backendEnabled()&&!adminSnapshot);}
-  if(action==='spotify-allow'){spotifyAllowed=true;saveSpotifyPreference(browserStorage,true);renderPlayer();if(document.querySelector('#account-dialog[open]')?.dataset.view==='music-settings')showMusicSettings();toast('Spotify iznin kaydedildi. Tercihini sayfanın altından değiştirebilirsin.');}
+  if(action==='spotify-allow'){spotifyAllowed=true;playerMinimized=false;saveSpotifyPreference(browserStorage,true);renderPlayer();if(document.querySelector('#account-dialog[open]')?.dataset.view==='music-settings')showMusicSettings();toast('Spotify iznin kaydedildi. Tercihini sayfanın altından değiştirebilirsin.');}
   if(action==='spotify-deny'){spotifyAllowed=false;saveSpotifyPreference(browserStorage,false);renderPlayer();if(document.querySelector('#account-dialog[open]')?.dataset.view==='music-settings')showMusicSettings();toast('Spotify oynatıcısı kapatıldı. Günün şarkısını istersen Spotify’da açabilirsin.');}
   if(action==='spotify-settings')showMusicSettings();
+  if(action==='player-toggle'){
+    playerMinimized=!playerMinimized;
+    const playerEl=document.querySelector('#player-root .spotify-player');
+    if(playerEl){
+      playerEl.classList.toggle('minimized',playerMinimized);
+      playerEl.querySelectorAll('[data-action="player-toggle"]').forEach(btn=>btn.setAttribute('aria-expanded',String(!playerMinimized)));
+    }
+    return;
+  }
   if(action==='gallery-more'){
     if(!catalogCursor)return;b.disabled=true;
     try{const value=await getPublicContent('table',catalogCursor);catalog=[...new Map([...catalog,...value.artworks].map(a=>[a.id,a])).values()];catalogCursor=value.catalogCursor;renderGallery();}catch(error){toast(backendErrorMessage(error));b.disabled=false;}

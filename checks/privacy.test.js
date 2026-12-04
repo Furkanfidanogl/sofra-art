@@ -27,9 +27,11 @@ test('the real Spotify renderer creates no external iframe before opt-in or afte
   context.publicLoaded=true;vm.runInContext('renderPlayer()',context);
   assert.equal(root.innerHTML.includes('<iframe'),false);
   assert.match(root.innerHTML,/Spotify oynatıcısını yükle/);
+  assert.match(root.innerHTML,/data-action="player-toggle"/);
   assert.equal(root.innerHTML.includes('Sofra kaydını dinle'),false);
   context.spotifyAllowed=true;vm.runInContext('renderPlayer()',context);
   assert.match(root.innerHTML,/<iframe/);
+  assert.match(root.innerHTML,/data-action="player-toggle"/);
   assert.equal(root.innerHTML.includes('Sofra kaydını dinle'),false);
   context.spotifyAllowed=false;vm.runInContext('renderPlayer()',context);assert.equal(root.innerHTML.includes('<iframe'),false);
   currentDaily={spotifyUrl:'',songTitle:'Akşam Aralığı',songArtist:'Sofra Sessions'};

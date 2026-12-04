@@ -15,6 +15,7 @@ test('the shared public shell contains visible first-paint content and working a
   assert.match(html,/data-action="share-quote"/);
   assert.match(html,/data-action="lang"/);
   assert.match(html,/href="\/oku\/yavaslamak-da-bir-yere-varmaktir\/"/);
+  assert.equal(html.includes('alt=""'),false,'All rendered images must carry meaningful alt text');
   assert.doesNotMatch(html,/fatihfidanogl|Furkan|admin-dialog|Bearer /);
 });
 test('English mode translates UI, footer links, readings, and uses optional quoteEn/questionEn when provided',()=>{

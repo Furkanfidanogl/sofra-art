@@ -131,6 +131,19 @@ export const EN_QUIZ_RESULTS = {
   thought: { title: 'Today you are facing the view.', text: 'There is room for questions; you do not need every answer right away. One image, a short read, a quiet moment.', art: 'wanderer' },
 };
 
+export const STARTER_NOTES = {
+  tr: [
+    { name: 'Sofra', text: 'Sabah kahvesini acele etmeden, ekrana bakmadan içebildiğim o ilk on dakika.' },
+    { name: 'Deniz', text: 'Akşamüstü pencereden vuran sıcak ışık ve fonda çalan sakin bir melodi.' },
+    { name: 'Ece', text: 'Hiçbir yere yetişmek zorunda olmadığımı fark ettiğim kısa bir yürüyüş.' },
+  ],
+  en: [
+    { name: 'Sofra', text: 'Those first ten minutes of morning coffee without rushing or checking a screen.' },
+    { name: 'Deniz', text: 'Warm late-afternoon light through the window and a quiet melody in the background.' },
+    { name: 'Ece', text: 'A short walk where I realized I did not have to hurry anywhere.' },
+  ],
+};
+
 const STRINGS = {
   tr: {
     homeAria: 'Sofra Art ana sayfa',
@@ -233,6 +246,13 @@ const STRINGS = {
     quoteCardShared: 'Günün sözü kartı hazırlandı.',
     quoteCardDownloaded: 'Günün sözü kartı PNG olarak indirildi.',
     quoteCardFailed: 'Kart oluşturulamadı. Birazdan yeniden dene.',
+    songCoverAlt: 'Sofra Art günün şarkısı kapak görseli',
+    quizAltOne: 'Dingin bir dağ gölü ve ahşap ev yansıması',
+    quizAltTwo: 'Ay ışığında denize bakan sakin teras ve boş sandalye',
+    quizAltThree: 'Sis denizine bakan gezgin tablosu',
+    playerMinimize: 'Küçült',
+    playerExpand: 'Müzik',
+    starterNotesCaption: 'Sofra’dan başlangıç notları · İlk sözü sen de bırakabilirsin.',
   },
   en: {
     homeAria: 'Sofra Art home',
@@ -335,6 +355,13 @@ const STRINGS = {
     quoteCardShared: 'Quote card is ready to share.',
     quoteCardDownloaded: 'Quote card downloaded as PNG.',
     quoteCardFailed: 'Could not generate the quote card. Please try again.',
+    songCoverAlt: 'Sofra Art song of the day cover artwork',
+    quizAltOne: 'Still mountain lake reflecting a small wooden cabin',
+    quizAltTwo: 'Moonlit terrace overlooking the sea with an empty chair',
+    quizAltThree: 'Wanderer looking out over a sea of fog painting',
+    playerMinimize: 'Minimize',
+    playerExpand: 'Music',
+    starterNotesCaption: 'Opening notes from Sofra · Leave your own note anytime.',
   },
 };
 

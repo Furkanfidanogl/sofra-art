@@ -73,8 +73,23 @@ dialog{color:var(--cream);background:#20241f;border:1px solid #d6dfb226;border-r
 .panel-list-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin:32px 0 16px;padding-top:24px;border-top:1px solid var(--line)}.panel-list-heading h3{font:400 23px/1.4 var(--serif)}.panel-list-heading .panel-help{margin:0}
 .panel-record{display:flex;gap:18px;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:16px 0;border-bottom:1px solid var(--line)}.panel-record>button:first-child,.panel-record>span:first-child{min-width:0;flex:1;text-align:left}.panel-record strong{font-size:12px;font-weight:500;display:block;overflow-wrap:anywhere}.panel-record small{display:block;font-size:10px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}.panel-record .admin-status{flex-shrink:0}.panel-record .text-link{font-size:10px;max-width:70%;overflow-wrap:anywhere}.panel-record .btn{font-size:10px;padding:9px 13px;flex-shrink:0}
 .panel-field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel-checkbox{display:flex;align-items:flex-start;gap:10px;font-size:11px;line-height:1.8}.panel-checkbox input{accent-color:var(--lime);margin-top:4px;flex-shrink:0}.panel-more,.gallery-load-more{margin-top:22px;font-size:11px}.admin-form .panel-help{margin:0}.panel-actions{padding-top:5px}.panel-actions .btn{font-size:11px;min-height:43px}.admin-form textarea[name=description]{min-height:125px}
-.spotify-player{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:25;width:min(650px,calc(100% - 24px));padding:8px 10px 9px;background:#242a22f2;border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 70px #0006}.spotify-player iframe{display:block;border:0;border-radius:8px}.spotify-player>div{display:flex;justify-content:space-between;gap:12px;padding:4px 5px 0;font-size:9px;color:var(--muted)}.spotify-player button{text-decoration:underline;text-underline-offset:3px}
-@media(max-width:580px){.panel-field-row{grid-template-columns:1fr}.admin-tab{padding:12px 10px}.panel-record{gap:10px}.panel-record .admin-status{font-size:8px}.daily-planning{gap:8px}.panel-actions .btn{font-size:10px;padding:11px 15px}.spotify-player{bottom:12px}}
+.spotify-player{position:fixed;right:18px;bottom:18px;left:auto;transform:none;z-index:25;width:min(352px,calc(100% - 24px));padding:10px 12px;background:#20251ef2;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #d6dfb22e;border-radius:13px;box-shadow:0 12px 48px #0007}
+.spotify-player iframe{display:block;border:0;border-radius:8px}
+.spotify-inner{display:grid;gap:8px}
+.spotify-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.spotify-head strong{font-size:12px;font-weight:500;color:var(--cream);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spotify-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 0;font-size:10px;color:var(--muted)}
+.spotify-bar a:hover,.spotify-bar a:focus-visible{color:var(--cream);text-decoration:underline;text-underline-offset:3px}
+.spotify-min-btn{font-size:10px;color:var(--muted);padding:3px 7px;border-radius:6px;transition:color .15s,background .15s}
+.spotify-min-btn:hover,.spotify-min-btn:focus-visible{color:var(--cream);background:#ffffff0d}
+.spotify-expand{display:none;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;background:#20251ef2;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #d6dfb245;color:var(--lime);font-size:11px;letter-spacing:.4px;box-shadow:0 8px 32px #0007;transition:border-color .15s,transform .15s}
+.spotify-expand:hover,.spotify-expand:focus-visible{border-color:var(--lime);transform:translateY(-1px)}
+.spotify-note{font-size:13px;line-height:1}
+.spotify-player.minimized{width:auto;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.spotify-player.minimized .spotify-inner{position:absolute;width:0;height:0;opacity:0;pointer-events:none;overflow:hidden}
+.spotify-player.minimized .spotify-expand{display:inline-flex}
+.starter-notes-caption{font-size:10px;color:var(--muted);margin:0 0 14px;letter-spacing:.3px}
+@media(max-width:580px){.panel-field-row{grid-template-columns:1fr}.admin-tab{padding:12px 10px}.panel-record{gap:10px}.panel-record .admin-status{font-size:8px}.daily-planning{gap:8px}.panel-actions .btn{font-size:10px;padding:11px 15px}.spotify-player{right:12px;bottom:12px;width:min(336px,calc(100% - 24px))}}
 
 .asset-row-actions{display:flex;align-items:center;gap:13px;flex-shrink:0}.asset-delete{font-size:10px;color:var(--muted);padding:8px 3px;border-bottom:1px solid transparent;min-height:32px}.asset-delete:hover,.asset-delete:focus-visible{color:#e5aaa0;border-bottom-color:#e5aaa066}.asset-undo{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;font-size:11px;color:var(--muted)}.asset-undo .text-link{font-size:11px}
 @media(max-width:580px){.asset-row-actions{gap:9px}.admin-assets .panel-record>.text-link{max-width:52%}.asset-row-actions .btn{padding:8px 10px}}
@@ -89,11 +104,13 @@ dialog{color:var(--cream);background:#20241f;border:1px solid #d6dfb226;border-r
 .ai-suggestion-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .ai-suggestion-actions .btn{font-size:11px;padding:7px 14px}
 /* Optional third-party player stays local until the visitor opts in. */
-.spotify-consent{padding:14px 20px;gap:16px;align-items:center}
-.spotify-consent p{font-size:12px;line-height:1.5;max-width:650px;margin:5px 0}
-.spotify-consent>div:last-child{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spotify-consent{padding:12px 14px}
+.spotify-consent-copy{font-size:11px;line-height:1.55;color:#bcc3b1;margin:0}
+.spotify-consent-copy a{color:var(--lime);text-decoration:underline;text-underline-offset:3px}
+.spotify-consent .spotify-bar{flex-wrap:wrap;padding-top:2px}
+.spotify-load-btn{font-size:10px;padding:8px 13px;min-height:34px;border-color:#d6dfb250;color:var(--cream)}
 .footer-links{flex-wrap:wrap}
-@media(max-width:650px){.spotify-consent{display:block;max-height:36vh;overflow:auto}.spotify-consent>div:last-child{margin-top:8px}.spotify-consent .btn{min-height:40px}}
+@media(max-width:650px){.spotify-consent{max-height:36vh;overflow:auto}.spotify-consent .btn{min-height:38px}}
 
 /* Shared Sofra loading states: retain the image box, settle cached/error loads. */
 .sofra-image-frame{position:relative;display:block;overflow:hidden;background:#222b23;isolation:isolate}
