@@ -35,11 +35,12 @@ async function read(url){return fetch(new URL(url,origin),{signal:AbortSignal.ti
   const matches=await Promise.all(assets.map(async url=>{
     const response=await read(url);assert.equal(response.status,200);const actual=Buffer.from(await response.arrayBuffer());const expected=fs.readFileSync(path.join(root,'dist',url));assert.equal(sha(actual),sha(expected),`Build differs: ${url}`);return{url,matchesBuild:true,immutable:response.headers.get('cache-control')?.includes('immutable')===true};
   }));
-  const routes=await Promise.all([['/gizlilik/',200],['/sitemap.xml',200],['/favicon.svg',200],['/fonts/fonts.css',200],['/sofra-release-missing-page',404]].map(async([url,status])=>{
+  const routes=await Promise.all([['/gizlilik/',200],['/oku/yavaslamak-da-bir-yere-varmaktir/',200],['/oku/bir-resmi-anlamak-zorunda-miyiz/',200],['/oku/kucuk-seylerin-tarafini-tutmak/',200],['/sitemap.xml',200],['/favicon.svg',200],['/fonts/fonts.css',200],['/sofra-release-missing-page',404]].map(async([url,status])=>{
     const response=await read(url);assert.equal(response.status,status,`Wrong route status: ${url}`);
     const body=await response.text();
     if(url==='/gizlilik/'){assert.equal(body.includes('fatihfidanogl@gmail.com'),true);assert.equal(body.includes('BreadcrumbList'),true);}
-    if(url==='/sitemap.xml')assert.equal(body.includes(`${canonicalOrigin}/`),true);
+    if(url.startsWith('/oku/')){assert.equal(body.includes('"@type":"Article"'),true,`Missing Article JSON-LD on ${url}`);assert.equal(body.includes('BreadcrumbList'),true);}
+    if(url==='/sitemap.xml'){assert.equal(body.includes(`${canonicalOrigin}/`),true);assert.equal(body.includes(`${canonicalOrigin}/oku/yavaslamak-da-bir-yere-varmaktir/`),true);}
     if(status===404)assert.equal(body.includes('noindex'),true,'404 page must remain noindex');
     return{url,status:response.status};
   }));

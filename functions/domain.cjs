@@ -37,9 +37,11 @@ function commentInput(input) {
   return result;
 }
 function dailyInput(input) {
-  object(input,['quote','question','artwork','songTitle','spotifyUrl']);
+  object(input,['quote','question','artwork','songTitle','spotifyUrl','quoteEn','questionEn']);
   const result={quote:text(input.quote,1,180),question:text(input.question,1,160),artwork:artId(input.artwork,false),songTitle:text(input.songTitle,1,70)};
   if(input.spotifyUrl)result.spotifyUrl=spotifyUrl(input.spotifyUrl);
+  if(input.quoteEn)result.quoteEn=text(input.quoteEn,1,180);
+  if(input.questionEn)result.questionEn=text(input.questionEn,1,160);
   return result;
 }
 function spotifyUrl(value) {

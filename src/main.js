@@ -15,9 +15,14 @@ import { guestSession, authErrorMessage, isAuthorizedGoogleAdmin } from './auth-
 import { accountPresentation, commentNickname, accountGreeting, accountIdentityNote, accountButtonsHTML } from './account-presentation.js';
 import { backendEnabled, getPublicContent, getAdminDashboard, submitComment, manageContent, uploadArtwork, getArtworkUrl, generateEditorial, manageMyData, backendErrorMessage } from './backend.js';
 import { validateEditorialContext, applyEditorialDraft, createEditorialController } from './editorial-client.js';
+import { readLang, saveLang, t, localizeArtwork, localizeDaily, EN_QUIZ_QUESTIONS, EN_QUIZ_RESULTS } from './i18n.js';
+import { shareQuoteCard } from './quote-card.js';
 
 const defaultQuestion = 'Bugün sana iyi gelen küçücük şey neydi?';
+const etsyWeeksUrl = 'https://www.etsy.com/listing/4621244074';
 let browserStorage;try{browserStorage=window.localStorage;}catch{}
+let lang=readLang(browserStorage);
+document.documentElement.lang=lang;
 let spotifyAllowed=readSpotifyPreference(browserStorage);
 const demo = readDemo(browserStorage || {getItem:()=>null});
 let catalog=[...artworks];
@@ -62,7 +67,7 @@ let aiTicket=0;
 const audio = document.querySelector('#sofra-audio');
 audio.volume = .5;
 
-const todayDate = () => new Intl.DateTimeFormat('tr-TR', { timeZone:'Europe/Istanbul', day:'numeric', month:'long', year:'numeric' }).format(new Date());
+const todayDate = () => new Intl.DateTimeFormat(lang==='en'?'en-US':'tr-TR', { timeZone:'Europe/Istanbul', day:'numeric', month:'long', year:'numeric' }).format(new Date());
 const dayKey = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 let displayedDay = dayKey();
 function getDaily() {
@@ -107,23 +112,25 @@ function render() {
   const d = getDaily();
   const art = getArt(d.artwork);
   const account = accountPresentation(session);
-  document.querySelector('#app').innerHTML = pageTemplate({d,art,account,dateLabel:todayDate().toLocaleUpperCase('tr'),playing,savedOnly,savedCount:demo.saved.length,currentMood,backend:backendEnabled(),dailyLoading:backendEnabled()&&!publicLoaded,defaultQuestion});
+  document.documentElement.lang = lang;
+  document.querySelector('#app').innerHTML = pageTemplate({d,art,account,dateLabel:todayDate().toLocaleUpperCase(lang==='en'?'en-US':'tr'),playing,savedOnly,savedCount:demo.saved.length,currentMood,backend:backendEnabled(),dailyLoading:backendEnabled()&&!publicLoaded,lang,defaultQuestion});
   renderTable(); renderGallery();imageLoading.refresh();
 }
 
 function renderTable() {
-  document.querySelector('#table-preview').innerHTML = commentList('table').slice(-2).map((c,i) => previewComment(c,i)).join('') || '<p class="table-invitation">Bir cümle de yeter.<br>Bugünün sorusuna kendinden bir not bırak.</p>';
+  document.querySelector('#table-preview').innerHTML = commentList('table').slice(-2).map((c,i) => previewComment(c,i)).join('') || `<p class="table-invitation">${t(lang).tableEmptyHtml}</p>`;
 }
 function previewComment(c, i=0) { return `<div class="comment-preview"><span class="avatar ${i%2?'amber':''}" aria-hidden="true">${esc(c.name[0])}</span><div><span class="comment-name">${esc(c.name)}</span><p>${esc(c.text)}</p></div></div>`; }
 function renderGallery() {
-  const list = catalog.filter(a => (currentMood==='all' || a.mood===currentMood) && (!savedOnly || demo.saved.includes(a.id)));
-  document.querySelector('#gallery').innerHTML = list.length ? list.map(a => `<article class="art-card"><button class="art-image-button" data-action="art" data-id="${a.id}" aria-label="${esc(a.title)} — incele">${framedImage(a.image,a.alt,{sizes:GALLERY_SIZES,loading:'lazy'})}<span class="art-open">${icon('arrow')}</span></button><div class="art-meta"><div><span class="eyebrow">${esc(a.tag)}</span><h3><button data-action="art" data-id="${a.id}" style="padding:0;text-align:left">${esc(a.title)}</button></h3><p class="art-credit">${esc(a.credit.split(' · ').slice(0,2).join(' · '))}</p></div><button class="icon-button save-art ${demo.saved.includes(a.id)?'saved':''}" data-action="save" data-id="${a.id}" aria-label="${esc(a.title)} — ${demo.saved.includes(a.id)?'kaydı kaldır':'kaydet'}" aria-pressed="${demo.saved.includes(a.id)}">${icon('bookmark')}</button></div></article>`).join('') : `<div class="empty-state">${savedOnly?'Henüz bu odadan bir şey kaydetmedin. Görsellerdeki ayraç simgesine dokunabilirsin.':'Bu odada henüz bir içerik yok.'}</div>`;
+  const tx=t(lang);
+  const list = catalog.filter(a => (currentMood==='all' || a.mood===currentMood) && (!savedOnly || demo.saved.includes(a.id))).map(a=>localizeArtwork(a,lang));
+  document.querySelector('#gallery').innerHTML = list.length ? list.map(a => `<article class="art-card"><button class="art-image-button" data-action="art" data-id="${a.id}" aria-label="${esc(a.title)} — ${lang==='en'?'inspect':'incele'}">${framedImage(a.image,a.alt,{sizes:GALLERY_SIZES,loading:'lazy'})}<span class="art-open">${icon('arrow')}</span></button><div class="art-meta"><div><span class="eyebrow">${esc(a.tag)}</span><h3><button data-action="art" data-id="${a.id}" style="padding:0;text-align:left">${esc(a.title)}</button></h3><p class="art-credit">${esc(a.credit.split(' · ').slice(0,2).join(' · '))}</p></div><button class="icon-button save-art ${demo.saved.includes(a.id)?'saved':''}" data-action="save" data-id="${a.id}" aria-label="${esc(a.title)} — ${demo.saved.includes(a.id)?(lang==='en'?'remove bookmark':'kaydı kaldır'):(lang==='en'?'bookmark':'kaydet')}" aria-pressed="${demo.saved.includes(a.id)}">${icon('bookmark')}</button></div></article>`).join('') : `<div class="empty-state">${savedOnly?esc(tx.savedEmpty):esc(tx.roomEmpty)}</div>`;
   imageLoading.refresh(document.querySelector('#gallery'));
   document.querySelectorAll('.room-button').forEach(b=>{b.classList.toggle('selected',b.dataset.id===currentMood);b.setAttribute('aria-pressed',b.dataset.id===currentMood);});
   document.querySelector('.saved-filter')?.classList.toggle('active',savedOnly);
   document.querySelector('#saved-count').textContent = demo.saved.length;
   let more=document.querySelector('[data-action="gallery-more"]');if(more)more.remove();
-  if(catalogCursor){more=document.createElement('button');more.className='btn gallery-load-more';more.dataset.action='gallery-more';more.textContent='Daha fazla eser';document.querySelector('#gallery').after(more);}
+  if(catalogCursor){more=document.createElement('button');more.className='btn gallery-load-more';more.dataset.action='gallery-more';more.textContent=tx.loadMoreArt;document.querySelector('#gallery').after(more);}
 }
 
 const dialogFocus=createDialogFocus(document);
@@ -199,12 +206,12 @@ async function showArt(id) {
     }
   }
   if(revision!==viewRevision)return;
-  if(!catalog.some(a=>a.id===id)){toast('Bu eser artık yayında değil.');return;}
-  const art=getArt(id); currentArtId=art.id; currentCommentId=art.id;
-  openDialog('#detail-dialog', `${framedImage(art.image,art.alt,{className:'dialog-art-image'})}<div class="dialog-body"><span class="eyebrow">${esc(art.tag)}</span><h2>${esc(art.title)}</h2><p class="dialog-credit">${esc(art.credit)}${art.source?` · <a href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">Görsel kaynağı ↗</a>`:''}</p><p>${esc(art.description)}</p><div class="dialog-actions"><button class="btn ${demo.saved.includes(art.id)?'btn-primary':''}" data-action="save-detail" data-id="${art.id}">${icon('bookmark')} ${demo.saved.includes(art.id)?'Kaydedildi':'Sonraya sakla'}</button><button class="text-link" data-action="share-art" data-id="${art.id}">${icon('share')} Bağlantıyı kopyala</button></div>${commentsHTML(art.id,art.question)}</div>`);
+  if(!catalog.some(a=>a.id===id)){toast(lang==='en'?'This artwork is no longer published.':'Bu eser artık yayında değil.');return;}
+  const art=localizeArtwork(getArt(id),lang); currentArtId=art.id; currentCommentId=art.id;
+  openDialog('#detail-dialog', `${framedImage(art.image,art.alt,{className:'dialog-art-image'})}<div class="dialog-body"><span class="eyebrow">${esc(art.tag)}</span><h2>${esc(art.title)}</h2><p class="dialog-credit">${esc(art.credit)}${art.source?` · <a href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">${lang==='en'?'Image source ↗':'Görsel kaynağı ↗'}</a>`:''}</p><p>${esc(art.description)}</p><div class="dialog-actions"><button class="btn ${demo.saved.includes(art.id)?'btn-primary':''}" data-action="save-detail" data-id="${art.id}">${icon('bookmark')} ${demo.saved.includes(art.id)?(lang==='en'?'Saved':'Kaydedildi'):(lang==='en'?'Save for later':'Sonraya sakla')}</button><button class="text-link" data-action="share-art" data-id="${art.id}">${icon('share')} ${lang==='en'?'Copy link':'Bağlantıyı kopyala'}</button></div>${commentsHTML(art.id,art.question)}</div>`);
   refreshPublic(art.id).catch(error=>toast(backendErrorMessage(error)));
 }
-function showTable() { warmAuth(); currentArtId=null;currentCommentId='table';openDialog('#detail-dialog',`<div class="dialog-body"><span class="eyebrow">GECE MASASI · GÜNÜN SORUSU</span><h2>${esc(getDaily().question||defaultQuestion)}</h2>${commentsHTML('table','Birbirimize nazik davranıyoruz. Bir cümle bile yeter.')}</div>`);refreshPublic('table').catch(error=>toast(backendErrorMessage(error))); }
+function showTable() { warmAuth(); const ld=localizeDaily(getDaily(),lang); currentArtId=null;currentCommentId='table';openDialog('#detail-dialog',`<div class="dialog-body"><span class="eyebrow">${lang==='en'?'NIGHT TABLE · TODAY’S QUESTION':'GECE MASASI · GÜNÜN SORUSU'}</span><h2>${esc(ld.question||t(lang).defaultQuestion)}</h2>${commentsHTML('table',lang==='en'?'We speak kindly to one another. Even one sentence is enough.':'Birbirimize nazik davranıyoruz. Bir cümle bile yeter.')}</div>`);refreshPublic('table').catch(error=>toast(backendErrorMessage(error))); }
 function showReading(id) {
   const r=readings.find(r=>r.id===id);if(!r)return;
   currentArtId=null;currentCommentId=null;
@@ -219,19 +226,22 @@ function toggleSave(id) {
 function renderPlayer() {
   const root=document.querySelector('#player-root');
   if(!publicLoaded){root.dataset.spotify='';root.innerHTML='';return;}
-  const d=getDaily();
+  const activeLang=typeof lang==='string'?lang:'tr';
+  const tx=typeof t==='function'?t(activeLang):{spotifyConsentText:'Spotify oynatıcısı yüklenince Spotify cihaz ve bağlantı bilgilerini alabilir. Seçimin bu tarayıcıda hatırlanır.',spotifyConsentPrivacy:'Gizlilik',spotifyLoadBtn:'Spotify oynatıcısını yükle',spotifyOpen:'Spotify’da aç ↗',playerDailySong:'Günün şarkısı'};
+  const rawDaily=getDaily();
+  const d=typeof localizeDaily==='function'?localizeDaily(rawDaily,activeLang):rawDaily;
   const spotify=spotifyTrackUrl(d.spotifyUrl);
   if(spotify){
     audio.pause();
-    const playerKey=spotifyAllowed?spotify:`blocked:${spotify}`;
+    const playerKey=`${activeLang}:${spotifyAllowed?spotify:`blocked:${spotify}`}`;
     if(root.dataset.spotify===playerKey)return;
     root.dataset.spotify=playerKey;
-    if(!spotifyAllowed){root.innerHTML=`<aside class="spotify-player spotify-consent" aria-label="Günün şarkısı"><div><strong>${esc(d.songTitle)}</strong><p>Spotify oynatıcısı yüklenince Spotify cihaz ve bağlantı bilgilerini alabilir. Seçimin bu tarayıcıda hatırlanır. <a href="/gizlilik/">Gizlilik</a></p></div><div><button class="btn" data-action="spotify-allow">Spotify oynatıcısını yükle</button><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">Spotify’da aç ↗</a></div></aside>`;return;}
-    root.innerHTML=`<aside class="spotify-player" aria-label="Günün Spotify seçkisi"><iframe title="Günün Spotify seçkisi" src="${esc(spotify.replace('open.spotify.com/','open.spotify.com/embed/'))}?theme=0" width="100%" height="80" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">Spotify’da aç ↗</a></div></aside>`;return;
+    if(!spotifyAllowed){root.innerHTML=`<aside class="spotify-player spotify-consent" aria-label="${esc(tx.playerDailySong)}"><div><strong>${esc(d.songTitle)}</strong><p>${esc(tx.spotifyConsentText)} <a href="/gizlilik/">${esc(tx.spotifyConsentPrivacy)}</a></p></div><div><button class="btn" data-action="spotify-allow">${esc(tx.spotifyLoadBtn)}</button><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">${esc(tx.spotifyOpen)}</a></div></aside>`;return;}
+    root.innerHTML=`<aside class="spotify-player" aria-label="Spotify"><iframe title="Spotify" src="${esc(spotify.replace('open.spotify.com/','open.spotify.com/embed/'))}?theme=0" width="100%" height="80" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">${esc(tx.spotifyOpen)}</a></div></aside>`;return;
   }
   root.dataset.spotify='';
 
-  document.querySelector('#player-root').innerHTML=`<aside class="player ${playing?'playing':''}" aria-label="Günün müzik oynatıcısı"><div class="player-track"><img class="player-cover" src="${imageSource('/images/moon-terrace.webp')}" ${imageAttributes('/images/moon-terrace.webp','48px')} alt="Akşam Aralığı kapak görseli" decoding="async" width="48" height="48" /><div><p class="song-title">${esc(d.songTitle)}</p><p>${esc(d.songArtist)} <span aria-hidden="true">·</span> Günün şarkısı</p></div></div><div class="player-controls"><button class="icon-button" data-action="restart" aria-label="Şarkıyı başa al">${icon('prev')}</button><button class="play-main" data-action="play" aria-label="${playing?'Şarkıyı duraklat':'Şarkıyı oynat'}">${icon(playing?'pause':'play')}</button></div><div class="player-progress"><span class="player-time" id="elapsed">0:00</span><input class="range" id="seek" type="range" min="0" max="100" value="0" step=".1" aria-label="Şarkıda ilerle" /><span class="track-context"><span class="audio-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SOFRA SESSIONS</span><button class="volume-button" data-action="mute" aria-label="Sesi kapat">${icon(audio.muted?'mute':'sound')}</button></div></aside>`;
+  document.querySelector('#player-root').innerHTML=`<aside class="player ${playing?'playing':''}" aria-label="${esc(tx.playerDailySong)}"><div class="player-track"><img class="player-cover" src="${imageSource('/images/moon-terrace.webp')}" ${imageAttributes('/images/moon-terrace.webp','48px')} alt="${esc(d.songTitle)}" decoding="async" width="48" height="48" /><div><p class="song-title">${esc(d.songTitle)}</p><p>${esc(d.songArtist)} <span aria-hidden="true">·</span> ${esc(tx.playerDailySong)}</p></div></div><div class="player-controls"><button class="icon-button" data-action="restart" aria-label="Restart">${icon('prev')}</button><button class="play-main" data-action="play" aria-label="${playing?'Pause':'Play'}">${icon(playing?'pause':'play')}</button></div><div class="player-progress"><span class="player-time" id="elapsed">0:00</span><input class="range" id="seek" type="range" min="0" max="100" value="0" step=".1" aria-label="Seek" /><span class="track-context"><span class="audio-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SOFRA SESSIONS</span><button class="volume-button" data-action="mute" aria-label="Mute">${icon(audio.muted?'mute':'sound')}</button></div></aside>`;
 }
 async function togglePlay() {
   if(spotifyTrackUrl(getDaily().spotifyUrl)){document.querySelector('.spotify-player')?.scrollIntoView({block:'nearest'});toast('Müziği alttaki Spotify oynatıcısından başlatabilirsin.');return;}
@@ -252,15 +262,18 @@ document.addEventListener('input',e=>{if(e.target.id==='seek'&&Number.isFinite(a
 
 function showQuiz() { quizAnswers=[];renderQuiz(); }
 function renderQuiz() {
+  const tx=t(lang);
+  const questions=lang==='en'?EN_QUIZ_QUESTIONS:quizQuestions;
+  const results=lang==='en'?EN_QUIZ_RESULTS:quizResults;
   const step=quizAnswers.length;
-  if(step===quizQuestions.length){
+  if(step===questions.length){
     const counts=quizAnswers.reduce((acc,m)=>({...acc,[m]:(acc[m]||0)+1}),{});
     const mood=[...quizAnswers].reverse().sort((a,b)=>counts[b]-counts[a])[0];
-    const result=quizResults[mood];const art=getArt(result.art);
-    openDialog('#quiz-dialog',`<div class="quiz-modal-body quiz-result"><span class="eyebrow">KENDİNE RASTLADIN</span>${framedImage(art.image,art.alt,{className:'quiz-result-image'})}<h2>${esc(result.title)}</h2><p>${esc(result.text)}</p><div class="quiz-actions"><button class="btn btn-primary" data-action="quiz-discover" data-id="${mood}">Bu odayı keşfet ${icon('arrow')}</button><button class="btn" data-action="quiz">Yeniden dene</button></div><p class="quiz-fineprint">Küçük bir eğlence testi; psikolojik değerlendirme değildir. Sonuçlar bir sunucuya gönderilmez.</p></div>`);return;
+    const result=results[mood];const art=localizeArtwork(getArt(result.art),lang);
+    openDialog('#quiz-dialog',`<div class="quiz-modal-body quiz-result"><span class="eyebrow">${esc(tx.quizResultEyebrow)}</span>${framedImage(art.image,art.alt,{className:'quiz-result-image'})}<h2>${esc(result.title)}</h2><p>${esc(result.text)}</p><div class="quiz-actions"><button class="btn btn-primary" data-action="quiz-discover" data-id="${mood}">${esc(tx.quizResultDiscover)} ${icon('arrow')}</button><button class="btn" data-action="quiz">${esc(tx.quizResultRetry)}</button></div><a class="quiz-shop-card" href="${etsyWeeksUrl}" target="_blank" rel="noopener noreferrer"><div><span class="eyebrow">${esc(tx.quizShopEyebrow)}</span><strong>${esc(tx.quizShopTitle)}</strong><span class="quiz-shop-desc">${esc(tx.quizShopDesc)}</span></div><span class="quiz-shop-cta">${esc(tx.quizShopCta)} ${icon('arrow')}</span></a><p class="quiz-fineprint">${esc(tx.quizResultFineprint)}</p></div>`);return;
   }
-  const q=quizQuestions[step];
-  openDialog('#quiz-dialog',`<div class="quiz-modal-body"><span class="eyebrow">RUH HÂLİNE BİR PENCERE · ${step+1}/3</span><div class="quiz-step" aria-label="${step+1}. soru, toplam 3">${quizQuestions.map((_,i)=>`<i class="${i<=step?'done':''}"></i>`).join('')}</div><h2>${esc(q.title)}</h2><div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option" data-action="quiz-answer" data-id="${o.mood}"><span>${String.fromCharCode(65+i)}</span>${esc(o.text)}</button>`).join('')}</div>${step?`<button class="quiz-back" data-action="quiz-back">${icon('back')} Bir önceki soruya dön</button>`:''}<p class="quiz-fineprint">Doğru ya da yanlış cevap yok. İçinden geldiği gibi.</p></div>`);
+  const q=questions[step];
+  openDialog('#quiz-dialog',`<div class="quiz-modal-body"><span class="eyebrow">${esc(tx.quizStepEyebrow)} · ${step+1}/3</span><div class="quiz-step" aria-label="${step+1}/3">${questions.map((_,i)=>`<i class="${i<=step?'done':''}"></i>`).join('')}</div><h2>${esc(q.title)}</h2><div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option" data-action="quiz-answer" data-id="${o.mood}"><span>${String.fromCharCode(65+i)}</span>${esc(o.text)}</button>`).join('')}</div>${step?`<button class="quiz-back" data-action="quiz-back">${icon('back')} ${esc(tx.quizBack)}</button>`:''}<p class="quiz-fineprint">${esc(tx.quizStepFineprint)}</p></div>`);
 }
 
 function isAdmin() {
@@ -274,20 +287,21 @@ function isAdmin() {
 }
 function syncAccountUI() {
   const account = accountPresentation(session);
+  const displayLabel = !account.loading && lang==='en' && account.label==='İçeri buyur' ? t('en').accountEnter : account.label;
   const button = document.querySelector('.login-button');
   const label = button?.querySelector('.account-label');
-  if (label) { label.textContent = account.label; label.classList.toggle('account-label-loading',account.loading); }
+  if (label) { label.textContent = displayLabel; label.classList.toggle('account-label-loading',account.loading); }
   if (button) {
     button.disabled=account.loading;
     button.setAttribute('aria-busy',String(account.loading));
-    if(account.loading)button.setAttribute('aria-label','Hesabın yükleniyor');else button.removeAttribute('aria-label');
+    if(account.loading)button.setAttribute('aria-label',t(lang).accountLoadingAria);else button.removeAttribute('aria-label');
   }
   const nickname = document.querySelector('[data-form="comment"] [name="name"]');
   if (nickname && document.activeElement!==nickname) nickname.value=commentNickname(user);
   const commentButton=document.querySelector('[data-form="comment"] button[type="submit"]');
   if(commentButton && backendEnabled()) {
     commentButton.disabled=!user || session.loading;
-    commentButton.innerHTML=`${user?'Sofraya bırak':'Yazmak için giriş yap'} ${icon('send')}`;
+    commentButton.innerHTML=`${user?(lang==='en'?'Leave at the table':'Sofraya bırak'):(lang==='en'?'Sign in to write':'Yazmak için giriş yap')} ${icon('send')}`;
   }
   if (document.querySelector('#admin-dialog[open]') && !isAdmin()) document.querySelector('#admin-dialog').close();
 }
@@ -316,7 +330,7 @@ function returnAfterSignIn() {
 
 function rememberEditor() {
   const form=document.querySelector('#admin-dialog [data-form="daily"]');
-  if(form){const data=new FormData(form);adminEditor={date:form.dataset.date||null,daily:Object.fromEntries(['quote','question','artwork','songTitle','spotifyUrl'].map(k=>[k,String(data.get(k)||'')])),version:Number(form.dataset.version||0)};}
+  if(form){const data=new FormData(form);adminEditor={date:form.dataset.date||null,daily:Object.fromEntries(['quote','quoteEn','question','questionEn','artwork','songTitle','spotifyUrl'].map(k=>[k,String(data.get(k)||'')])),version:Number(form.dataset.version||0)};}
   const artForm=document.querySelector('#admin-dialog [data-form="artwork"]');
   if(artForm){const data=new FormData(artForm);artworkEditor=Object.fromEntries(['title','description','alt','mood','tag','credit','source','question','assetId'].map(k=>[k,String(data.get(k)||'')]));artworkEditor.rightsConfirmed=artForm.querySelector('[name="rightsConfirmed"]')?.checked ?? data.has('rightsConfirmed');}
 }
@@ -569,8 +583,28 @@ document.addEventListener('click',async e=>{
         toast('Not bu cihazda görünür hâle getirildi.');
       }
     }}
-  if(action==='share-art'){try{const url=new URL(location.href);url.hash=`eser-${id}`;await navigator.clipboard.writeText(url.href);toast('Bu eserin bağlantısı kopyalandı.');}catch{toast('Bağlantı kopyalanamadı. Adres çubuğundan paylaşabilirsin.');}}
-  if(action==='about')openDialog('#account-dialog',`<div class="account-body about-body"><div class="brand">${brand}</div><h2>Küçük bir dijital sığınak.</h2><p>Dışarısı biraz bekleyebilir. Burada bir resimde oyalanabilir, bir şarkının içinde kalabilir, birkaç satırla kendine dönebilirsin.</p><div class="notice">Sofra, günün gürültüsüne küçük bir ara. Merak ettiğin bir kapıyı aç, sana iyi geleni yanında tut. Bir yere yetişmen gerekmiyor; burada biraz durman yeter.</div><button class="btn about-return" data-action="close">Sofraya dön ${icon('arrow')}</button></div>`,'about');
+  if(action==='lang'){
+    lang=lang==='tr'?'en':'tr';
+    saveLang(browserStorage,lang);
+    const y=window.scrollY;
+    render();renderPlayer();syncAccountUI();
+    window.scrollTo(0,y);
+    return;
+  }
+  if(action==='share-quote'){
+    const ld=localizeDaily(getDaily(),lang);
+    const tx=t(lang);
+    b.disabled=true;
+    try{
+      const outcome=await shareQuoteCard({quote:ld.quote,credit:ld.quoteCredit||tx.quoteCreditDefault,lang});
+      if(outcome==='shared')toast(tx.quoteCardShared);
+      else if(outcome==='downloaded')toast(tx.quoteCardDownloaded);
+    }catch{toast(tx.quoteCardFailed);}
+    finally{if(b.isConnected)b.disabled=false;}
+    return;
+  }
+  if(action==='share-art'){try{const url=new URL(location.href);url.hash=`eser-${id}`;await navigator.clipboard.writeText(url.href);toast(lang==='en'?'Artwork link copied.':'Bu eserin bağlantısı kopyalandı.');}catch{toast(lang==='en'?'Could not copy link. You can share it from the address bar.':'Bağlantı kopyalanamadı. Adres çubuğundan paylaşabilirsin.');}}
+  if(action==='about'){const tx=t(lang);openDialog('#account-dialog',`<div class="account-body about-body"><div class="brand">${brand}</div><h2>${esc(tx.aboutTitle)}</h2><p>${esc(tx.aboutBody)}</p><div class="notice">${esc(tx.aboutNotice)}</div><button class="btn about-return" data-action="close">${esc(tx.aboutReturn)} ${icon('arrow')}</button></div>`,'about');}
 });
 
 document.addEventListener('click',e=>{
@@ -677,6 +711,8 @@ document.addEventListener('submit',async e=>{
         if(user?.uid!==uid)return;
         const base=adminSnapshot?.daily || adminSnapshot?.legacyDaily || getDaily();
         const nextDaily={quote:String(base.quote||daily.quote).trim(),question:String(base.question||defaultQuestion).trim(),artwork:result.id,songTitle:String(base.songTitle||daily.songTitle).trim()};
+        if(base.quoteEn && String(base.quoteEn).trim())nextDaily.quoteEn=String(base.quoteEn).trim();
+        if(base.questionEn && String(base.questionEn).trim())nextDaily.questionEn=String(base.questionEn).trim();
         const track=spotifyTrackUrl(base.spotifyUrl||'');
         if(track)nextDaily.spotifyUrl=track;
         try{
@@ -691,7 +727,9 @@ document.addEventListener('submit',async e=>{
   }
   if(form.dataset.form==='daily'){
     if(!isAdmin())return;
-    const value=Object.fromEntries(['quote','question','artwork','songTitle','spotifyUrl'].map(k=>[k,String(data.get(k)||'').trim()]));
+    const value=Object.fromEntries(['quote','quoteEn','question','questionEn','artwork','songTitle','spotifyUrl'].map(k=>[k,String(data.get(k)||'').trim()]));
+    if(!value.quoteEn)delete value.quoteEn;
+    if(!value.questionEn)delete value.questionEn;
     if(value.spotifyUrl && e.submitter?.name!=='unschedule'){
       const track=spotifyTrackUrl(value.spotifyUrl);
       if(!track){toast('Yalnızca tek bir Spotify şarkısının bağlantısını ekleyebilirsin.');form.elements.spotifyUrl.focus();return;}

@@ -63,7 +63,7 @@ export const artworks = [
 
 export const readings = [
   {
-    id: 'slow', category: 'KENDİNE BİR ALAN', title: 'Yavaşlamak da bir yere varmaktır.',
+    id: 'slow', slug: 'yavaslamak-da-bir-yere-varmaktir', category: 'KENDİNE BİR ALAN', title: 'Yavaşlamak da bir yere varmaktır.',
     intro: 'Her boşluğu doldurmadan geçen birkaç dakika üzerine.', time: '2 dk', image: '/images/quiet-lake.jpg',
     paragraphs: [
       'Sabahın ilk dakikasından akşamın son mesajına kadar bir şeylere yetişiyoruz. Bir işi bitirince diğerini düşünüyor, dinlenirken bile dinlenmeyi doğru yapıp yapmadığımızı tartıyoruz. Bazen en yorucu şey, durduğumuzda bile kendimizden bir sonuç beklemek.',
@@ -72,7 +72,7 @@ export const readings = [
     ],
   },
   {
-    id: 'look', category: 'SANATA BAKMAK', title: 'Bir resmi anlamak zorunda mıyız?',
+    id: 'look', slug: 'bir-resmi-anlamak-zorunda-miyiz', category: 'SANATA BAKMAK', title: 'Bir resmi anlamak zorunda mıyız?',
     intro: 'Bazen sadece bakmak, yeterince iyi bir başlangıçtır.', time: '1 dk', image: '/images/wanderer.webp',
     paragraphs: [
       'Bir resmin karşısında durunca aklımıza hemen doğru soruyu bulmak geliyor: Sanatçı ne anlatmış? Bu renk neyi simgeliyor? Oysa ilk karşılaşmada bunların hiçbirini bilmek zorunda değiliz.',
@@ -81,7 +81,7 @@ export const readings = [
     ],
   },
   {
-    id: 'small', category: 'GÜNLÜK HAYAT', title: 'Küçük şeylerin tarafını tutmak.',
+    id: 'small', slug: 'kucuk-seylerin-tarafini-tutmak', category: 'GÜNLÜK HAYAT', title: 'Küçük şeylerin tarafını tutmak.',
     intro: 'Soğumadan içilen bir kahve ve beklenmedik bir gülümseme.', time: '2 dk', image: '/images/forest.jpg',
     paragraphs: [
       'Günün güzel geçmesi için bazen büyük bir olay bekliyoruz. Beklediğimiz haber, uzun zamandır planlanan yolculuk, tamamlanan iş. Bunları beklerken arada olanları kolayca kaçırabiliyoruz.',

@@ -62,9 +62,11 @@ export function adminHTML(s,ui) {
       ${area('Günün sözü · Kaynağını doğruladığın alıntı veya özgün not','quote',value.quote,180)}
       ${aiTrigger('note','quote','Özgün söz önerisi al',ui)}
       ${aiDraftBox('note','quote',ui)}
+      <label><span class="field-label">Günün sözü · İngilizce (isteğe bağlı)</span><textarea class="input" name="quoteEn" maxlength="180" placeholder="English quote of the day…">${esc(value.quoteEn||'')}</textarea></label>
       ${input('Günün sorusu','question',value.question,160)}
       ${aiTrigger('question','question','Soru önerisi al',ui)}
       ${aiDraftBox('question','question',ui)}
+      <label><span class="field-label">Günün sorusu · İngilizce (isteğe bağlı)</span><input class="input" name="questionEn" type="text" value="${esc(value.questionEn||'')}" maxlength="160" placeholder="English question for the Night Table…" /></label>
       ${select('Günün eseri','artwork',works.filter(a=>a.status==='published').map(a=>`<option value="${esc(a.id)}" ${value.artwork===a.id?'selected':''}>${esc(a.artwork.title)}</option>`).join(''))}
       <p class="panel-help">Yeni bir fotoğrafı Günün Eseri yapmak ister misin? <button class="text-link" type="button" data-action="admin-tab" data-id="uploads">Yeni fotoğraf yükle →</button></p>
       ${input('Günün müzik başlığı','songTitle',value.songTitle,70)}
