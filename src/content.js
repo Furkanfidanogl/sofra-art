@@ -64,7 +64,7 @@ export const artworks = [
 export const readings = [
   {
     id: 'slow', slug: 'yavaslamak-da-bir-yere-varmaktir', category: 'KENDİNE BİR ALAN', title: 'Yavaşlamak da bir yere varmaktır.',
-    intro: 'Her boşluğu doldurmadan geçen birkaç dakika üzerine.', time: '2 dk', image: '/images/quiet-lake.jpg',
+    intro: 'Her boşluğu doldurmadan geçen birkaç dakika üzerine.', time: '3 dk', image: '/images/quiet-lake.jpg',
     paragraphs: [
       'Sabahın ilk dakikasından akşamın son mesajına kadar bir şeylere yetişiyoruz. Bir işi bitirince diğerini düşünüyor, dinlenirken bile dinlenmeyi doğru yapıp yapmadığımızı tartıyoruz. Bazen en yorucu şey, durduğumuzda bile kendimizden bir sonuç beklemek.',
       'Küçük bir deneme yap: Önündeki birkaç dakikadan bir şey elde etmeye çalışma. Bir şarkıyı sonuna kadar dinle. Pencereden geçen ışığın yer değiştirmesini izle. Bir görsele bak ve onu anlamak zorunda olmadığını hatırla.',
@@ -73,7 +73,7 @@ export const readings = [
   },
   {
     id: 'look', slug: 'bir-resmi-anlamak-zorunda-miyiz', category: 'SANATA BAKMAK', title: 'Bir resmi anlamak zorunda mıyız?',
-    intro: 'Bazen sadece bakmak, yeterince iyi bir başlangıçtır.', time: '1 dk', image: '/images/wanderer.webp',
+    intro: 'Bazen sadece bakmak, yeterince iyi bir başlangıçtır.', time: '2 dk', image: '/images/wanderer.webp',
     paragraphs: [
       'Bir resmin karşısında durunca aklımıza hemen doğru soruyu bulmak geliyor: Sanatçı ne anlatmış? Bu renk neyi simgeliyor? Oysa ilk karşılaşmada bunların hiçbirini bilmek zorunda değiliz.',
       'Önce gözünün nereye gittiğini fark et. Hangi renk seni tutuyor, hangi köşe sessiz kalıyor? Sonra kendi anıların devreye girsin. Bir resmin sana hatırlattığı yer, sanatçının hiç gitmediği bir yer de olabilir.',

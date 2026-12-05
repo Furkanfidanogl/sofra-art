@@ -1,11 +1,23 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import {defineConfig,loadEnv} from 'vite';
 import {pageTemplate} from './src/page-template.js';
 import {daily,artworks} from './src/content.js';
 
 export default defineConfig(({mode})=>{
   const env=loadEnv(mode,process.cwd(),'VITE_');
+  const readingScriptPath=path.resolve(process.cwd(),'src/reading-room.js');
   return {plugins:[{
     name:'sofra-public-shell',
+    configureServer(server){
+      server.middlewares.use('/reading-room.js',(_req,res)=>{
+        res.setHeader('Content-Type','application/javascript; charset=utf-8');
+        res.end(fs.readFileSync(readingScriptPath,'utf8'));
+      });
+    },
+    generateBundle(){
+      this.emitFile({type:'asset',fileName:'reading-room.js',source:fs.readFileSync(readingScriptPath,'utf8')});
+    },
     transformIndexHtml(html){
       // Static, public defaults only: never read Auth, Firestore, cookies or local storage.
       // Runtime uses the same template and replaces this shell with the current daily data.
