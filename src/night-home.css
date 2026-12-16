@@ -86,6 +86,8 @@ body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:
 .gallery-grid { display:block; columns:3; gap:18px; }
 .art-card,.art-card:nth-child(even) { break-inside:avoid; margin:0 0 18px; padding:0 0 12px; background:var(--night-card); border:1px solid var(--night-line); border-radius:var(--night-radius); transition:transform .55s,border-color .55s; }
 .art-card:hover,.reading-card:hover,.shop-card:hover { transform:translateY(-3px); border-color:var(--night-gold); }
+.art-image-button .sofra-loader-mark:empty::before { content:'✳'; }
+.art-image-button .sofra-image-error:empty::before { content:'–'; }
 .art-image-button,.image-frame { border-radius:var(--night-radius); }
 .art-image-button img,.art-card:nth-child(even) .art-image-button img { height:auto; width:100%; aspect-ratio:4/5; object-fit:contain; background:var(--night-raised); filter:saturate(.85); }
 .art-meta { margin:10px 12px 0; }

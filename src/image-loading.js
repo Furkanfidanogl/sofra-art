@@ -1,8 +1,8 @@
 import {escapeHTML as esc} from './demo-store.js';
 import {imageSource,imageAttributes} from './responsive-image.js';
 
-export function framedImage(src,alt,{className='',sizes,loading='eager',priority='auto'}={}){
-  return `<div class="sofra-image-frame" data-image-state="loading" aria-busy="true"><img data-sofra-image class="${esc(className)}" src="${esc(imageSource(src))}" ${imageAttributes(src,sizes)} alt="${esc(alt)}" loading="${loading}" fetchpriority="${priority}" decoding="async" /><span class="sofra-image-loading" aria-hidden="true"><span class="sofra-loader-mark">✳</span><span>Birazdan sofrada…</span></span><span class="sofra-image-error" role="status">Görsel şu an açılamadı.</span></div>`;
+export function framedImage(src,alt,{className='',sizes,loading='eager',priority='auto',compact=false}={}){
+  return `<div class="sofra-image-frame" data-image-state="loading" aria-busy="true"><img data-sofra-image class="${esc(className)}" src="${esc(imageSource(src))}" ${imageAttributes(src,sizes)} alt="${esc(alt)}" loading="${loading}" fetchpriority="${priority}" decoding="async" /><span class="sofra-image-loading" aria-hidden="true"><span class="sofra-loader-mark">${compact?'':'✳'}</span>${compact?'':'<span>Birazdan sofrada…</span>'}</span><span class="sofra-image-error"${compact?' aria-hidden="true"':' role="status"'}>${compact?'':'Görsel şu an açılamadı.'}</span></div>`;
 }
 
 export function createImageLoading(document){
