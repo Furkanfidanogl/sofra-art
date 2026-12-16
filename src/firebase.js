@@ -148,6 +148,7 @@ function loadRecaptcha() {
 export const ALLOWED_CALLABLE_FUNCTIONS = Object.freeze([
   'getPublicContent',
   'submitComment',
+  'nightTable',
   'getAdminDashboard',
   'manageContent',
   'uploadArtwork',

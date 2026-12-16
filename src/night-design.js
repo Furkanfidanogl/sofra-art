@@ -8,6 +8,26 @@ export const products = [
   {id:'love-story',name:'Love Story',price:10,url:`${shop}/l/fytkay`,description:'İkinizin hikâyesi tek sayfada. Yıldönümü için basılabilir hediye.'},
 ];
 
+const moodPairings = {
+  calm: {name:'Sessiz Liman',nameEn:'Quiet Harbour',song:'saman',track:'3rqi6oiU9eOcEKuLlM1Rz8',quote:'Bulanık suyu durulması için bırakabilir misin?',quoteEn:'Can you leave muddy water to settle?',source:'Laozi · Tao Te Ching, 15'},
+  dream: {name:'Ay Işığı',nameEn:'Moonlight',song:'Gymnopédie No. 1',track:'4nd6FMCfNFWkbi2dnsf5I3',quote:'Her şey büyür ve sonra kendi köküne döner.',quoteEn:'All things grow and return to their roots.',source:'Laozi · Tao Te Ching, 16'},
+  smile: {name:'Küçük Tebessüm',nameEn:'Little Smile',song:'We Move Lightly',track:'2GwajrNsZaDvlWiN7uQlr0',quote:'Pişerken çatlayan ekmeğin düzensizliği, görünüşünü güzelleştirir.',quoteEn:'The cracks that form as bread bakes lend it beauty.',source:'Marcus Aurelius · Kendime Düşünceler, III.2'},
+  thought: {name:'Derin Bakış',nameEn:'A Closer Look',song:'Spiegel im Spiegel',track:'2gimTiA0Mw7KNo1FiAFHBL',quote:'Zihnin, düşüncelerinin rengini alır.',quoteEn:'The mind takes on the colour of its thoughts.',source:'Marcus Aurelius · Kendime Düşünceler, V.16'},
+};
+
+export function nightPairing(mood,lang) {
+  const value=moodPairings[mood];
+  return {...value,name:lang==='en'?value.nameEn:value.name,quote:lang==='en'?value.quoteEn:value.quote,url:`https://open.spotify.com/track/${value.track}`};
+}
+
+export function pinterestPin(image,description,canonical='https://sofrart.tr/') {
+  if(typeof image!=='string' || !image)return '';
+  let media;
+  try{media=new URL(image,canonical);}catch{return '';}
+  if(media.protocol!=='https:')return '';
+  return `https://pinterest.com/pin/create/button/?${new URLSearchParams({url:canonical,media:media.href,description})}`;
+}
+
 export function productCards(lang) {
   const english=lang==='en';
   return products.map(product=>`<article class="shop-card">

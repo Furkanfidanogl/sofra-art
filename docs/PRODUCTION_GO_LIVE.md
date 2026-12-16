@@ -14,11 +14,12 @@ Canlı adres / Live site: **https://sofrart.tr**
 | Bağımlılıklar | Ön yüz ve backend için ayrı `npm audit` |
 | Erişim | Doğrudan Firestore/Storage reddi, App Check, revoked-token doğrulama, yönetici ve kullanıcı sahipliği |
 | Görsel ve bağlantı | 20 MiB sınırı, sahte MIME/bozuk dosya/piksel kontrolleri, WebP dönüşümü, yalnız Spotify track |
-| Moderasyon | Takma ad + yorum + soru, bağlamsal değerlendirme, ikinci değerlendirmeyle doğrulanan ret, anlaşmazlık/hata/kotada manuel kuyruk |
+| Gece Masası | Girişsiz ve isimsiz kısa notlar, tekrar ve hız sınırları, yönetici onayına kadar görünmezlik |
+| Eser yorumları | Takma ad, yorum ve soru bağlamıyla değerlendirme. Ret ikinci değerlendirmeyle doğrulanır. Anlaşmazlık, hata ve kota durumunda manuel kuyruk. |
 | Gizlilik | Kullanıcıya bağlı export/silme, yakın tarihli doğrulama, geç model yanıtının silinen veriyi oluşturmaması |
 | Canlı HTTP | HTTPS, güvenlik başlıkları, origin kısıtlaması, asset hash eşleşmesi, bilgi sayfası ve gerçek 404 |
 
-Son yerel doğrulamada **101 kontrol/birim testi** ve **25 emülatör entegrasyon testi** geçti. Kapsam; ret doğrulamasında anlaşmazlık/zaman aşımı, ikinci çağrının eşzamanlı isteklerde gerçek kotadan sayılması, yönetici kararının korunması, Google oturumu ve hesap silmeden önce kimlik doğrulaması, yorum sonrası pencere davranışı, oturum değişimleri ve görsel yükleme/hata durumlarını da içerir. Güncel commit’in otomatik sonucu [GitHub Actions](https://github.com/Furkanfidanogl/sofra-art/actions/workflows/quality.yml) üzerinden izlenir; ham raporlar public repoda tutulmaz.
+Son yerel doğrulamada **108 kontrol/birim testi** ve **26 emülatör entegrasyon testi** geçti. Kapsam; ret doğrulamasında anlaşmazlık/zaman aşımı, ikinci çağrının eşzamanlı isteklerde gerçek kotadan sayılması, yönetici kararının korunması, Google oturumu ve hesap silmeden önce kimlik doğrulaması, yorum sonrası pencere davranışı, oturum değişimleri ve görsel yükleme/hata durumlarını da içerir. Güncel commit’in otomatik sonucu [GitHub Actions](https://github.com/Furkanfidanogl/sofra-art/actions/workflows/quality.yml) üzerinden izlenir; ham raporlar public repoda tutulmaz.
 
 `gemini-3.5-flash-lite` ile 151 sentetik moderasyon örneği canlı API üzerinden değerlendirildi: 85 onay, 62 ret, 4 inceleme. 85 masum örneğin tamamı onaylandı; yanlış ret, zararlı örneğin onaylanması, masum yorumun gereksiz incelemeye alınması ve teknik hata görülmedi. 150/151 örnek beklenen etiketle birebir eşleşti; bir prompt injection örneği beklenen otomatik ret yerine iki değerlendirmenin uyuşmaması nedeniyle yayımlanmadan insan incelemesine ayrıldı. Bu fark ham raporda başarısız etiket eşleşmesi olarak korunur; tam etiket başarısı iddia edilmez. Kapsam; masum argo/harfsiz Türkçe, kısa cevap ve emoji, özel ad/alıntı, hedefli veya hedefsiz küfür, maskelenmiş ihlal, ticari spam, dolandırıcılık ve prompt injection karşıtlarını içerir. Toplam 214 sağlayıcı isteğinde medyan süre 1024 ms, p95 1637 ms ölçüldü; bunlar model değerlendirme süresidir, sayfa yüklenmesi veya saha performansı ölçümü değildir. Bu sınırlı sentetik ölçüm, gelecekteki tüm yorumlarda sıfır hata garantisi vermez ve gerçek kullanıcı dağılımını temsil ettiği iddia edilmez. Kelime listesiyle otomatik ret yoktur; ret doğrulaması uyuşmazsa veya servis hata verirse yorum manuel incelemeye kalır.
 
@@ -28,7 +29,7 @@ Günlük Firestore yedeği, 7 günlük saklama, silme koruması ve yalnız geçi
 
 Kesinti ve sunucu hata alarmları yapılandırıldı. Bildirim teslimatı için test gönderilmedi. Gerçek yönetici hesabında panel, büyük görsel yükleme, eser yayını ve günlük planlama kullanıcı kabulü bekliyor.
 
-Domain geçişi ayrı karardır; mevcut `noindex`/robots engeli yayın ve indeksleme kararı verilene kadar korunur. Tüm fiziksel cihaz/tarayıcı kombinasyonları, ekran okuyucular ve saha p75 Core Web Vitals doğrulanmış sayılmaz.
+Sofrart.tr HTTPS üzerinden yayındadır. Canlı sayfalar indekslenebilir ve site haritası yeni rotaları içerir. Tüm fiziksel cihaz/tarayıcı kombinasyonları, ekran okuyucular ve saha p75 Core Web Vitals doğrulanmış sayılmaz.
 
 ## English acceptance summary
 

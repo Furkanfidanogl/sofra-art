@@ -125,9 +125,9 @@ export const EN_QUIZ_QUESTIONS = [
 ];
 
 export const EN_QUIZ_RESULTS = {
-  calm: { title: 'Today you are by the lake.', text: 'Less noise, a wider view, an unhurried hour. A quiet corner for yourself could feel just right.', art: 'lake' },
+  calm: { title: 'Today you are by the lake.', text: 'Less noise, a wider view, an unhurried hour. A quiet corner for yourself could feel just right.', art: 'museum-moonrise' },
   dream: { title: 'Today you are close to the moon.', text: 'You want to see familiar things from a softer angle. Leave a small door ajar for your imagination.', art: 'moon' },
-  smile: { title: 'A short break from seriousness.', text: 'A bit of play, a touch of absurdity, a smile for no reason. Pull up a chair for the lighter side of the day.', art: 'cat' },
+  smile: { title: 'A short break from seriousness.', text: 'A bit of play, a touch of absurdity, a smile for no reason. Pull up a chair for the lighter side of the day.', art: 'museum-sisters' },
   thought: { title: 'Today you are facing the view.', text: 'There is room for questions; you do not need every answer right away. One image, a short read, a quiet moment.', art: 'wanderer' },
 };
 

@@ -182,6 +182,7 @@ test('client callable pathway carries generateEditorial and enforces allowlist',
   assert.ok(ALLOWED_CALLABLE_FUNCTIONS.includes('generateEditorial'), 'generateEditorial must be in client callable allowlist');
   assert.ok(ALLOWED_CALLABLE_FUNCTIONS.includes('getPublicContent'));
   assert.ok(ALLOWED_CALLABLE_FUNCTIONS.includes('submitComment'));
+  assert.ok(ALLOWED_CALLABLE_FUNCTIONS.includes('nightTable'));
   assert.ok(ALLOWED_CALLABLE_FUNCTIONS.includes('getAdminDashboard'));
   assert.ok(ALLOWED_CALLABLE_FUNCTIONS.includes('manageContent'));
   assert.ok(ALLOWED_CALLABLE_FUNCTIONS.includes('uploadArtwork'));

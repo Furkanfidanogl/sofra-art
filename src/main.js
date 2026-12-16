@@ -18,7 +18,7 @@ import { backendEnabled, getPublicContent, getAdminDashboard, submitComment, nig
 import { validateEditorialContext, applyEditorialDraft, createEditorialController } from './editorial-client.js';
 import { readLang, saveLang, t, localizeArtwork, localizeDaily, EN_QUIZ_QUESTIONS, EN_QUIZ_RESULTS, STARTER_NOTES } from './i18n.js';
 import { shareQuoteCard, downloadNightCard } from './quote-card.js';
-import {nightGreeting,nightNumber,products} from './night-design.js';
+import {nightGreeting,nightNumber,nightPairing,pinterestPin,products} from './night-design.js';
 
 const defaultQuestion = 'Bugün sana iyi gelen küçücük şey neydi?';
 let browserStorage;try{browserStorage=window.localStorage;}catch{}
@@ -115,7 +115,7 @@ async function refreshPublic(id,updateDaily=false) {
     tableKey=value.tableKey || 'legacy';remoteDaily=value.daily;catalog=value.artworks || [...artworks];catalogCursor=value.catalogCursor;
     if(dayChanged){remotePending=remotePending.filter(c=>c.artId!=='table');remoteComments.set('table',id==='table'?value.comments:[]);}
     displayedDay=value.serverDate || dayKey();
-    if(contentChanged){const y=window.scrollY;render();window.scrollTo(0,y);renderPlayer();}
+    if(contentChanged){const y=window.scrollY;render(true);window.scrollTo(0,y);renderPlayer();}
     else if(id==='table')renderTable();
     clearTimeout(midnightTimer);
     if(value.serverTime){const next=Date.parse(value.serverDate+'T00:00:00+03:00')+86400000;midnightTimer=setTimeout(()=>refreshPublic('table',true).catch(()=>{}),Math.max(1000,next-value.serverTime+100));}
@@ -129,7 +129,7 @@ const feedback=createFeedback({document,viewport:window.visualViewport,window});
 const imageLoading=createImageLoading(document);
 function toast(message,type='normal'){feedback.show(message,type);}
 
-function render() {
+function render(keepHero=false) {
   const d = getDaily();
   const art = getArt(d.artwork);
   const account = accountPresentation(session);
@@ -138,7 +138,30 @@ function render() {
   if(oldDraft)pendingNightDraft=oldDraft.value;
   document.documentElement.lang = lang;
   const returning=visits.length>=7?(lang==='en'?'Seven nights. A small ritual now.':'Yedi gecedir buradasın. Bu küçük bir ritüel artık.'):visits.length?(lang==='en'?'Welcome back. Your place is still here.':'Tekrar hoş geldin. Masadaki yerin duruyor.'):'';
-  document.querySelector('#app').innerHTML = pageTemplate({d,art,account,dateLabel:todayDate(),night:nightNumber(displayedDay),greeting:nightGreeting(clock,lang),returning,late:hour>=2&&hour<4,renewed:hour===0&&clock.getMinutes()<5,tableKey,playing,savedOnly,savedCount:demo.saved.length,currentMood,backend:backendEnabled(),lang,defaultQuestion});
+  const app=document.querySelector('#app');
+  const html=pageTemplate({d,art,account,dateLabel:todayDate(),night:nightNumber(displayedDay),greeting:nightGreeting(clock,lang),returning,late:hour>=2&&hour<4,renewed:hour===0&&clock.getMinutes()<5,tableKey,playing,savedOnly,savedCount:demo.saved.length,currentMood,backend:backendEnabled(),lang,defaultQuestion});
+  const hero=keepHero?app.querySelector('.hero'):null;
+  if(hero){
+    // Daily content can update while the first screen stays mounted.
+    const next=document.createElement('template');
+    next.innerHTML=html;
+    const nextHero=next.content.querySelector('.hero');
+    const date=hero.querySelector('.hero-date'),nextDate=nextHero.querySelector('.hero-date');
+    if(date.textContent!==nextDate.textContent)date.textContent=nextDate.textContent;
+    const greeting=hero.querySelector('.hero-greeting'),nextGreeting=nextHero.querySelector('.hero-greeting');
+    if(greeting && nextGreeting && greeting.textContent!==nextGreeting.textContent)greeting.textContent=nextGreeting.textContent;
+    if(!greeting && nextGreeting)hero.querySelector('h1').before(nextGreeting);
+    const notes=[...hero.querySelectorAll('.hero-quiet-note')],nextNotes=[...nextHero.querySelectorAll('.hero-quiet-note')];
+    if(notes.map(node=>node.textContent).join()!==nextNotes.map(node=>node.textContent).join()){
+      notes.forEach(node=>node.remove());
+      hero.querySelector('.hero-buttons').before(...nextNotes);
+    }
+    app.querySelector('.site-header').replaceWith(next.content.querySelector('.site-header'));
+    app.querySelector('.site-footer').replaceWith(next.content.querySelector('.site-footer'));
+    const main=hero.parentElement;
+    main.querySelectorAll(':scope > :not(.hero)').forEach(section=>section.remove());
+    main.append(...next.content.querySelectorAll('main > :not(.hero)'));
+  }else app.innerHTML=html;
   const input=document.querySelector('[data-form="night-note"] textarea');
   if(input){input.value=pendingNightDraft;document.querySelector('#night-count').textContent=`${input.value.length} / 160`;document.querySelector('.night-form-status').textContent=nightStatus;}
   syncAmbience();
@@ -167,7 +190,11 @@ function renderGallery() {
   const list = (libraryExpanded || savedOnly?matching:matching.slice(0,6)).map(a=>localizeArtwork(a,lang));
   const moreLocal=document.querySelector('[data-action="library-more"]');
   if(moreLocal)moreLocal.hidden=libraryExpanded || matching.length<=6 || savedOnly;
-  document.querySelector('#gallery').innerHTML = list.length ? list.map(a => `<article class="art-card"><button class="art-image-button" data-action="art" data-id="${a.id}" aria-label="${esc(a.title)} — ${lang==='en'?'inspect':'incele'}">${framedImage(a.image,a.alt,{sizes:GALLERY_SIZES,loading:'lazy'})}<span class="art-open">${icon('arrow')}</span></button><div class="art-meta"><div><span class="eyebrow">${esc(a.tag)}</span><h3><button data-action="art" data-id="${a.id}" style="padding:0;text-align:left">${esc(a.title)}</button></h3><p class="art-credit">${esc(a.credit.split(' · ').slice(0,2).join(' · '))}</p></div><button class="icon-button save-art ${demo.saved.includes(a.id)?'saved':''}" data-action="save" data-id="${a.id}" aria-label="${esc(a.title)} — ${demo.saved.includes(a.id)?(lang==='en'?'remove bookmark':'kaydı kaldır'):(lang==='en'?'bookmark':'kaydet')}" aria-pressed="${demo.saved.includes(a.id)}">${icon('bookmark')}</button></div></article>`).join('') : `<div class="empty-state">${savedOnly?esc(tx.savedEmpty):esc(tx.roomEmpty)}</div>`;
+  document.querySelector('#gallery').innerHTML = list.length ? list.map(a => {
+    const artUrl=`https://sofrart.tr/#eser-${encodeURIComponent(a.id)}`;
+    const pin=pinterestPin(a.image,a.title,artUrl);
+    return `<article class="art-card"><button class="art-image-button" data-action="art" data-id="${a.id}" aria-label="${esc(a.title)} — ${lang==='en'?'inspect':'incele'}">${framedImage(a.image,a.alt,{sizes:GALLERY_SIZES,loading:'lazy'})}<span class="art-open">${icon('arrow')}</span></button><div class="art-meta"><div><span class="eyebrow">${esc(a.tag)}</span><h3><button data-action="art" data-id="${a.id}" style="padding:0;text-align:left">${esc(a.title)}</button></h3><p class="art-credit">${esc(a.credit.split(' · ').slice(0,2).join(' · '))}</p>${a.description?`<p class="art-note">${esc(a.description)}</p>`:''}</div><button class="icon-button save-art ${demo.saved.includes(a.id)?'saved':''}" data-action="save" data-id="${a.id}" aria-label="${esc(a.title)} — ${demo.saved.includes(a.id)?(lang==='en'?'remove bookmark':'kaydı kaldır'):(lang==='en'?'bookmark':'kaydet')}" aria-pressed="${demo.saved.includes(a.id)}">${icon('bookmark')}</button></div>${pin?`<a class="art-pin" href="${esc(pin)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(a.title)} · ${lang==='en'?'Save to Pinterest':'Panoya kaydet'}">${lang==='en'?'Save to Pinterest':'Panoya kaydet'}${icon('arrow')}</a>`:''}</article>`;
+  }).join('') : `<div class="empty-state">${savedOnly?esc(tx.savedEmpty):esc(tx.roomEmpty)}</div>`;
   imageLoading.refresh(document.querySelector('#gallery'));
   document.querySelectorAll('.room-button').forEach(b=>{b.classList.toggle('selected',b.dataset.id===currentMood);b.setAttribute('aria-pressed',b.dataset.id===currentMood);});
   document.querySelector('.saved-filter')?.classList.toggle('active',savedOnly);
@@ -346,12 +373,11 @@ function renderQuiz() {
   if(step===questions.length){
     const counts=quizAnswers.reduce((acc,m)=>({...acc,[m]:(acc[m]||0)+1}),{});
     const mood=[...quizAnswers].reverse().sort((a,b)=>counts[b]-counts[a])[0];
-    const result=results[mood];const art=localizeArtwork(getArt(result.art),lang);
-    const song=getDaily(),product=products[{calm:0,dream:1,smile:2,thought:1}[mood]];
-    const moodName=lang==='en'?result.title:{calm:'Sessiz Liman',dream:'Ay Işığı',smile:'Küçük Tebessüm',thought:'Derin Bakış'}[mood];
-    const heading=lang==='en'?moodName:`Bu gecenin ruh hâli: ${moodName}`;
-    const pin=`https://pinterest.com/pin/create/button/?url=https%3A%2F%2Fsofrart.tr%2F&amp;media=https%3A%2F%2Fsofrart.tr%2Fimages%2Fnight%2Fshare-home.jpg&amp;description=${encodeURIComponent(moodName+' · '+song.quote)}`;
-    openDialog('#quiz-dialog',`<div class="quiz-modal-body quiz-result"><h2>${esc(heading)}</h2>${framedImage(art.image,art.alt,{className:'quiz-result-image'})}<p>${esc(result.text)}</p><p><strong>${esc(art.title)}</strong> · ${song.spotifyUrl?`<a href="${esc(song.spotifyUrl)}" target="_blank" rel="noopener noreferrer">${esc(song.songTitle)}</a>`:esc(song.songTitle)}</p><blockquote>“${esc(song.quote)}”</blockquote><div class="quiz-actions"><button class="btn btn-primary" data-action="quiz-card" data-mood="${esc(moodName)}" data-art="${esc(art.title)}">${lang==='en'?'Download my card':'Kartımı indir'}</button><a class="btn btn-ghost" href="${pin}" target="_blank" rel="noopener noreferrer">${lang==='en'?'Save to Pinterest':'Panoya kaydet'}</a><button class="btn btn-ghost" data-action="quiz">${esc(tx.quizResultRetry)}</button></div><a class="quiz-shop-card" href="${product.url}" target="_blank" rel="noopener noreferrer"><strong>${esc(product.name)}</strong><span>${esc(tx.quizShopCta)} ${icon('arrow')}</span></a></div>`);return;
+    const result=results[mood],art=localizeArtwork(getArt(result.art),lang);
+    const pairing=nightPairing(mood,lang),product=products[{calm:0,dream:1,smile:2,thought:1}[mood]];
+    const heading=lang==='en'?`Tonight’s mood: ${pairing.name}`:`Bu gecenin ruh hâli: ${pairing.name}`;
+    const pin=pinterestPin(art.image,`${pairing.name} · ${pairing.quote} · ${pairing.song}`);
+    openDialog('#quiz-dialog',`<div class="quiz-modal-body quiz-result"><h2>${esc(heading)}</h2>${framedImage(art.image,art.alt,{className:'quiz-result-image'})}<p>${esc(result.text)}</p><p><strong>${esc(art.title)}</strong> · <a href="${esc(pairing.url)}" target="_blank" rel="noopener noreferrer">${esc(pairing.song)}</a></p><blockquote>“${esc(pairing.quote)}”</blockquote><p class="daily-credit">${esc(pairing.source)}</p><div class="quiz-actions"><button class="btn btn-primary" data-action="quiz-card" data-mood="${esc(mood)}" data-art="${esc(art.title)}">${lang==='en'?'Download my card':'Kartımı indir'}</button><a class="btn btn-ghost" href="${esc(pin)}" target="_blank" rel="noopener noreferrer">${lang==='en'?'Save to Pinterest':'Panoya kaydet'}</a><button class="btn btn-ghost" data-action="quiz">${esc(tx.quizResultRetry)}</button></div><a class="quiz-shop-card" href="${product.url}" target="_blank" rel="noopener noreferrer"><strong>${esc(product.name)}</strong><span>${esc(tx.quizShopCta)} ${icon('arrow')}</span></a></div>`);return;
   }
   const q=questions[step];
   openDialog('#quiz-dialog',`<div class="quiz-modal-body"><span class="eyebrow">${esc(tx.quizStepEyebrow)} · ${step+1}/3</span><div class="quiz-step" aria-label="${step+1}/3">${questions.map((_,i)=>`<i class="${i<=step?'done':''}"></i>`).join('')}</div><h2>${esc(q.title)}</h2><div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option" data-action="quiz-answer" data-id="${o.mood}"><span>${String.fromCharCode(65+i)}</span>${esc(o.text)}</button>`).join('')}</div>${step?`<button class="quiz-back" data-action="quiz-back">${icon('back')} ${esc(tx.quizBack)}</button>`:''}<p class="quiz-fineprint">${esc(tx.quizStepFineprint)}</p></div>`);
@@ -522,7 +548,7 @@ document.addEventListener('click',async e=>{
   if(action==='library-more'){libraryExpanded=true;renderGallery();}
   if(action==='quiz-card'){
     b.disabled=true;
-    try{const d=getDaily();await downloadNightCard({quote:d.quote,credit:`${b.dataset.art} · ${d.songTitle}`,heading:b.dataset.mood,lang});toast(lang==='en'?'Your card is ready.':'Kart cebinde.');}
+    try{const pairing=nightPairing(b.dataset.mood,lang);await downloadNightCard({quote:pairing.quote,credit:`${b.dataset.art} · ${pairing.song}`,heading:pairing.name,lang});toast(lang==='en'?'Your card is ready.':'Kart cebinde.');}
     catch{toast(lang==='en'?'The card could not be downloaded.':'Kart indirilemedi.');}
     finally{if(b.isConnected)b.disabled=false;}
   }
@@ -914,7 +940,7 @@ setInterval(()=>{if(dayKey()!==displayedDay){if(backendEnabled())refreshPublic('
 const siteTitle=document.title;
 document.addEventListener('visibilitychange',()=>{
   document.title=document.hidden?(lang==='en'?'A candle is burning…':'Mum yanıyor…'):siteTitle;
-  if(!document.hidden && backendEnabled())refreshPublic('table',true).catch(()=>{});
+  if(!document.hidden && publicRequest)refreshPublic('table',true).catch(()=>{});
 });
 document.addEventListener('input',event=>{
   if(!event.target.matches('[data-form="night-note"] textarea'))return;
@@ -929,10 +955,17 @@ window.addEventListener('scroll',()=>{
   lastScroll=y;
 },{passive:true});
 resetInitialPosition();
-render();renderPlayer();handleHash();
-refreshPublic('table',true).then(()=>{if(!document.querySelector('dialog[open]'))handleHash();}).catch(error=>{
-  if(typeof error?.code==='string' && /^(functions|appCheck)\/[a-z-]+$/.test(error.code))console.warn('Sofra content connection',error.code);
-});
+render(lang==='tr');renderPlayer();handleHash();
+// The first screen is static. Fetch live material when the visitor approaches it.
+function loadFirstDaily(){
+  refreshPublic('table',true).then(()=>{
+    if(!document.querySelector('dialog[open]'))handleHash();
+  }).catch(error=>{
+    if(typeof error?.code==='string' && /^(functions|appCheck)\/[a-z-]+$/.test(error.code))console.warn('Sofra content connection',error.code);
+  });
+}
+if(location.hash || window.scrollY>0)loadFirstDaily();
+else window.addEventListener('scroll',loadFirstDaily,{passive:true,once:true});
 
 // Restore and track Auth independently of gallery/player rendering.
 observeSession(next => {

@@ -36,7 +36,7 @@ body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:
 .hero-greeting { margin-top:12px; font:italic 15px/1.55 var(--night-reading); color:var(--night-ash); }
 .hero h1 { color:var(--night-cream); max-width:700px; font:500 clamp(42px,6.3vw,76px)/.98 var(--serif); margin:17px 0 22px; letter-spacing:-.035em; }
 .hero h1 em { display:block; color:var(--night-gold); }
-.hero-description { color:var(--night-cream); margin:0; font:400 clamp(15px,2vw,18px)/1.65 var(--night-reading); max-width:410px; }
+.hero-description { color:var(--night-cream); margin:0; font:400 clamp(15px,2vw,18px)/1.65 var(--night-ui); max-width:410px; }
 .hero-quiet-note { margin:10px 0 0; font-size:13px; color:var(--night-ash); }
 .hero-buttons { gap:10px; flex-wrap:wrap; margin:22px 0 5px; }
 .hero .intro-pinterest { display:inline-flex; min-height:44px; padding:0; color:var(--night-ash); }
@@ -90,6 +90,8 @@ body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:
 .art-image-button img,.art-card:nth-child(even) .art-image-button img { height:auto; width:100%; aspect-ratio:4/5; object-fit:contain; background:var(--night-raised); filter:saturate(.85); }
 .art-meta { margin:10px 12px 0; }
 .art-meta h3 { font:600 24px/1.12 var(--serif); }
+.art-pin { display:inline-flex; align-items:center; gap:6px; min-height:44px; margin:0 12px; color:var(--night-gold); font-size:12px; }
+.art-pin svg { width:12px; height:12px; }
 .art-meta .art-credit { color:var(--night-ash); font-size:12px; }
 .art-meta .art-note { margin-top:7px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; color:var(--night-ash); font:13px/1.5 var(--night-reading); }
 .room-button,.save-art { min-height:44px; }
