@@ -1,3 +1,4 @@
+const {isIP}=require('node:net');
 const { createHash } = require('node:crypto');
 
 class DomainError extends Error {
@@ -78,6 +79,12 @@ function rate(previous, now, {windowMs=3600000,limit=20,minInterval=20000}={}) {
   }
   return {windowStart:state.windowStart,count:state.count+1,lastAt:now,expiresAt:new Date(now+Math.max(86400000,windowMs))};
 }
+function cloudAddress(forwarded, socketAddress) {
+  // The Cloud Run proxy appends the address it observed as the final hop.
+  const address=typeof forwarded==='string'?forwarded.split(',').at(-1).trim():socketAddress;
+  return typeof address==='string' && isIP(address)?address.toLowerCase():null;
+}
+
 const MODERATION_DECISIONS = ['true', 'false', 'unclear'];
 function moderationDecision(value) {
   if (!MODERATION_DECISIONS.includes(value)) fail('invalid-argument', 'Moderasyon kararı uygun değil.');
@@ -108,4 +115,4 @@ function editorialInput(input) {
 }
 function publicComment({id,name,text,artId,createdAt,reactions}) { return {id,name,text,artId,createdAt,...(Number.isSafeInteger(reactions)?{reactions}:{})}; }
 
-module.exports = {DomainError,fail,object,text,artId,resourceId,commentInput,dailyInput,version,rate,hash,publicComment,ART_IDS,dateKey,istanbulDay,artworkInput,spotifyUrl,MODERATION_DECISIONS,moderationDecision,EDITORIAL_TYPES,EDITORIAL_LIMITS,editorialInput};
+module.exports = {DomainError,fail,object,text,artId,resourceId,commentInput,dailyInput,version,rate,cloudAddress,hash,publicComment,ART_IDS,dateKey,istanbulDay,artworkInput,spotifyUrl,MODERATION_DECISIONS,moderationDecision,EDITORIAL_TYPES,EDITORIAL_LIMITS,editorialInput};

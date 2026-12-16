@@ -16,7 +16,7 @@ const {loadContext}=require('./firebase-context.cjs');
  const result=await api.get(`${base}/collectionGroups/-/indexes`);
  console.log(JSON.stringify({indexes:(result.body.indexes||[]).map(i=>({collection:i.name.split('/collectionGroups/')[1]?.split('/')[0],state:i.state}))}));
  const url='https://europe-west1-sofra-512816.cloudfunctions.net';
- const callables=await Promise.all(['getPublicContent','getAdminDashboard','manageContent','submitComment','uploadArtwork','getArtwork','generateEditorial','manageMyData'].map(async name=>{
+ const callables=await Promise.all(['getPublicContent','getAdminDashboard','manageContent','submitComment','nightTable','uploadArtwork','getArtwork','generateEditorial','manageMyData'].map(async name=>{
   const response=await fetch(`${url}/${name}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({data:{}}),signal:AbortSignal.timeout(30000)});
   if(response.status!==401)throw new Error('CALLABLE_ACCESS_CHANGED');return {name,withoutAppCheck:response.status};
  }));

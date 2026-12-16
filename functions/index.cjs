@@ -54,7 +54,7 @@ function secured(name,kind,handler,extra={}) {
 exports.getPublicContent=secured('getPublicContent','public',(_,data)=>content().getPublicContent(data));
 exports.submitComment=secured('submitComment','user',(uid,data)=>content().submitComment(uid,data),{secrets:[geminiApiKey]});
 exports.nightTable=secured('nightTable','public',(_,data,_token,request)=>{
-  const address=request?.ip || request?.socket?.remoteAddress;
+  const address=d.cloudAddress(request?.headers?.['x-forwarded-for'],request?.socket?.remoteAddress);
   if(!address)throw new HttpsError('unavailable','Bağlantını yenileyip tekrar dene.');
   const sender=createHmac('sha256',geminiApiKey.value())
     .update(`sofra-night-table:${d.istanbulDay(Date.now())}:${address}`).digest('hex');

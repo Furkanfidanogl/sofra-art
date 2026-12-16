@@ -548,3 +548,11 @@ test('uploadArtwork production service handles ambiguous commits, reconciliation
     );
   }
 });
+
+test('Night Table uses the platform-appended address for its network quota',()=>{
+  const {cloudAddress}=require('../functions/domain.cjs');
+  assert.equal(cloudAddress('192.0.2.5, 203.0.113.10','127.0.0.1'),'203.0.113.10');
+  assert.equal(cloudAddress('2001:DB8::1','::1'),'2001:db8::1');
+  assert.equal(cloudAddress(undefined,'::1'),'::1');
+  assert.equal(cloudAddress('203.0.113.10, invalid','127.0.0.1'),null);
+});
