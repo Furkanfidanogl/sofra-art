@@ -24,13 +24,46 @@ test('pending comments stay private; approval exposes only allowed fields and re
   assert.equal(result.status,'pending');assert.equal((await service.getPublicContent({artId:'table'})).comments.length,0);
   await service.manageContent('admin',{operation:'moderateComment',commentId:result.id,status:'approved'});
   const visible=(await service.getPublicContent({artId:'table'})).comments;
-  assert.equal(visible.length,1);assert.deepEqual(Object.keys(visible[0]).sort(),['artId','createdAt','id','name','text']);
+  assert.equal(visible.length,1);assert.deepEqual(Object.keys(visible[0]).sort(),['artId','createdAt','id','name','reactions','text']);
   const approved=(await service.adminDashboard()).comments.find(c=>c.id===result.id);
   assert.equal(approved.status,'approved');assert.equal('uid' in approved,false);
   clock+=1000;
   await service.manageContent('admin',{operation:'moderateComment',commentId:result.id,status:'rejected'});
   assert.equal((await service.getPublicContent({artId:'table'})).comments.length,0);
   assert.equal((await service.adminDashboard()).comments.some(c=>c.id===result.id),false);
+});
+
+test('anonymous Night Table notes stay private until a moderator approves them',async()=>{
+  clock+=2000;
+  const isolated=createContentService({db,now:()=>clock,moderationService:{
+    isEnabled:()=>true,evaluateComment:()=>assert.fail('Night Table must not be auto-published'),
+  }});
+  const {tableKey}=await isolated.currentDaily();
+  const leave={operation:'leave',text:'Bu gece pencereyi açık bırakacağım.',requestId:'anonymous-night-1',tableKey,website:''};
+  await assert.rejects(isolated.nightTable('night-sender',{...leave,website:'filled'}),{code:'invalid-argument'});
+  await assert.rejects(isolated.nightTable('night-sender',{...leave,text:'https://example.org'}),{code:'invalid-argument'});
+  assert.deepEqual(await isolated.nightTable('night-sender',leave),{status:'pending'});
+  assert.deepEqual(await isolated.nightTable('night-sender',leave),{status:'pending'});
+  await assert.rejects(isolated.nightTable('night-sender',{...leave,requestId:'anonymous-night-2'}),{code:'resource-exhausted'});
+  const id=d.hash('night-note:anonymous-night-1');
+  const query=async()=> (await isolated.getPublicContent({artId:'table'})).comments.find(c=>c.id===id);
+  assert.equal(await query(),undefined);
+  const entry=(await db.doc('comments/'+id).get()).data();
+  assert.equal('uid' in entry,false);
+  assert.equal('sender' in entry,false);
+  assert.ok((await isolated.adminDashboard({commentStatus:'pending'})).comments.some(c=>c.id===id));
+  const legacy=await isolated.submitComment('legacy-night-sender',{...sample,requestId:'legacy-night-manual',tableKey});
+  assert.equal(legacy.status,'pending');
+  await isolated.manageContent('night-admin',{operation:'moderateComment',commentId:id,status:'approved'});
+  assert.equal((await query()).name,'bir gece kuşu');
+  assert.equal((await query()).reactions,0);
+  const vote={operation:'react',commentId:id,visitorId:'night-device-1'};
+  assert.deepEqual(await isolated.nightTable('night-sender',vote),{reactions:1});
+  assert.deepEqual(await isolated.nightTable('night-sender',vote),{reactions:1});
+  clock+=500;
+  await isolated.manageContent('night-admin',{operation:'moderateComment',commentId:id,status:'rejected'});
+  assert.equal(await query(),undefined);
+  await assert.rejects(isolated.nightTable('night-sender',vote),{code:'not-found'});
 });
 
 test('drafts never leak; publishing uses version checks and rejects stale editors',async()=>{
@@ -236,23 +269,21 @@ test('Gemini auto-moderation: true approves, false rejects and unclear leaves co
     evaluateComment:async()=>({decision:simulatedDecision,model:'gemini-3.5-flash-lite'})
   };
   const modService=createContentService({db,now:()=>clock,moderationService:mockModerator});
-  const current=await modService.currentDaily();
-  const tableKey=current.tableKey;
 
   // 1. "true" -> auto approved -> visible to visitors
-  const trueComment={artId:'table',tableKey,name:'Sakin',text:'Gecenin sessizliği iyi geldi.',requestId:'mod-true-1'};
+  const trueComment={artId:'moon',name:'Sakin',text:'Gecenin sessizliği iyi geldi.',requestId:'mod-true-1'};
   const resTrue=await modService.submitComment('user-true',trueComment);
   assert.equal(resTrue.status,'approved');
-  const publicAfterTrue=await modService.getPublicContent({artId:'table'});
+  const publicAfterTrue=await modService.getPublicContent({artId:'moon'});
   assert.equal(publicAfterTrue.comments.some(c=>c.id===resTrue.id),true);
 
   // 2. "false" -> auto rejected -> not visible to visitors, visible in admin rejected filter
   clock+=20000;
   simulatedDecision='false';
-  const falseComment={artId:'table',tableKey,name:'Saldırgan',text:'Kaba ve saldırgan bir metin.',requestId:'mod-false-1'};
+  const falseComment={artId:'moon',name:'Saldırgan',text:'Kaba ve saldırgan bir metin.',requestId:'mod-false-1'};
   const resFalse=await modService.submitComment('user-false',falseComment);
   assert.equal(resFalse.status,'rejected');
-  const publicAfterFalse=await modService.getPublicContent({artId:'table'});
+  const publicAfterFalse=await modService.getPublicContent({artId:'moon'});
   assert.equal(publicAfterFalse.comments.some(c=>c.id===resFalse.id),false);
   const rejectedInAdmin=(await modService.adminDashboard({commentStatus:'rejected'})).comments;
   assert.equal(rejectedInAdmin.some(c=>c.id===resFalse.id),true);
@@ -260,10 +291,10 @@ test('Gemini auto-moderation: true approves, false rejects and unclear leaves co
   // 3. "unclear" -> pending -> not visible to visitors, visible in admin pending queue
   clock+=20000;
   simulatedDecision='unclear';
-  const unclearComment={artId:'table',tableKey,name:'Belirsiz',text:'Acaba burası ne kadar sakin?',requestId:'mod-unclear-1'};
+  const unclearComment={artId:'moon',name:'Belirsiz',text:'Acaba burası ne kadar sakin?',requestId:'mod-unclear-1'};
   const resUnclear=await modService.submitComment('user-unclear',unclearComment);
   assert.equal(resUnclear.status,'pending');
-  const publicAfterUnclear=await modService.getPublicContent({artId:'table'});
+  const publicAfterUnclear=await modService.getPublicContent({artId:'moon'});
   assert.equal(publicAfterUnclear.comments.some(c=>c.id===resUnclear.id),false);
   const pendingInAdmin=(await modService.adminDashboard({commentStatus:'pending'})).comments;
   assert.equal(pendingInAdmin.some(c=>c.id===resUnclear.id),true);
@@ -298,21 +329,19 @@ test('Gemini disabled, API errors and budget exhaustion fail closed to pending w
     evaluateComment:async()=>{callCount++;throw new Error('API timeout/quota');}
   };
   const failingService=createContentService({db,now:()=>clock,moderationService:failingModerator});
-  const current=await failingService.currentDaily();
-  const tableKey=current.tableKey;
 
-  const comment={artId:'table',tableKey,name:'Deneme',text:'Zaman aşımına uğrayacak yorum.',requestId:'fail-req-1'};
+  const comment={artId:'moon',name:'Deneme',text:'Zaman aşımına uğrayacak yorum.',requestId:'fail-req-1'};
   const result=await failingService.submitComment('user-fail',comment);
   assert.equal(result.status,'pending');
   assert.equal(callCount,1);
 
   // Must not leak to visitors
-  const publicComments=(await failingService.getPublicContent({artId:'table'})).comments;
+  const publicComments=(await failingService.getPublicContent({artId:'moon'})).comments;
   assert.equal(publicComments.some(c=>c.id===result.id),false);
 
   // Admin can still manually approve or reject
   await failingService.manageContent('admin',{operation:'moderateComment',commentId:result.id,status:'approved'});
-  const approvedNow=(await failingService.getPublicContent({artId:'table'})).comments;
+  const approvedNow=(await failingService.getPublicContent({artId:'moon'})).comments;
   assert.equal(approvedNow.some(c=>c.id===result.id),true);
 });
 
@@ -335,10 +364,8 @@ test('repeated submissions avoid redundant model calls and late model responses 
     }
   };
   const raceService=createContentService({db,now:()=>clock,moderationService:raceModerator});
-  const current=await raceService.currentDaily();
-  const tableKey=current.tableKey;
 
-  const commentInput={artId:'table',tableKey,name:'Yarış',text:'Geciken model yanıtı testi.',requestId:'race-comment-1'};
+  const commentInput={artId:'moon',name:'Yarış',text:'Geciken model yanıtı testi.',requestId:'race-comment-1'};
 
   // Start submission (held in flight waiting for delayedPromise)
   const submissionPromise=raceService.submitComment('race-user',commentInput);
@@ -396,7 +423,7 @@ test('repeated submissions avoid redundant model calls and late model responses 
     }
   };
   const concurrentService = createContentService({ db, now: () => clock, moderationService: concurrentModerator });
-  const parallelInput = { artId: 'table', tableKey, name: 'Paralel', text: 'Paralel aynı anda gelen yorum.', requestId: 'parallel-same-req-1' };
+  const parallelInput = { artId:'moon', name: 'Paralel', text: 'Paralel aynı anda gelen yorum.', requestId: 'parallel-same-req-1' };
 
   // 1) Start first submission
   const firstSubmissionPromise = concurrentService.submitComment('concurrent-user', parallelInput);
@@ -425,7 +452,7 @@ test('repeated submissions avoid redundant model calls and late model responses 
   assert.equal(postCompletionDuplicate.status, 'approved');
 
   // 7) Verify public content visibility: approved comment must be visible in public content
-  const publicContent = await concurrentService.getPublicContent({ artId: 'table' });
+  const publicContent = await concurrentService.getPublicContent({ artId:'moon' });
   assert.equal(publicContent.comments.some(c => c.id === firstResult.id), true);
 
   // 8) Verify exactly 1 model evaluation occurred and only 1 comment doc was created
@@ -442,8 +469,7 @@ test('rejection confirmation consumes the real shared budget and cannot bypass q
       calls++;return{ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:'{"decision":"false"}'}]}}]})};
     }});
     const checked=createContentService({db,now:()=>clock,moderationService:moderator,hourlyQuota:quota});
-    const {tableKey}=await checked.currentDaily();
-    const result=await checked.submitComment(`review-quota-${quota}`,{artId:'table',tableKey,name:'Test',text:'Sentetik ret adayı.',requestId:`review-budget-${quota}`});
+    const result=await checked.submitComment(`review-quota-${quota}`,{artId:'moon',name:'Test',text:'Sentetik ret adayı.',requestId:`review-budget-${quota}`});
     assert.equal(calls,quota);assert.equal(result.status,quota===1?'pending':'rejected');
     const doc=(await db.collection('comments').doc(result.id).get()).data();
     assert.equal(doc.moderation.modelCalls,quota);
@@ -451,15 +477,14 @@ test('rejection confirmation consumes the real shared budget and cannot bypass q
     else assert.equal(doc.moderation.verification,'confirmed');
     const count=(await db.doc(`requestLimits/${d.hash('global:gemini-moderation')}`).get()).data().count;
     assert.equal(count,quota);
-    assert.equal((await checked.getPublicContent({artId:'table'})).comments.some(c=>c.id===result.id),false);
+    assert.equal((await checked.getPublicContent({artId:'moon'})).comments.some(c=>c.id===result.id),false);
   }
   clock+=3600001;let parallelCalls=0;
   const parallelModerator=createModerationService({apiKey:'emulator-mock-key',fetchFn:async()=>{
     parallelCalls++;return{ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:'{"decision":"false"}'}]}}]})};
   }});
   const parallel=createContentService({db,now:()=>clock,moderationService:parallelModerator,hourlyQuota:4});
-  const {tableKey}=await parallel.currentDaily();
-  const values=await Promise.all(Array.from({length:6},(_,i)=>parallel.submitComment(`review-parallel-${i}`,{artId:'table',tableKey,name:'Test',text:'Sentetik paralel ret adayı.',requestId:`review-parallel-${i}`})));
+  const values=await Promise.all(Array.from({length:6},(_,i)=>parallel.submitComment(`review-parallel-${i}`,{artId:'moon',name:'Test',text:'Sentetik paralel ret adayı.',requestId:`review-parallel-${i}`})));
   assert.equal(parallelCalls,4);assert.ok(values.every(r=>r.status!=='approved'));
   assert.equal((await db.doc(`requestLimits/${d.hash('global:gemini-moderation')}`).get()).data().count,4);
 });
@@ -485,14 +510,11 @@ test('hourly moderation budget enforces quota limit under real concurrent reques
     hourlyQuota: quotaLimit,
   });
 
-  const current = await budgetService.currentDaily();
-  const tableKey = current.tableKey;
 
   // 1. Submit 8 simultaneous requests in parallel via Promise.all
   const concurrentSubmissions = Array.from({ length: 8 }, (_, i) =>
     budgetService.submitComment(`budget-concurrent-user-${i}`, {
-      artId: 'table',
-      tableKey,
+      artId:'moon',
       name: `User ${i}`,
       text: `Sakin paralel yorum ${i}`,
       requestId: `req-concurrent-${i}`
@@ -513,8 +535,7 @@ test('hourly moderation budget enforces quota limit under real concurrent reques
   // 2. Advance clock past 1 hour (3600000 ms) -> budget window recovers!
   clock += 3600001;
   const recoveredRes = await budgetService.submitComment('budget-user-recovered', {
-    artId: 'table',
-    tableKey,
+    artId:'moon',
     name: 'Recovered User',
     text: 'Yeni saat penceresindeki ilk yorum.',
     requestId: 'req-recovered'
@@ -667,13 +688,11 @@ test('service.uploadArtwork executes full production upload lifecycle against em
     now: () => clock,
     moderationService: { isEnabled: () => false }
   });
-  const currentPub = await disabledService.getPublicContent({ artId: 'table' });
   const commentRes = await disabledService.submitComment('visitor-disabled', {
-    artId: 'table',
+    artId: 'moon',
     name: 'Deniz',
     text: 'Sakin bir gece.',
     requestId: 'req-disabled-e2e',
-    tableKey: currentPub.tableKey || 'legacy'
   });
   assert.equal(commentRes.status, 'pending');
   const commentDoc = await db.doc(`comments/${commentRes.id}`).get();
@@ -757,13 +776,11 @@ test('editorial AI draft generation provides suggestions without publishing, enf
   });
 
   // Comment moderation works cleanly
-  const current = await isolatedService.currentDaily();
   const comRes = await isolatedService.submitComment('user-isolated', {
-    artId: 'table',
+    artId: 'moon',
     name: 'Ada',
     text: 'Sakin ve duru bir gece.',
     requestId: 'isolated-comment-1',
-    tableKey: current.tableKey || 'legacy'
   });
   assert.equal(comRes.status, 'approved');
   assert.equal(modCalls, 1);
@@ -817,11 +834,10 @@ test('nickname moderation rejects prohibited public names and passes valid names
     return{ok:true,json:async()=>({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({decision})}]}}]})};
   }});
   const full=createContentService({db,now:()=>clock,moderationService:moderator});
-  const tableKey=(await full.currentDaily()).tableKey;
-  const bad=await full.submitComment('nickname-bypass',{...sample,tableKey,name:'fuck',requestId:'nickname-bad',text:'Bugün sessiz bir sabah yaşadım.'});
+  const bad=await full.submitComment('nickname-bypass',{...sample,artId:'moon',name:'fuck',requestId:'nickname-bad',text:'Bugün sessiz bir sabah yaşadım.'});
   assert.equal(bad.status,'rejected');assert.equal(calls,2);
-  assert.equal((await full.getPublicContent({artId:'table'})).comments.some(c=>c.id===bad.id),false);
-  const good=await full.submitComment('nickname-valid',{...sample,tableKey,name:'İlker',requestId:'nickname-good',text:'Bu seçkiyi bugün biraz hüzünlü buldum.'});
+  assert.equal((await full.getPublicContent({artId:'moon'})).comments.some(c=>c.id===bad.id),false);
+  const good=await full.submitComment('nickname-valid',{...sample,artId:'moon',name:'İlker',requestId:'nickname-good',text:'Bu seçkiyi bugün biraz hüzünlü buldum.'});
   assert.equal(good.status,'approved');assert.equal(seenName,'İlker');assert.equal(calls,3);
 });
 
@@ -857,7 +873,7 @@ test('privacy export/delete is owner-bound, paginated, retry-safe, and blocks in
   let release,started;const waiting=new Promise(r=>started=r),model=new Promise(r=>release=r);
   const delayed=createContentService({db,now:()=>clock,moderationService:{isEnabled:()=>true,evaluateComment:async()=>{started();await model;return {decision:'true'};}}});
   const lateUid='privacy-delayed';
-  const pending=delayed.submitComment(lateUid,{...sample,tableKey,requestId:'delete-during-model',text:'Değerlendirmesi henüz tamamlanmamış not.'});
+  const pending=delayed.submitComment(lateUid,{...sample,artId:'moon',requestId:'delete-during-model',text:'Değerlendirmesi henüz tamamlanmamış not.'});
   await waiting;
   await privacy.manage(lateUid,{operation:'delete',accountUid:lateUid},token);
   release();await pending;

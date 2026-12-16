@@ -1,7 +1,7 @@
 const NOTEBOOK_KEY = 'sofra-notebook-v1';
-const CANDLE_KEY = 'sofra-candle-v1';
+const RITUAL_KEY = 'sofra-intro-v1';
+const TYPE_KEY = 'sofra-reading-size';
 const SEALS_KEY = 'sofra-seals-v1';
-const NOTES_KEY = 'sofra-table-sentences-v1';
 
 const SOUND_LABELS = {
   silence: 'SESSİZLİK',
@@ -117,17 +117,17 @@ export function renderPinterestCardCanvas(doc, { quote, title = 'Sofra Art · Ok
   // Header ornament & eyebrow
   ctx.textAlign = 'center';
   ctx.fillStyle = '#9c7c3e';
-  ctx.font = '400 44px "Playfair Display", Georgia, serif';
+  ctx.font = '400 44px "Cormorant Garamond", Georgia, serif';
   ctx.fillText('✳', 500, 195);
 
   ctx.fillStyle = '#736b5c';
-  ctx.font = '600 18px "DM Sans", sans-serif';
+  ctx.font = '600 18px "Inter", sans-serif';
   ctx.fillText('SOFRA ART · OKUMA ODASI', 500, 250);
 
   // Main quote
   const cleanQuote = `“${normalizeQuote(quote)}”`;
   const fontSize = cleanQuote.length > 120 ? 50 : cleanQuote.length > 75 ? 58 : 66;
-  ctx.font = `italic 400 ${fontSize}px "Playfair Display", Georgia, serif`;
+  ctx.font = `italic 400 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
   const lines = wrapLines(ctx, cleanQuote, 740);
   const lineHeight = Math.round(fontSize * 1.46);
   const blockHeight = lines.length * lineHeight;
@@ -149,15 +149,15 @@ export function renderPinterestCardCanvas(doc, { quote, title = 'Sofra Art · Ok
 
   // Article title & brand stamp
   ctx.fillStyle = '#686051';
-  ctx.font = '400 22px "DM Sans", sans-serif';
+  ctx.font = '400 22px "Inter", sans-serif';
   ctx.fillText(normalizeQuote(title).slice(0, 60), 500, 1295);
 
   ctx.fillStyle = '#181714';
-  ctx.font = '500 28px "Playfair Display", Georgia, serif';
+  ctx.font = '500 28px "Cormorant Garamond", Georgia, serif';
   ctx.fillText('sofra ✳ ART', 500, 1352);
 
   ctx.fillStyle = '#8b6f38';
-  ctx.font = '600 18px "DM Sans", sans-serif';
+  ctx.font = '600 18px "Inter", sans-serif';
   ctx.fillText('sofrart.tr', 500, 1392);
 
   return canvas;
@@ -364,21 +364,20 @@ export function initReadingRoom() {
   window.addEventListener('resize', updateProgress, { passive: true });
   updateProgress();
 
-  // 2. Candlelight mode
-  const candleBtn = document.querySelector('[data-action="candle"]');
-  function applyCandle(enabled) {
-    document.documentElement.classList.toggle('candle-mode', enabled);
-    if (candleBtn) candleBtn.setAttribute('aria-pressed', String(enabled));
-    try { storage?.setItem(CANDLE_KEY, enabled ? '1' : '0'); } catch {}
+  const typeSizes=[16,18,20];
+  let sizeIndex=1;
+  try{const size=Number(storage?.getItem(TYPE_KEY));if(typeSizes.includes(size))sizeIndex=typeSizes.indexOf(size);}catch{}
+  const typeButtons=[...document.querySelectorAll('[data-action="type-size"]')];
+  function setTypeSize(){
+    document.documentElement.style.setProperty('--article-size',typeSizes[sizeIndex]+'px');
+    typeButtons.forEach(b=>{b.disabled=b.dataset.delta==='-1'?sizeIndex===0:sizeIndex===typeSizes.length-1;});
+    try{storage?.setItem(TYPE_KEY,String(typeSizes[sizeIndex]));}catch{}
   }
-  try {
-    if (storage?.getItem(CANDLE_KEY) === '1') applyCandle(true);
-  } catch {}
-  candleBtn?.addEventListener('click', () => {
-    const next = !document.documentElement.classList.contains('candle-mode');
-    applyCandle(next);
-    showToast(next ? 'Mum ışığı açıldı.' : 'Klasik gece tonuna dönüldü.');
-  });
+  typeButtons.forEach(b=>b.addEventListener('click',()=>{
+    sizeIndex=Math.max(0,Math.min(typeSizes.length-1,sizeIndex+Number(b.dataset.delta)));
+    setTypeSize();
+  }));
+  setTypeSize();
 
   // 3. Entry ritual & ambient room sound
   const roomAudio = createRoomAudio();
@@ -413,11 +412,34 @@ export function initReadingRoom() {
     });
   });
 
-  document.querySelector('[data-action="enter-room"]')?.addEventListener('click', () => {
-    audioStarted = selectedSound !== 'silence';
-    roomAudio.play(selectedSound);
-    syncSoundUI();
-    articleEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const ritual=document.querySelector('.ritual-section');
+  const ritualPause=ritual?.querySelector('[data-action="ritual-pause"]');
+  const ritualProgress=ritual?.querySelector('progress');
+  const ritualStatus=ritual?.querySelector('[role="status"]');
+  let ritualInterval;
+  if(ritual){try{ritual.hidden=storage?.getItem(RITUAL_KEY)==='1';}catch{ritual.hidden=false;}}
+  function dismissRitual(){
+    if(!ritual)return;
+    clearInterval(ritualInterval);
+    ritual.hidden=true;
+    try{storage?.setItem(RITUAL_KEY,'1');}catch{}
+    const heading=articleEl?.querySelector('h1');
+    heading?.setAttribute('tabindex','-1');
+    heading?.focus({preventScroll:true});
+  }
+  ritual?.querySelector('[data-action="enter-room"]')?.addEventListener('click',dismissRitual);
+  ritualPause?.addEventListener('click',()=>{
+    const start=Date.now();
+    ritualPause.disabled=true;
+    if(ritualProgress)ritualProgress.hidden=false;
+    ritualInterval=setInterval(()=>{
+      const elapsed=Math.min(30,Math.floor((Date.now()-start)/1000));
+      if(ritualProgress)ritualProgress.value=elapsed;
+      if(elapsed===30){
+        clearInterval(ritualInterval);
+        if(ritualStatus)ritualStatus.textContent='Hazırsın. Kapı açık.';
+      }
+    },250);
   });
 
   soundToggleBtn?.addEventListener('click', () => {
@@ -587,7 +609,7 @@ export function initReadingRoom() {
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Pinterest boyutunda alıntı kartı indirildi.');
+      showToast('Kart cebinde.');
     } catch {
       showToast('Kart indirilemedi. Birazdan yeniden dene.');
     }
@@ -642,7 +664,7 @@ export function initReadingRoom() {
       if (remaining <= 0) {
         stopPauseTimer();
         remaining = 0;
-        showToast('Otuz saniye tamamlandı. Yazı seni burada bekliyor.');
+        showToast('Hazırsın. Kapı açık.');
       }
       renderPause();
     }, 1000);
@@ -681,89 +703,29 @@ export function initReadingRoom() {
       seals[slug] = seals[slug] === value ? '' : value;
       writeJson(storage, SEALS_KEY, seals);
       syncSeals();
-      if (seals[slug]) showToast(`Mühür bırakıldı: ${seals[slug]}.`);
+      if(seals[slug]){
+        if(defaultQuote && !notebook.some(entry=>entry.text===defaultQuote)){
+          notebook=[...notebook,{text:defaultQuote,slug,title:articleTitle}];
+          writeJson(storage,NOTEBOOK_KEY,notebook);
+          syncNotebookAll();
+        }
+        showToast('Mühürlendi. Gizli Defterine eklendi.');
+      }
     });
   });
   syncSeals();
 
-  // 7. Gece Masası'na Bir Cümle (Anonymous private local shelf + link to Night Table)
-  const sentenceForm = document.querySelector('#table-sentence-form');
-  const sentenceInput = document.querySelector('#table-sentence-input');
-  const sentenceStatus = document.querySelector('#table-sentence-status');
-  const sentenceListEl = document.querySelector('#saved-sentences-list');
-  const allSentences = readMap(storage, NOTES_KEY);
-
-  function renderSentences() {
-    if (!sentenceListEl) return;
-    const list = Array.isArray(allSentences[slug]) ? allSentences[slug] : [];
-    sentenceListEl.innerHTML = '';
-    list.slice(-3).reverse().forEach(entry => {
-      const card = document.createElement('div');
-      card.className = 'saved-sentence-item';
-      const p = document.createElement('p');
-      p.textContent = `“${entry.text}”`;
-      const meta = document.createElement('small');
-      meta.textContent = 'İsimsiz not · Bu cihazda saklandı';
-      card.append(p, meta);
-      sentenceListEl.append(card);
-    });
-  }
-
-  sentenceForm?.addEventListener('submit', e => {
-    e.preventDefault();
-    const text = normalizeQuote(sentenceInput?.value);
-    if (!text) {
-      showToast('Önce kısa bir cümle yazabilirsin.');
-      sentenceInput?.focus();
-      return;
-    }
-    const list = Array.isArray(allSentences[slug]) ? allSentences[slug] : [];
-    allSentences[slug] = [...list, { text: text.slice(0, 280), createdAt: new Date().toISOString() }].slice(-20);
-    writeJson(storage, NOTES_KEY, allSentences);
-    if (sentenceInput) sentenceInput.value = '';
-    renderSentences();
-    if (sentenceStatus) {
-      sentenceStatus.innerHTML = 'İsimsiz cümlen bu cihazda sessizce saklandı. Dilersen <a href="/#gece-masasi">ana sayfadaki Gece Masası’na →</a> da bırakabilirsin.';
-    }
-    showToast('Cümlen masaya bırakıldı.');
+  const sentenceForm=document.querySelector('#table-sentence-form');
+  sentenceForm?.addEventListener('submit',event=>{
+    event.preventDefault();
+    const text=normalizeQuote(new FormData(sentenceForm).get('sentence'));
+    if(!text || text.length>160)return;
+    try{
+      sessionStorage.setItem('sofra-night-draft',text);
+      location.href='/#gece-masasi';
+    }catch{showToast('Cümleyi taşımak için Gece Masası’nı açabilirsin.');}
   });
-  renderSentences();
 
-  // 8. Sofra Mektubu (Netlify Forms same-origin POST, zero external trackers)
-  const letterForm = document.querySelector('#sofra-letter-form');
-  const letterEmail = document.querySelector('#letter-email');
-  const letterStatus = document.querySelector('#letter-status');
-  const letterSubmit = letterForm?.querySelector('button[type="submit"]');
-
-  letterForm?.addEventListener('submit', async e => {
-    e.preventDefault();
-    const email = String(letterEmail?.value || '').trim();
-    if (!isValidEmail(email)) {
-      if (letterStatus) letterStatus.textContent = 'Geçerli bir e-posta adresi yazabilir misin?';
-      letterEmail?.focus();
-      return;
-    }
-    if (letterSubmit) letterSubmit.disabled = true;
-    if (letterStatus) letterStatus.textContent = 'Davetiyen kaydediliyor…';
-
-    const body = new URLSearchParams(new FormData(letterForm)).toString();
-    try {
-      const response = await fetch('/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body,
-      });
-      if (!response.ok) throw new Error(`HTTP_${response.status}`);
-      if (letterEmail) letterEmail.value = '';
-      if (letterStatus) letterStatus.textContent = 'Davetiyen alındı. İlk pazar gecesi 23.00’te sofrada buluşuruz.';
-      showToast('Sofra Mektubu davetiyen alındı.');
-    } catch {
-      if (letterStatus) letterStatus.textContent = 'Şu an kayıt alınamadı. Birazdan yeniden deneyebilirsin.';
-      showToast('Bağlantı kurulamadı; birazdan yeniden dene.');
-    } finally {
-      if (letterSubmit) letterSubmit.disabled = false;
-    }
-  });
 }
 
 if (typeof document !== 'undefined' && document.querySelector('[data-reading-room]')) {

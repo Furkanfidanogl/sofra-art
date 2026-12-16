@@ -16,8 +16,8 @@ async function read(url){return fetch(new URL(url,origin),{signal:AbortSignal.ti
   const og=await read(new URL(metadata.ogImage).pathname);assert.equal(og.status,200);assert.match(og.headers.get('content-type'),/^image\//);
   assert.match(html,/<meta name="twitter:card" content="summary_large_image"/);
   assert.match(html,/<link rel="alternate" hreflang="tr" href="https:\/\/sofrart\.tr\/"/);
-  assert.match(html,/<meta property="og:image:width" content="1536"/);
-  assert.match(html,/<meta name="twitter:image" content="https:\/\/sofrart\.tr\/images\/moon-terrace\.webp"/);
+  assert.match(html,/<meta property="og:image:width" content="1200"/);
+  assert.match(html,/<meta name="twitter:image" content="https:\/\/sofrart\.tr\/images\/night\/share-home\.jpg"/);
   const ldMatch=html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(ldMatch,'Missing JSON-LD structured data');
   const ldJson=JSON.parse(ldMatch[1]);
@@ -35,11 +35,11 @@ async function read(url){return fetch(new URL(url,origin),{signal:AbortSignal.ti
   const matches=await Promise.all(assets.map(async url=>{
     const response=await read(url);assert.equal(response.status,200);const actual=Buffer.from(await response.arrayBuffer());const expected=fs.readFileSync(path.join(root,'dist',url));assert.equal(sha(actual),sha(expected),`Build differs: ${url}`);return{url,matchesBuild:true,immutable:response.headers.get('cache-control')?.includes('immutable')===true};
   }));
-  const routes=await Promise.all([['/gizlilik/',200],['/oku/yavaslamak-da-bir-yere-varmaktir/',200],['/oku/bir-resmi-anlamak-zorunda-miyiz/',200],['/oku/kucuk-seylerin-tarafini-tutmak/',200],['/reading-room.css',200],['/reading-room.js',200],['/sitemap.xml',200],['/favicon.svg',200],['/fonts/fonts.css',200],['/sofra-release-missing-page',404]].map(async([url,status])=>{
+  const routes=await Promise.all([['/gizlilik/',200],['/oku/',200],['/hakkinda/',200],['/iletisim/',200],['/reading-index.js',200],['/night.css',200],['/oku/yavaslamak-da-bir-yere-varmaktir/',200],['/oku/bir-resmi-anlamak-zorunda-miyiz/',200],['/oku/kucuk-seylerin-tarafini-tutmak/',200],['/reading-room.css',200],['/reading-room.js',200],['/sitemap.xml',200],['/favicon.svg',200],['/fonts/fonts.css',200],['/sofra-release-missing-page',404]].map(async([url,status])=>{
     const response=await read(url);assert.equal(response.status,status,`Wrong route status: ${url}`);
     const body=await response.text();
     if(url==='/gizlilik/'){assert.equal(body.includes('fatihfidanogl@gmail.com'),true);assert.equal(body.includes('BreadcrumbList'),true);}
-    if(url.startsWith('/oku/')){assert.equal(body.includes('"@type":"Article"'),true,`Missing Article JSON-LD on ${url}`);assert.equal(body.includes('BreadcrumbList'),true);}
+    if(url.startsWith('/oku/')&&url!=='/oku/'){assert.equal(body.includes('"@type":"Article"'),true,`Missing Article JSON-LD on ${url}`);assert.equal(body.includes('BreadcrumbList'),true);}
     if(url==='/sitemap.xml'){assert.equal(body.includes(`${canonicalOrigin}/`),true);assert.equal(body.includes(`${canonicalOrigin}/oku/yavaslamak-da-bir-yere-varmaktir/`),true);}
     if(status===404)assert.equal(body.includes('noindex'),true,'404 page must remain noindex');
     return{url,status:response.status};

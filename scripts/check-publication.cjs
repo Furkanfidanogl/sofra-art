@@ -19,6 +19,7 @@ function allowedFile(file){
   if(file.startsWith('functions/'))return /\.(?:cjs|json)$/.test(file);
   if(file.startsWith('scripts/'))return /\.(?:cjs|py)$/.test(file);
   if(file.startsWith('checks/')||file.startsWith('integration/'))return /\.(?:js|cjs|json)$/.test(file);
+  if(file==='public/reading-index.js')return true;
   if(file.startsWith('public/'))return /\.(?:html|css|svg|txt|xml|woff2|webp|jpg|png|wav|m4a)$/.test(file);
   return file==='netlify/functions/.gitkeep';
 }

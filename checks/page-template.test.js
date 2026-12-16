@@ -8,15 +8,15 @@ const require = createRequire(import.meta.url);
 const { dailyInput } = require('../functions/domain.cjs');
 test('the shared public shell contains visible first-paint content and working anchor targets without private account state',()=>{
   const html=pageTemplate({d:daily,art:artworks[0],account:{loading:true,label:''},dateLabel:'BİRAZ DUR.'});
-  assert.match(html,/<h1>Biraz dur\./);assert.match(html,/id="gece-masasi"/);assert.match(html,/id="kutuphane"/);assert.match(html,/id="gunun-dozu"/);assert.match(html,/id="okuma"/);
-  assert.match(html,/srcset=/);assert.equal((html.match(/<h1>/g)||[]).length,1);
-  assert.match(html,/https:\/\/www\.etsy\.com\/shop\/SofraLabs/);
+  assert.match(html,/<h1\b[^>]*>Biraz dur\./);assert.match(html,/id="gece-masasi"/);assert.match(html,/id="kutuphane"/);assert.match(html,/id="gunun-dozu"/);assert.match(html,/id="okuma"/);
+  assert.match(html,/srcset=/);assert.equal((html.match(/<h1\b/g)||[]).length,1);
+  assert.match(html,/https:\/\/fatihfidanogl\.gumroad\.com\/l\/ggxult/);
   assert.match(html,/https:\/\/x\.com\/sofrart/);
   assert.match(html,/data-action="share-quote"/);
   assert.match(html,/data-action="lang"/);
   assert.match(html,/href="\/oku\/yavaslamak-da-bir-yere-varmaktir\/"/);
   assert.equal(html.includes('alt=""'),false,'All rendered images must carry meaningful alt text');
-  assert.doesNotMatch(html,/fatihfidanogl|Furkan|admin-dialog|Bearer /);
+  assert.doesNotMatch(html,/Furkan|admin-dialog|Bearer /);
 });
 test('English mode translates UI, footer links, readings, and uses optional quoteEn/questionEn when provided',()=>{
   const html=pageTemplate({
@@ -48,7 +48,7 @@ test('quote card renderer produces a 1080x1920 vertical canvas stamped with sofr
   const canvas=renderQuoteCardCanvas(doc,{quote:daily.quote,credit:daily.quoteCredit,lang:'tr'});
   assert.equal(canvas.width,1080);assert.equal(canvas.height,1920);
   assert.ok(drawn.includes('sofrart.tr'));
-  assert.ok(drawn.some(s=>s.includes('GÜNÜN SÖZÜ')));
+  assert.ok(drawn.some(s=>s.includes('BU GECENİN SÖZÜ')));
 });
 test('shared rendering escapes untrusted published metadata and account names',()=>{
   const payload='<img src=x onerror=alert(1)>';

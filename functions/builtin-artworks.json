@@ -23,7 +23,8 @@
     "source": "https://images.unsplash.com/photo-1470770841072-f978cf4d019e",
     "description": "Suyun üzerinde tek bir bildirim yok. Birkaç nefes boyunca yalnızca çizgilere, renklere ve yansımaya bak. Bugünlük burası da küçük bir kaçamak sayılır.",
     "question": "Yanında bir kitap mı götürürdün, bir arkadaş mı?",
-    "ratio": "short"
+    "ratio": "short",
+    "archived": true
   },
   {
     "id": "wanderer",
@@ -49,7 +50,8 @@
     "source": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba",
     "description": "Hayatına hâkimmiş gibi duran ama muhtemelen bir sonraki öğününü düşünen bir kedi. Bugün verimlilik konusunda ondan ilham almayı seçiyoruz.",
     "question": "Bugünkü enerjini bir kelimeyle anlatsan?",
-    "ratio": "short"
+    "ratio": "short",
+    "archived": true
   },
   {
     "id": "forest",
@@ -62,7 +64,8 @@
     "source": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e",
     "description": "Her şey aynı anda konuşurken ağaçların arasında bir boşluk hayal et. Bir yere varmak için değil, yürümek için çıkılmış bir yol.",
     "question": "Şehrin içinde sana nefes aldıran bir köşe var mı?",
-    "ratio": "short"
+    "ratio": "short",
+    "archived": true
   },
   {
     "id": "sky",
@@ -75,6 +78,137 @@
     "source": "https://images.unsplash.com/photo-1519681393784-d120267933ba",
     "description": "Gün boyunca bakılacak o kadar çok ekran var ki gökyüzünü unutabiliyoruz. Bu akşam kendine küçük bir pencere aç. Cevabı olmayan şeylere de yer kalsın.",
     "question": "Gece sana en çok hangi şarkıyı hatırlatıyor?",
+    "ratio": "tall",
+    "archived": true
+  },
+  {
+    "id": "museum-starry",
+    "title": "Yıldızlı Gece",
+    "mood": "dream",
+    "tag": "SANAT SEÇKİSİ",
+    "alt": "Köyün ve servi ağacının üzerinde dönen yıldızlar",
+    "description": "Önce koyu serviye, sonra gökyüzünün kıvrımlarına bak.",
+    "question": "Gökyüzü sana bu gece nasıl görünüyor?",
+    "credit": "Vincent van Gogh · 1889 · Kamu malı",
+    "source": "https://commons.wikimedia.org/wiki/File:VanGogh-starry_night_ballance1.jpg",
+    "image": "/images/night/museum-starry.webp",
+    "ratio": "short"
+  },
+  {
+    "id": "museum-wave",
+    "title": "Kanagawa Açıklarında Büyük Dalga",
+    "mood": "thought",
+    "tag": "SANAT SEÇKİSİ",
+    "alt": "Üç kayığın üzerinde yükselen, köpüğü pençe gibi açılan dalga",
+    "description": "Ön plandaki dalga çerçevenin dışına taşacak gibi. Fuji Dağı ise uzakta, küçük ve sabit.",
+    "question": "İlk bakışta dağı mı fark ettin, dalgayı mı?",
+    "credit": "Katsushika Hokusai · yak. 1831 · Kamu malı",
+    "source": "https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg",
+    "image": "/images/night/museum-wave.webp",
+    "ratio": "short"
+  },
+  {
+    "id": "museum-temeraire",
+    "title": "Temeraire’in Son Yolculuğu",
+    "mood": "dream",
+    "tag": "SANAT SEÇKİSİ",
+    "alt": "Gün batımında buharlı römorkörün çektiği yelkenli",
+    "description": "Batan güneşin sıcaklığı ile geminin soluk gövdesine ayrı ayrı bak.",
+    "question": "Bir vedanın rengi olsa nasıl görünürdü?",
+    "credit": "J. M. W. Turner · 1839 · Kamu malı",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Fighting_Temeraire%2C_JMW_Turner%2C_National_Gallery.jpg",
+    "image": "/images/night/museum-temeraire.webp",
+    "ratio": "short"
+  },
+  {
+    "id": "museum-hay",
+    "title": "Saman Arabası",
+    "mood": "calm",
+    "tag": "SANAT SEÇKİSİ",
+    "alt": "Suya giren saman arabası ve kıyıdaki kır evi",
+    "description": "Sığ suyun üstündeki yansımalar, arabanın hareketini neredeyse duyuruyor.",
+    "question": "Bu manzarada önce hangi sesi duyardın?",
+    "credit": "John Constable · 1821 · Kamu malı",
+    "source": "https://commons.wikimedia.org/wiki/File:John_Constable_-_The_Hay_Wain_(1821).jpg",
+    "image": "/images/night/museum-hay.webp",
+    "ratio": "short"
+  },
+  {
+    "id": "museum-lark",
+    "title": "Tarla Kuşunun Şarkısı",
+    "mood": "dream",
+    "tag": "SANAT SEÇKİSİ",
+    "alt": "Gün doğarken tarlada başını kaldıran bir kadın",
+    "description": "Kadının bakışını takip et. Kuş görünmese de tablonun ritmini değiştiriyor.",
+    "question": "Bir an durup dinlediğin son ses neydi?",
+    "credit": "Jules Breton · 1884 · Kamu malı",
+    "source": "https://commons.wikimedia.org/wiki/File:Jules_Breton%2C_le_chant_de_l'alouette.1884.jpg",
+    "image": "/images/night/museum-lark.webp",
     "ratio": "tall"
+  },
+  {
+    "id": "museum-bath",
+    "title": "Çocuğun Banyosu",
+    "mood": "smile",
+    "tag": "SANAT SEÇKİSİ",
+    "alt": "Desenli kumaşların arasında çocuğun ayağını yıkayan kadın",
+    "description": "Bir el çocuğu tutuyor, diğeri suya uzanıyor. Küçük hareketlerin ayrıntısına bak.",
+    "question": "Gündelik hangi hareket sana şefkati hatırlatır?",
+    "credit": "Mary Cassatt · 1893 · Kamu malı",
+    "source": "https://commons.wikimedia.org/wiki/File:Mary_Cassatt_-_The_Child's_Bath_-_Google_Art_Project.jpg",
+    "image": "/images/night/museum-bath.webp",
+    "ratio": "tall"
+  },
+  {
+    "id": "museum-sisters",
+    "title": "İki Kız Kardeş",
+    "mood": "smile",
+    "tag": "SANAT SEÇKİSİ",
+    "alt": "Nehir kenarındaki terasta şapkalı iki kız kardeş",
+    "description": "Şapkalardaki kırmızı, arkadaki yeşillerin arasından hemen ayrılıyor.",
+    "question": "Bu manzaradan yanında hangi rengi götürürdün?",
+    "credit": "Pierre-Auguste Renoir · 1881 · Kamu malı",
+    "source": "https://commons.wikimedia.org/wiki/File:Two_Sisters_(On_the_Terrace).jpg",
+    "image": "/images/night/museum-sisters.webp",
+    "ratio": "tall"
+  },
+  {
+    "id": "museum-monk",
+    "title": "Deniz Kenarında Keşiş",
+    "mood": "calm",
+    "tag": "SANAT SEÇKİSİ",
+    "alt": "Geniş koyu deniz ve gri gökle karşı karşıya küçük bir figür",
+    "description": "Kıyının ince çizgisinden başlayıp gökyüzüne doğru yavaşça çık.",
+    "question": "Bu genişlik sana nasıl hissettiriyor?",
+    "credit": "Caspar David Friedrich · 1808–1810 · Kamu malı",
+    "source": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Der_M%C3%B6nch_am_Meer_-_Google_Art_Project.jpg",
+    "image": "/images/night/museum-monk.webp",
+    "ratio": "short"
+  },
+  {
+    "id": "museum-moonrise",
+    "title": "Deniz Üzerinde Ay Doğuşu",
+    "mood": "calm",
+    "tag": "SANAT SEÇKİSİ",
+    "alt": "Kıyıdaki kayalara oturmuş üç kişi ve denizde ay ışığı",
+    "description": "Kayalardaki üç kişi sessizce ufka bakıyor. Ay ışığı denizden kıyıya geliyor.",
+    "question": "O kayalardan birine oturur muydun?",
+    "credit": "Caspar David Friedrich · 1822 · Kamu malı",
+    "source": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Mondaufgang_am_Meer_-_Google_Art_Project.jpg",
+    "image": "/images/night/museum-moonrise.webp",
+    "ratio": "short"
+  },
+  {
+    "id": "museum-sunday",
+    "title": "Grande Jatte Adası’nda Bir Pazar Öğleden Sonrası",
+    "mood": "smile",
+    "tag": "SANAT SEÇKİSİ",
+    "alt": "Nehir kıyısında güneşlenen insanların noktalarla boyanmış park sahnesi",
+    "description": "Bir figürü seç ve renk noktalarının uzaktan nasıl birleştiğine bak.",
+    "question": "Bu parkta kendine nerede yer bulurdun?",
+    "credit": "Georges Seurat · 1884–1886 · Kamu malı",
+    "source": "https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg",
+    "image": "/images/night/museum-sunday.webp",
+    "ratio": "short"
   }
 ]

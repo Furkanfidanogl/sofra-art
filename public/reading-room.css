@@ -1,3 +1,4 @@
+@import url('/night.css');
 :root {
   --bg: #141612;
   --surface: #1a1d18;
@@ -147,7 +148,7 @@ html.candle-mode .rr-header {
 }
 
 .rr-room-label {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 2.2px;
   text-transform: uppercase;
   color: var(--muted);
@@ -240,7 +241,7 @@ html.candle-mode .rr-header {
 }
 
 .rr-eyebrow {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 2.4px;
   text-transform: uppercase;
@@ -328,7 +329,7 @@ html.candle-mode .rr-header {
 }
 
 .article-meta-line {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 2.2px;
   text-transform: uppercase;
@@ -385,7 +386,7 @@ html.candle-mode .rr-header {
 }
 
 .chapter-label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 2.4px;
   text-transform: uppercase;
@@ -662,7 +663,7 @@ html.candle-mode .light-pause-window {
   border-color: var(--gold);
   background: radial-gradient(circle, rgba(207, 169, 99, 0.24), rgba(207, 169, 99, 0.06));
   color: var(--gold-bright);
-  box-shadow: 0 0 24px rgba(207, 169, 99, 0.18);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.23);
 }
 
 .seal-glyph {
@@ -703,7 +704,7 @@ html.candle-mode .light-pause-window {
 }
 
 .quote-card-stamp {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 2px;
   text-transform: uppercase;
   color: #6e6759;
@@ -966,7 +967,7 @@ html.candle-mode .light-pause-window {
 }
 
 .rr-footer-tagline {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 2.6px;
   text-transform: uppercase;
   color: var(--muted);
@@ -1151,4 +1152,58 @@ html.candle-mode .light-pause-window {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Shared night palette and reading layout. */
+:root {
+  --bg:var(--night); --surface:var(--night-raised); --surface-elevated:var(--night-card);
+  --line:var(--night-line); --line-strong:color-mix(in srgb,var(--night-ash) 36%,transparent);
+  --text:var(--night-cream); --text-soft:var(--night-ash); --muted:var(--night-ash);
+  --gold:var(--night-gold); --gold-bright:var(--night-gold); --gold-soft:color-mix(in srgb,var(--night-gold) 10%,transparent);
+  --cream:var(--night-cream); --ink:var(--night); --serif:var(--night-display); --sans:var(--night-ui);
+  --article-size:18px;
+}
+.rr-header { background:var(--night-raised); }
+.rr-header-inner { max-width:1120px; }
+.rr-main-nav { display:flex; gap:16px; align-items:center; }
+.rr-main-nav a,.rr-footer a,.room-sounds summary { display:inline-flex; align-items:center; min-height:44px; }
+.rr-main-nav a { color:var(--night-ash); font-size:12px; white-space:nowrap; }
+.rr-brand { font-family:var(--serif); }
+.rr-pill { min-height:44px; }
+.rr-main { max-width:880px; padding:50px 24px 70px; }
+.rr-article { max-width:none; }
+.rr-article h1 { max-width:660px; color:var(--night-cream); font:500 clamp(42px,6vw,70px)/1.04 var(--serif); text-wrap:balance; margin-inline:auto; text-align:center; }
+.article-meta-bar,.article-date,.rr-lede { max-width:66ch; margin-inline:auto; }
+.article-meta-bar { justify-content:center; flex-wrap:wrap; }
+.rr-lede { text-align:center; color:var(--night-ash); font:italic 18px/1.65 var(--night-reading); }
+.article-date { color:var(--night-ash); text-align:center; font-size:12px; margin-bottom:20px; }
+.rr-figure img { border-radius:var(--night-radius); aspect-ratio:3/2; }
+.rr-body { max-width:66ch; margin-inline:auto; color:var(--night-cream); font:400 var(--article-size)/1.75 var(--night-reading); font-variant-numeric:oldstyle-nums; }
+.rr-body p { font-size:inherit; line-height:inherit; }
+.rr-body .dropcap::first-letter { color:var(--night-gold); font-family:var(--serif); }
+.rr-body h2.chapter-label { font:600 clamp(27px,4vw,36px)/1.12 var(--serif); letter-spacing:0; text-transform:none; color:var(--night-cream); }
+.chapter-label span { display:block; color:var(--night-ash); font:500 12px/1.7 var(--sans); }
+.ritual-section { min-height:0; display:grid; gap:8px; justify-content:stretch; text-align:left; padding:14px 18px; margin:12px auto; background:var(--night-card); border:1px solid var(--night-line); border-radius:var(--night-radius); }
+.ritual-section p { margin:0; font-size:14px; }
+.ritual-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.ritual-enter { min-height:44px; padding:8px 14px; font:600 13px/1.2 var(--sans); }
+.ritual-progress { width:100%; height:6px; accent-color:var(--night-gold); }
+.ritual-status:empty { display:none; }
+.room-sounds { margin:0 0 18px; color:var(--night-ash); font-size:13px; }
+.room-sounds summary { cursor:pointer; }
+.room-sounds .sound-choices { justify-content:flex-start; margin:0; }
+.sound-pill { min-height:44px; }
+.rr-eyebrow { font-size:12px; letter-spacing:.07em; }
+.reading-product { display:flex; align-items:center; gap:18px; padding:16px; margin:24px 0; border:1px solid var(--night-line); border-radius:var(--night-radius); background:var(--night-card); }
+.reading-product h2,.table-sentence-section h2 { font:600 26px/1.15 var(--serif); }
+.reading-product p { color:var(--night-ash); font:14px/1.5 var(--night-reading); }
+.reading-product img { width:min(30%,160px); height:auto; border-radius:9px; }
+.next-doors .door-card { background:var(--night-card); border:1px solid var(--night-line); }
+@media (max-width:900px) { .rr-main-nav { display:none; } }
+@media (max-width:470px) {
+  .rr-main { padding:28px 20px 50px; }
+  .rr-header-inner { padding-inline:12px; gap:4px; flex-wrap:wrap; }
+  .rr-header-actions { gap:4px; }
+  .rr-room-label { display:none; }
+  .rr-pill { padding-inline:8px; }
 }

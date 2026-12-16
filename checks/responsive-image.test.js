@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import manifest from '../src/image-manifest.json' with {type:'json'};
-import {imageSource,imageAttributes,HERO_SIZES} from '../src/responsive-image.js';
+import {imageSource,imageAttributes} from '../src/responsive-image.js';
 test('responsive local variants match their sources, exist and share the hero preload contract',()=>{
   for(const [src,value]of Object.entries(manifest)){
     const source=fs.readFileSync(new URL('../public'+src,import.meta.url));
@@ -14,8 +14,11 @@ test('responsive local variants match their sources, exist and share the hero pr
     assert.match(imageAttributes(src),/srcset=/);
   }
   const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-  assert.ok(html.includes(`imagesizes="${HERO_SIZES}"`));
-  assert.ok(html.includes(imageSource('/images/moon-terrace.webp')));
+  const template=fs.readFileSync(new URL('../src/page-template.js',import.meta.url),'utf8');
+  for(const [image,query] of [['hero-mobile','max-width: 680px'],['hero','min-width: 681px']]){
+    assert.ok(html.includes(`href="/images/night/${image}.webp" media="(${query})"`));
+    assert.ok(template.includes(`/images/night/${image}.webp`));
+  }
 });
 test('arbitrary or private uploaded images never enter the local transformation allowlist',()=>{
   for(const src of ['toString','__proto__','constructor','https://example.com/private','https://europe-west1-sofra-512816.cloudfunctions.net/publicArtwork?id=art-test','/images/../secret','" onerror="alert(1)']){assert.equal(imageSource(src),src);assert.equal(imageAttributes(src),'');}

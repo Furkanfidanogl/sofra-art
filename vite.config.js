@@ -3,6 +3,7 @@ import path from 'node:path';
 import {defineConfig,loadEnv} from 'vite';
 import {pageTemplate} from './src/page-template.js';
 import {daily,artworks} from './src/content.js';
+import {nightGreeting,nightNumber} from './src/night-design.js';
 
 export default defineConfig(({mode})=>{
   const env=loadEnv(mode,process.cwd(),'VITE_');
@@ -22,7 +23,11 @@ export default defineConfig(({mode})=>{
       // Static, public defaults only: never read Auth, Firestore, cookies or local storage.
       // Runtime uses the same template and replaces this shell with the current daily data.
       const backend=(process.env.VITE_SOFRA_BACKEND_ENABLED??env.VITE_SOFRA_BACKEND_ENABLED)==='true';
-      const shell=pageTemplate({d:daily,art:artworks[0],account:{loading:true,label:''},dateLabel:'BİRAZ DUR.',backend,dailyLoading:backend});
+      const now=new Date();
+      const options={timeZone:'Europe/Istanbul'};
+      const dateLabel=new Intl.DateTimeFormat('tr-TR',{...options,day:'numeric',month:'long',year:'numeric'}).format(now);
+      const day=new Intl.DateTimeFormat('sv-SE',options).format(now);
+      const shell=pageTemplate({d:daily,art:artworks[0],account:{loading:true,label:''},dateLabel,night:nightNumber(day),greeting:nightGreeting(now,'tr'),backend});
       // Anchors work immediately; application actions become available after JS initializes.
       const loadingShell=shell.replace(/<button(?![^>]*\bdisabled\b)([^>]*)>/g,'<button disabled$1>');
       return html.replace('<div id="app"></div>',`<div id="app">${loadingShell}</div>`);

@@ -1,4 +1,5 @@
 import './style.css';
+import './night-home.css';
 import {icon,brand} from './icons.js';
 import {pageTemplate} from './page-template.js';
 import {imageSource,imageAttributes,HERO_SIZES,GALLERY_SIZES} from './responsive-image.js';
@@ -13,13 +14,13 @@ import { authConfigured, warmAuth, googleSignIn, signOutCurrent, observeSession,
 import { exportMyComments, removeMyComments, eraseAccountWorkflow } from './privacy-client.js';
 import { guestSession, authErrorMessage, isAuthorizedGoogleAdmin } from './auth-session.js';
 import { accountPresentation, commentNickname, accountGreeting, accountIdentityNote, accountButtonsHTML } from './account-presentation.js';
-import { backendEnabled, getPublicContent, getAdminDashboard, submitComment, manageContent, uploadArtwork, getArtworkUrl, generateEditorial, manageMyData, backendErrorMessage } from './backend.js';
+import { backendEnabled, getPublicContent, getAdminDashboard, submitComment, nightTable, manageContent, uploadArtwork, getArtworkUrl, generateEditorial, manageMyData, backendErrorMessage } from './backend.js';
 import { validateEditorialContext, applyEditorialDraft, createEditorialController } from './editorial-client.js';
 import { readLang, saveLang, t, localizeArtwork, localizeDaily, EN_QUIZ_QUESTIONS, EN_QUIZ_RESULTS, STARTER_NOTES } from './i18n.js';
-import { shareQuoteCard } from './quote-card.js';
+import { shareQuoteCard, downloadNightCard } from './quote-card.js';
+import {nightGreeting,nightNumber,products} from './night-design.js';
 
 const defaultQuestion = 'Bugün sana iyi gelen küçücük şey neydi?';
-const etsyWeeksUrl = 'https://www.etsy.com/listing/4621244074';
 let browserStorage;try{browserStorage=window.localStorage;}catch{}
 let lang=readLang(browserStorage);
 document.documentElement.lang=lang;
@@ -36,7 +37,6 @@ let artworkId=null;
 let artworkEditor=null;
 let selectedAsset=null;
 let commentStatus='pending';
-let publicLoaded=!backendEnabled();
 let currentMood = 'all';
 let savedOnly = false;
 let currentArtId = null;
@@ -51,7 +51,16 @@ const DELETE_ACCOUNT_LABEL = 'Google ile doğrula ve hesabımı sil';
 let dataBusy = false;
 let currentAdminTab = 'daily';
 let playing = false;
-let playerMinimized = false;
+let playerMinimized = true;
+let libraryExpanded = false;
+let nightSubmission = null;
+let nightStatus = '';
+let pendingNightDraft = '';
+let visitorId;
+let reactionIds = new Set();
+let visits = [];
+const ambience = new Audio('/audio/evening.m4a');
+ambience.preload='none';ambience.loop=true;ambience.volume=.2;
 let remoteDaily=null;
 let adminSnapshot=null;
 let adminEditor=null;
@@ -69,8 +78,21 @@ const audio = document.querySelector('#sofra-audio');
 audio.volume = .5;
 
 const todayDate = () => new Intl.DateTimeFormat(lang==='en'?'en-US':'tr-TR', { timeZone:'Europe/Istanbul', day:'numeric', month:'long', year:'numeric' }).format(new Date());
-const dayKey = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const dayKey = () => new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 let displayedDay = dayKey();
+try {
+  pendingNightDraft=sessionStorage.getItem('sofra-night-draft') || '';
+  sessionStorage.removeItem('sofra-night-draft');
+  visitorId=browserStorage?.getItem('sofra-night-visitor');
+  reactionIds=new Set(JSON.parse(browserStorage?.getItem('sofra-night-reactions') || '[]'));
+  visits=JSON.parse(browserStorage?.getItem('sofra-night-visits') || '[]');
+  if(!Array.isArray(visits))visits=[];
+  browserStorage?.setItem('sofra-night-visits',JSON.stringify([...new Set([...visits,displayedDay])].slice(-7)));
+}catch{}
+if(!/^[0-9a-f-]{36}$/.test(visitorId || '')){
+  visitorId=crypto.randomUUID();
+  try{browserStorage?.setItem('sofra-night-visitor',visitorId);}catch{}
+}
 function getDaily() {
   const value={ ...daily, ...(backendEnabled()?remoteDaily:Object.fromEntries(Object.entries(demo.daily).filter(([,v]) => typeof v === 'string' && v.trim()))) };
   if(value.spotifyUrl){const track=spotifyTrackUrl(value.spotifyUrl);if(track)value.spotifyUrl=track;else delete value.spotifyUrl;}
@@ -88,10 +110,8 @@ async function refreshPublic(id,updateDaily=false) {
   remoteComments.set(id,value.comments);
   remotePending=remotePending.filter(c=>c.artId!==id || !value.comments.some(approved=>approved.id===c.id));
   if(updateDaily){
-    const wasLoaded=publicLoaded;
-    publicLoaded=true;
     const dayChanged=tableKey!==(value.tableKey || 'legacy');
-    const contentChanged=!wasLoaded || dayChanged || JSON.stringify(remoteDaily)!==JSON.stringify(value.daily) || JSON.stringify(catalog)!==JSON.stringify(value.artworks || [...artworks]);
+    const contentChanged=dayChanged || displayedDay!==(value.serverDate || dayKey()) || JSON.stringify(remoteDaily)!==JSON.stringify(value.daily) || JSON.stringify(catalog)!==JSON.stringify(value.artworks || [...artworks]);
     tableKey=value.tableKey || 'legacy';remoteDaily=value.daily;catalog=value.artworks || [...artworks];catalogCursor=value.catalogCursor;
     if(dayChanged){remotePending=remotePending.filter(c=>c.artId!=='table');remoteComments.set('table',id==='table'?value.comments:[]);}
     displayedDay=value.serverDate || dayKey();
@@ -113,25 +133,40 @@ function render() {
   const d = getDaily();
   const art = getArt(d.artwork);
   const account = accountPresentation(session);
+  const clock=new Date(), hour=clock.getHours();
+  const oldDraft=document.querySelector('[data-form="night-note"] textarea');
+  if(oldDraft)pendingNightDraft=oldDraft.value;
   document.documentElement.lang = lang;
-  document.querySelector('#app').innerHTML = pageTemplate({d,art,account,dateLabel:todayDate().toLocaleUpperCase(lang==='en'?'en-US':'tr'),playing,savedOnly,savedCount:demo.saved.length,currentMood,backend:backendEnabled(),dailyLoading:backendEnabled()&&!publicLoaded,lang,defaultQuestion});
+  const returning=visits.length>=7?(lang==='en'?'Seven nights. A small ritual now.':'Yedi gecedir buradasın. Bu küçük bir ritüel artık.'):visits.length?(lang==='en'?'Welcome back. Your place is still here.':'Tekrar hoş geldin. Masadaki yerin duruyor.'):'';
+  document.querySelector('#app').innerHTML = pageTemplate({d,art,account,dateLabel:todayDate(),night:nightNumber(displayedDay),greeting:nightGreeting(clock,lang),returning,late:hour>=2&&hour<4,renewed:hour===0&&clock.getMinutes()<5,tableKey,playing,savedOnly,savedCount:demo.saved.length,currentMood,backend:backendEnabled(),lang,defaultQuestion});
+  const input=document.querySelector('[data-form="night-note"] textarea');
+  if(input){input.value=pendingNightDraft;document.querySelector('#night-count').textContent=`${input.value.length} / 160`;document.querySelector('.night-form-status').textContent=nightStatus;}
+  syncAmbience();
   renderTable(); renderGallery();imageLoading.refresh();
 }
 
 function tableStarterHTML(limit = 3) {
   const notes = (STARTER_NOTES[lang] || STARTER_NOTES.tr).slice(0, limit);
-  return `<p class="starter-notes-caption">${esc(t(lang).starterNotesCaption)}</p>${notes.map((c, i) => previewComment(c, i)).join('')}`;
+  return `<p class="starter-notes-caption">${lang==='en'?'Example notes from Sofra':'Sofra’dan örnek notlar'}</p>${notes.map(note=>`<article class="night-note"><p>${esc(note.text)}</p></article>`).join('')}`;
 }
 function renderTable() {
   const approved = commentList('table');
   document.querySelector('#table-preview').innerHTML = approved.length
-    ? approved.slice(-2).map((c, i) => previewComment(c, i)).join('')
+    ? approved.slice(-6).reverse().map(c=>{
+      const time=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'}).format(c.createdAt);
+      const pressed=reactionIds.has(c.id);
+      return `<article class="night-note"><p>${esc(c.text)}</p><small>${lang==='en'?'a night owl':'bir gece kuşu'} · ${time}</small>
+        <button class="reaction" data-action="night-react" data-id="${esc(c.id)}" aria-pressed="${pressed}" ${pressed?'disabled':''}>${icon('star')} ${lang==='en'?'Me too':'Bende de'} <span>${c.reactions || 0}</span></button></article>`;
+    }).join('')
     : tableStarterHTML(3);
 }
 function previewComment(c, i=0) { return `<div class="comment-preview"><span class="avatar ${i%2?'amber':''}" aria-hidden="true">${esc(c.name[0])}</span><div><span class="comment-name">${esc(c.name)}</span><p>${esc(c.text)}</p></div></div>`; }
 function renderGallery() {
   const tx=t(lang);
-  const list = catalog.filter(a => (currentMood==='all' || a.mood===currentMood) && (!savedOnly || demo.saved.includes(a.id))).map(a=>localizeArtwork(a,lang));
+  const matching = catalog.filter(a => (currentMood==='all' || a.mood===currentMood) && (!savedOnly || demo.saved.includes(a.id)));
+  const list = (libraryExpanded || savedOnly?matching:matching.slice(0,6)).map(a=>localizeArtwork(a,lang));
+  const moreLocal=document.querySelector('[data-action="library-more"]');
+  if(moreLocal)moreLocal.hidden=libraryExpanded || matching.length<=6 || savedOnly;
   document.querySelector('#gallery').innerHTML = list.length ? list.map(a => `<article class="art-card"><button class="art-image-button" data-action="art" data-id="${a.id}" aria-label="${esc(a.title)} — ${lang==='en'?'inspect':'incele'}">${framedImage(a.image,a.alt,{sizes:GALLERY_SIZES,loading:'lazy'})}<span class="art-open">${icon('arrow')}</span></button><div class="art-meta"><div><span class="eyebrow">${esc(a.tag)}</span><h3><button data-action="art" data-id="${a.id}" style="padding:0;text-align:left">${esc(a.title)}</button></h3><p class="art-credit">${esc(a.credit.split(' · ').slice(0,2).join(' · '))}</p></div><button class="icon-button save-art ${demo.saved.includes(a.id)?'saved':''}" data-action="save" data-id="${a.id}" aria-label="${esc(a.title)} — ${demo.saved.includes(a.id)?(lang==='en'?'remove bookmark':'kaydı kaldır'):(lang==='en'?'bookmark':'kaydet')}" aria-pressed="${demo.saved.includes(a.id)}">${icon('bookmark')}</button></div></article>`).join('') : `<div class="empty-state">${savedOnly?esc(tx.savedEmpty):esc(tx.roomEmpty)}</div>`;
   imageLoading.refresh(document.querySelector('#gallery'));
   document.querySelectorAll('.room-button').forEach(b=>{b.classList.toggle('selected',b.dataset.id===currentMood);b.setAttribute('aria-pressed',b.dataset.id===currentMood);});
@@ -221,7 +256,11 @@ async function showArt(id) {
   openDialog('#detail-dialog', `${framedImage(art.image,art.alt,{className:'dialog-art-image'})}<div class="dialog-body"><span class="eyebrow">${esc(art.tag)}</span><h2>${esc(art.title)}</h2><p class="dialog-credit">${esc(art.credit)}${art.source?` · <a href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">${lang==='en'?'Image source ↗':'Görsel kaynağı ↗'}</a>`:''}</p><p>${esc(art.description)}</p><div class="dialog-actions"><button class="btn ${demo.saved.includes(art.id)?'btn-primary':''}" data-action="save-detail" data-id="${art.id}">${icon('bookmark')} ${demo.saved.includes(art.id)?(lang==='en'?'Saved':'Kaydedildi'):(lang==='en'?'Save for later':'Sonraya sakla')}</button><button class="text-link" data-action="share-art" data-id="${art.id}">${icon('share')} ${lang==='en'?'Copy link':'Bağlantıyı kopyala'}</button></div>${commentsHTML(art.id,art.question)}</div>`);
   refreshPublic(art.id).catch(error=>toast(backendErrorMessage(error)));
 }
-function showTable() { warmAuth(); const ld=localizeDaily(getDaily(),lang); currentArtId=null;currentCommentId='table';openDialog('#detail-dialog',`<div class="dialog-body"><span class="eyebrow">${lang==='en'?'NIGHT TABLE · TODAY’S QUESTION':'GECE MASASI · GÜNÜN SORUSU'}</span><h2>${esc(ld.question||t(lang).defaultQuestion)}</h2>${commentsHTML('table',lang==='en'?'We speak kindly to one another. Even one sentence is enough.':'Birbirimize nazik davranıyoruz. Bir cümle bile yeter.')}</div>`);refreshPublic('table').catch(error=>toast(backendErrorMessage(error))); }
+function showTable() {
+  const table=document.querySelector('#gece-masasi');
+  table?.scrollIntoView({block:'start'});
+  table?.querySelector('textarea')?.focus({preventScroll:true});
+}
 function showReading(id) {
   const r=readings.find(r=>r.id===id);if(!r)return;
   currentArtId=null;currentCommentId=null;
@@ -235,26 +274,39 @@ function toggleSave(id) {
 
 function renderPlayer() {
   const root=document.querySelector('#player-root');
-  if(!publicLoaded){root.dataset.spotify='';root.innerHTML='';return;}
   const activeLang=typeof lang==='string'?lang:'tr';
-  const isMin=typeof playerMinimized==='boolean'?playerMinimized:false;
+  const isMin=typeof playerMinimized==='boolean'?playerMinimized:true;
   const tx=typeof t==='function'?t(activeLang):{spotifyConsentText:'Spotify oynatıcısı yüklenince Spotify cihaz ve bağlantı bilgilerini alabilir. Seçimin bu tarayıcıda hatırlanır.',spotifyConsentPrivacy:'Gizlilik',spotifyLoadBtn:'Spotify oynatıcısını yükle',spotifyOpen:'Spotify’da aç ↗',playerDailySong:'Günün şarkısı',playerMinimize:'Küçült',playerExpand:'Müzik'};
   const rawDaily=getDaily();
   const d=typeof localizeDaily==='function'?localizeDaily(rawDaily,activeLang):rawDaily;
   const spotify=spotifyTrackUrl(d.spotifyUrl);
+  const expandBtn=`<button class="spotify-expand" data-action="player-toggle" aria-expanded="${!isMin}" aria-label="${esc(tx.playerExpand)}"><span class="spotify-note" aria-hidden="true">♪</span><span>${esc(d.songTitle)}</span></button>`;
+  const minBtn=`<button class="spotify-min-btn" data-action="player-toggle" aria-expanded="${!isMin}">${esc(tx.playerMinimize)} −</button>`;
   if(spotify){
     audio.pause();
     const playerKey=`${activeLang}:${spotifyAllowed?spotify:`blocked:${spotify}`}`;
     if(root.dataset.spotify===playerKey)return;
     root.dataset.spotify=playerKey;
-    const expandBtn=`<button class="spotify-expand" data-action="player-toggle" aria-expanded="${!isMin}" aria-label="${esc(tx.playerExpand)}"><span class="spotify-note" aria-hidden="true">♪</span><span>${esc(tx.playerExpand)}</span></button>`;
-    const minBtn=`<button class="spotify-min-btn" data-action="player-toggle" aria-expanded="${!isMin}">${esc(tx.playerMinimize)} −</button>`;
     if(!spotifyAllowed){root.innerHTML=`<aside class="spotify-player spotify-consent ${isMin?'minimized':''}" aria-label="${esc(tx.playerDailySong)}">${expandBtn}<div class="spotify-inner"><div class="spotify-head"><strong>${esc(d.songTitle)}</strong>${minBtn}</div><p class="spotify-consent-copy">${esc(tx.spotifyConsentText)} <a href="/gizlilik/">${esc(tx.spotifyConsentPrivacy)}</a></p><div class="spotify-bar"><button class="btn spotify-load-btn" data-action="spotify-allow">${esc(tx.spotifyLoadBtn)}</button><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">${esc(tx.spotifyOpen)}</a></div></div></aside>`;return;}
     root.innerHTML=`<aside class="spotify-player ${isMin?'minimized':''}" aria-label="Spotify">${expandBtn}<div class="spotify-inner"><iframe title="Spotify" src="${esc(spotify.replace('open.spotify.com/','open.spotify.com/embed/'))}?theme=0" width="100%" height="80" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><div class="spotify-bar"><a href="${esc(spotify)}" target="_blank" rel="noopener noreferrer">${esc(tx.spotifyOpen)}</a>${minBtn}</div></div></aside>`;return;
   }
   root.dataset.spotify='';
 
-  document.querySelector('#player-root').innerHTML=`<aside class="player ${playing?'playing':''}" aria-label="${esc(tx.playerDailySong)}"><div class="player-track"><img class="player-cover" src="${imageSource('/images/moon-terrace.webp')}" ${imageAttributes('/images/moon-terrace.webp','48px')} alt="${esc(d.songTitle)}" decoding="async" width="48" height="48" /><div><p class="song-title">${esc(d.songTitle)}</p><p>${esc(d.songArtist)} <span aria-hidden="true">·</span> ${esc(tx.playerDailySong)}</p></div></div><div class="player-controls"><button class="icon-button" data-action="restart" aria-label="Restart">${icon('prev')}</button><button class="play-main" data-action="play" aria-label="${playing?'Pause':'Play'}">${icon(playing?'pause':'play')}</button></div><div class="player-progress"><span class="player-time" id="elapsed">0:00</span><input class="range" id="seek" type="range" min="0" max="100" value="0" step=".1" aria-label="Seek" /><span class="track-context"><span class="audio-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>SOFRA SESSIONS</span><button class="volume-button" data-action="mute" aria-label="Mute">${icon(audio.muted?'mute':'sound')}</button></div></aside>`;
+  root.innerHTML=`<aside class="spotify-player local-player ${isMin?'minimized':''}" aria-label="${esc(tx.playerDailySong)}">${expandBtn}<div class="spotify-inner"><div class="spotify-head"><strong>${esc(d.songTitle)}</strong>${minBtn}</div><p>SOFRA SESSIONS</p><div class="player-controls"><button class="play-main" data-action="play" aria-label="${playing?(activeLang==='en'?'Pause':'Duraklat'):(activeLang==='en'?'Play':'Oynat')}">${icon(playing?'pause':'play')}</button><button class="icon-button" data-action="restart" aria-label="${activeLang==='en'?'Restart':'Başa al'}">${icon('prev')}</button><input class="range" id="seek" type="range" min="0" max="100" value="0" step=".1" aria-label="${activeLang==='en'?'Track position':'Şarkıda ilerle'}"><span class="player-time" id="elapsed">0:00</span><button class="volume-button" data-action="mute" aria-label="${activeLang==='en'?'Toggle mute':'Sesi aç veya kapat'}">${icon(audio.muted?'mute':'sound')}</button></div></div></aside>`;
+}
+function setPlayerMinimized(minimized,focus=false) {
+  playerMinimized=minimized;
+  const panel=document.querySelector('#player-root .spotify-player');
+  if(!panel)return;
+  panel.classList.toggle('minimized',minimized);
+  panel.querySelectorAll('[data-action="player-toggle"]').forEach(button=>button.setAttribute('aria-expanded',String(!minimized)));
+  if(focus)panel.querySelector(minimized?'.spotify-expand':'.spotify-min-btn')?.focus({preventScroll:true});
+}
+function syncAmbience() {
+  const button=document.querySelector('[data-action="ambience"]');
+  if(!button)return;
+  button.setAttribute('aria-pressed',String(!ambience.paused));
+  button.textContent=ambience.paused?(lang==='en'?'Quiet':'Sessiz'):(lang==='en'?'Night sound':'Gece sesi');
 }
 async function togglePlay() {
   if(spotifyTrackUrl(getDaily().spotifyUrl)){
@@ -295,7 +347,11 @@ function renderQuiz() {
     const counts=quizAnswers.reduce((acc,m)=>({...acc,[m]:(acc[m]||0)+1}),{});
     const mood=[...quizAnswers].reverse().sort((a,b)=>counts[b]-counts[a])[0];
     const result=results[mood];const art=localizeArtwork(getArt(result.art),lang);
-    openDialog('#quiz-dialog',`<div class="quiz-modal-body quiz-result"><span class="eyebrow">${esc(tx.quizResultEyebrow)}</span>${framedImage(art.image,art.alt,{className:'quiz-result-image'})}<h2>${esc(result.title)}</h2><p>${esc(result.text)}</p><div class="quiz-actions"><button class="btn btn-primary" data-action="quiz-discover" data-id="${mood}">${esc(tx.quizResultDiscover)} ${icon('arrow')}</button><button class="btn" data-action="quiz">${esc(tx.quizResultRetry)}</button></div><a class="quiz-shop-card" href="${etsyWeeksUrl}" target="_blank" rel="noopener noreferrer"><div><span class="eyebrow">${esc(tx.quizShopEyebrow)}</span><strong>${esc(tx.quizShopTitle)}</strong><span class="quiz-shop-desc">${esc(tx.quizShopDesc)}</span></div><span class="quiz-shop-cta">${esc(tx.quizShopCta)} ${icon('arrow')}</span></a><p class="quiz-fineprint">${esc(tx.quizResultFineprint)}</p></div>`);return;
+    const song=getDaily(),product=products[{calm:0,dream:1,smile:2,thought:1}[mood]];
+    const moodName=lang==='en'?result.title:{calm:'Sessiz Liman',dream:'Ay Işığı',smile:'Küçük Tebessüm',thought:'Derin Bakış'}[mood];
+    const heading=lang==='en'?moodName:`Bu gecenin ruh hâli: ${moodName}`;
+    const pin=`https://pinterest.com/pin/create/button/?url=https%3A%2F%2Fsofrart.tr%2F&amp;media=https%3A%2F%2Fsofrart.tr%2Fimages%2Fnight%2Fshare-home.jpg&amp;description=${encodeURIComponent(moodName+' · '+song.quote)}`;
+    openDialog('#quiz-dialog',`<div class="quiz-modal-body quiz-result"><h2>${esc(heading)}</h2>${framedImage(art.image,art.alt,{className:'quiz-result-image'})}<p>${esc(result.text)}</p><p><strong>${esc(art.title)}</strong> · ${song.spotifyUrl?`<a href="${esc(song.spotifyUrl)}" target="_blank" rel="noopener noreferrer">${esc(song.songTitle)}</a>`:esc(song.songTitle)}</p><blockquote>“${esc(song.quote)}”</blockquote><div class="quiz-actions"><button class="btn btn-primary" data-action="quiz-card" data-mood="${esc(moodName)}" data-art="${esc(art.title)}">${lang==='en'?'Download my card':'Kartımı indir'}</button><a class="btn btn-ghost" href="${pin}" target="_blank" rel="noopener noreferrer">${lang==='en'?'Save to Pinterest':'Panoya kaydet'}</a><button class="btn btn-ghost" data-action="quiz">${esc(tx.quizResultRetry)}</button></div><a class="quiz-shop-card" href="${product.url}" target="_blank" rel="noopener noreferrer"><strong>${esc(product.name)}</strong><span>${esc(tx.quizShopCta)} ${icon('arrow')}</span></a></div>`);return;
   }
   const q=questions[step];
   openDialog('#quiz-dialog',`<div class="quiz-modal-body"><span class="eyebrow">${esc(tx.quizStepEyebrow)} · ${step+1}/3</span><div class="quiz-step" aria-label="${step+1}/3">${questions.map((_,i)=>`<i class="${i<=step?'done':''}"></i>`).join('')}</div><h2>${esc(q.title)}</h2><div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option" data-action="quiz-answer" data-id="${o.mood}"><span>${String.fromCharCode(65+i)}</span>${esc(o.text)}</button>`).join('')}</div>${step?`<button class="quiz-back" data-action="quiz-back">${icon('back')} ${esc(tx.quizBack)}</button>`:''}<p class="quiz-fineprint">${esc(tx.quizStepFineprint)}</p></div>`);
@@ -453,7 +509,35 @@ document.addEventListener('click',async e=>{
   if(action==='filter'){currentMood=id;renderGallery();}
   if(action==='saved'){savedOnly=!savedOnly;currentMood='all';renderGallery();document.querySelector('#kutuphane').scrollIntoView({behavior:'smooth'});}
   if(action==='menu'){const open=document.body.classList.toggle('mobile-nav-open');b.setAttribute('aria-expanded',open);}
-  if(action==='play'){if(spotifyTrackUrl(getDaily().spotifyUrl)){renderPlayer();toast('Müziği alttaki Spotify oynatıcısından başlatabilirsin.');}else await togglePlay();}
+  if(action==='play')await togglePlay();
+  if(action==='listen'){renderPlayer();setPlayerMinimized(false,true);if(!spotifyTrackUrl(getDaily().spotifyUrl) && audio.paused)await togglePlay();}
+  if(action==='ambience'){
+    try{if(ambience.paused){await ambience.play();}else ambience.pause();}catch{toast(lang==='en'?'The room sound could not start.':'Gece sesi açılamadı.');}
+    syncAmbience();
+  }
+  if(action==='copy-quote'){
+    try{await navigator.clipboard.writeText(`${getDaily().quote} — sofrart.tr`);toast(lang==='en'?'It’s yours.':'Al, senin olsun.');}
+    catch{toast(lang==='en'?'Could not copy the quote.':'Söz kopyalanamadı.');}
+  }
+  if(action==='library-more'){libraryExpanded=true;renderGallery();}
+  if(action==='quiz-card'){
+    b.disabled=true;
+    try{const d=getDaily();await downloadNightCard({quote:d.quote,credit:`${b.dataset.art} · ${d.songTitle}`,heading:b.dataset.mood,lang});toast(lang==='en'?'Your card is ready.':'Kart cebinde.');}
+    catch{toast(lang==='en'?'The card could not be downloaded.':'Kart indirilemedi.');}
+    finally{if(b.isConnected)b.disabled=false;}
+  }
+  if(action==='night-react'){
+    if(b.disabled || reactionIds.has(id))return;
+    b.disabled=true;
+    try{
+      const result=await nightTable({operation:'react',commentId:id,visitorId});
+      reactionIds.add(id);
+      try{browserStorage?.setItem('sofra-night-reactions',JSON.stringify([...reactionIds].slice(-200)));}catch{}
+      const note=commentList('table').find(comment=>comment.id===id);
+      if(note)note.reactions=result.reactions;
+      renderTable();
+    }catch(error){if(b.isConnected)b.disabled=false;toast(backendErrorMessage(error));}
+  }
   if(action==='restart'){audio.currentTime=0;toast('Acele yok, baştan dinleyelim.');}
   if(action==='mute'){audio.muted=!audio.muted;b.innerHTML=icon(audio.muted?'mute':'sound');b.setAttribute('aria-label',audio.muted?'Sesi aç':'Sesi kapat');}
   if(action==='quiz')showQuiz();
@@ -527,12 +611,7 @@ document.addEventListener('click',async e=>{
   if(action==='spotify-deny'){spotifyAllowed=false;saveSpotifyPreference(browserStorage,false);renderPlayer();if(document.querySelector('#account-dialog[open]')?.dataset.view==='music-settings')showMusicSettings();toast('Spotify oynatıcısı kapatıldı. Günün şarkısını istersen Spotify’da açabilirsin.');}
   if(action==='spotify-settings')showMusicSettings();
   if(action==='player-toggle'){
-    playerMinimized=!playerMinimized;
-    const playerEl=document.querySelector('#player-root .spotify-player');
-    if(playerEl){
-      playerEl.classList.toggle('minimized',playerMinimized);
-      playerEl.querySelectorAll('[data-action="player-toggle"]').forEach(btn=>btn.setAttribute('aria-expanded',String(!playerMinimized)));
-    }
+    setPlayerMinimized(!playerMinimized,true);
     return;
   }
   if(action==='gallery-more'){
@@ -652,6 +731,29 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',async e=>{
   const form=e.target;if(!form.dataset.form)return;e.preventDefault();
   const data=new FormData(form);
+  if(form.dataset.form==='night-note'){
+    if(nightSubmission?.busy)return;
+    const text=String(data.get('text') || '').trim();
+    const signature=JSON.stringify([text,form.dataset.tableKey]);
+    const requestId=nightSubmission?.signature===signature?nightSubmission.requestId:crypto.randomUUID();
+    nightSubmission={signature,requestId,busy:true};
+    const button=form.querySelector('[type="submit"]');
+    button.disabled=true;button.setAttribute('aria-busy','true');
+    let failed=false;
+    try{
+      await nightTable({operation:'leave',text,requestId,tableKey:form.dataset.tableKey,website:String(data.get('website') || '')});
+      const current=document.querySelector('[data-form="night-note"]');
+      const draft=current?.elements.text;
+      if(draft?.value.trim()===text){draft.value='';pendingNightDraft='';document.querySelector('#night-count').textContent='0 / 160';}
+      nightSubmission=null;
+      nightStatus=lang==='en'?'Your note is at the table. It will appear after review.':'Notun masada. Kontrol edildikten sonra herkes görecek.';
+    }catch(error){failed=true;nightSubmission.busy=false;nightStatus=backendErrorMessage(error);}
+    const status=document.querySelector('.night-form-status');
+    if(status){status.textContent=nightStatus;status.classList.toggle('has-error',failed);}
+    const currentButton=document.querySelector('[data-form="night-note"] [type="submit"]');
+    if(currentButton){currentButton.disabled=false;currentButton.removeAttribute('aria-busy');}
+    return;
+  }
   if(form.dataset.form==='comment'){
     const name=String(data.get('name')||'').trim(),text=String(data.get('text')||'').trim();
     if(backendEnabled()) {
@@ -809,13 +911,27 @@ function handleHash(){
 window.addEventListener('hashchange',handleHash);
 // Request-time server resolution also works when the site was closed at midnight.
 setInterval(()=>{if(dayKey()!==displayedDay){if(backendEnabled())refreshPublic('table',true).catch(()=>{});else{displayedDay=dayKey();render();}}},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden && backendEnabled())refreshPublic('table',true).catch(()=>{});});
+const siteTitle=document.title;
+document.addEventListener('visibilitychange',()=>{
+  document.title=document.hidden?(lang==='en'?'A candle is burning…':'Mum yanıyor…'):siteTitle;
+  if(!document.hidden && backendEnabled())refreshPublic('table',true).catch(()=>{});
+});
+document.addEventListener('input',event=>{
+  if(!event.target.matches('[data-form="night-note"] textarea'))return;
+  document.querySelector('#night-count').textContent=`${event.target.value.length} / 160`;
+});
+let lastScroll=window.scrollY;
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY;
+  if(Math.abs(y-lastScroll)<8 && y>24)return;
+  document.body.classList.toggle('header-away',y>140 && y>lastScroll);
+  document.body.classList.toggle('header-scrolled',y>24);
+  lastScroll=y;
+},{passive:true});
 resetInitialPosition();
 render();renderPlayer();handleHash();
 refreshPublic('table',true).then(()=>{if(!document.querySelector('dialog[open]'))handleHash();}).catch(error=>{
-  if(!publicLoaded){publicLoaded=true;render();renderPlayer();}
   if(typeof error?.code==='string' && /^(functions|appCheck)\/[a-z-]+$/.test(error.code))console.warn('Sofra content connection',error.code);
-  toast('Günün sofrasına bağlanamadık. Birazdan yeniden deneyebilirsin.');
 });
 
 // Restore and track Auth independently of gallery/player rendering.
