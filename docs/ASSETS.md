@@ -24,3 +24,18 @@
 DM Sans ve Playfair Display yerel WOFF2 olarak sunulur. Lisansları [DM Sans](../public/fonts/LICENSE-DM-Sans.txt) ve [Playfair Display](../public/fonts/LICENSE-Playfair-Display.txt) dosyalarında korunur. / Fonts are self-hosted; their license notices are retained.
 
 Arayüz ikonları yerel SVG’dir. Spotify kayıtları repoda saklanmaz; yalnızca kullanıcının tercihiyle tek şarkı embed edilir. Kaynak kodunun public olması tüm medya için sınırsız yeniden kullanım izni vermez.
+
+## Gece seçkisi
+
+Ana sayfa, pusula ve okuma kapakları Sofra Art için üretilmiş görsellerdir. Gumroad önizlemeleri ürün sahibinin sağladığı, herkese açık mağaza görsellerinden hazırlanmıştır. Gece seçkisine eklenen müze görselleri kamu malıdır.
+
+- Yıldızlı Gece — Vincent van Gogh · 1889 · Kamu malı. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:VanGogh-starry_night_ballance1.jpg)
+- Kanagawa Açıklarında Büyük Dalga — Katsushika Hokusai · yak. 1831 · Kamu malı. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg)
+- Temeraire’in Son Yolculuğu — J. M. W. Turner · 1839 · Kamu malı. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Fighting_Temeraire%2C_JMW_Turner%2C_National_Gallery.jpg)
+- Saman Arabası — John Constable · 1821 · Kamu malı. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:John_Constable_-_The_Hay_Wain_(1821).jpg)
+- Tarla Kuşunun Şarkısı — Jules Breton · 1884 · Kamu malı. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jules_Breton%2C_le_chant_de_l'alouette.1884.jpg)
+- Çocuğun Banyosu — Mary Cassatt · 1893 · Kamu malı. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mary_Cassatt_-_The_Child's_Bath_-_Google_Art_Project.jpg)
+- İki Kız Kardeş — Pierre-Auguste Renoir · 1881 · Kamu malı. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Two_Sisters_(On_the_Terrace).jpg)
+- Deniz Kenarında Keşiş — Caspar David Friedrich · 1808–1810 · Kamu malı. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Der_M%C3%B6nch_am_Meer_-_Google_Art_Project.jpg)
+- Deniz Üzerinde Ay Doğuşu — Caspar David Friedrich · 1822 · Kamu malı. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Mondaufgang_am_Meer_-_Google_Art_Project.jpg)
+- Grande Jatte Adası’nda Bir Pazar Öğleden Sonrası — Georges Seurat · 1884–1886 · Kamu malı. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg)

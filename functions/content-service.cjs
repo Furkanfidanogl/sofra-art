@@ -58,11 +58,12 @@ function createContentService({db,now=Date.now,moderationService=null,editorialS
     ]);
     const base=builtins.flatMap((a,i)=>{
       const value=overrides[i].data();
-      return value?(value.status==='published' && value.published?[publicArt(a.id,value.published)]:[]):[a];
+      return value?(value.status==='published' && value.published?[publicArt(a.id,value.published)]:[]):a.archived?[]:[a];
     });
     const extra=custom.docs.filter(doc=>!d.ART_IDS.includes(doc.id)).map(doc=>publicArt(doc.id,doc.data().published));
     return {artworks:[...base,...extra],catalogCursor:custom.next};
   }
+  const manuallyVisible = note => note.status==='approved' && (!note.autoApproved || Boolean(note.moderatedBy));
   async function getPublicContent(input) {
     d.object(input,['artId','catalogCursor']);const artId=d.artId(input.artId);
     const [current,catalog]=await Promise.all([currentDaily(),publicCatalog(pageCursor(input.catalogCursor))]);
@@ -70,7 +71,7 @@ function createContentService({db,now=Date.now,moderationService=null,editorialS
     let query=comments.where('artId','==',artId).where('status','==','approved');
     if(artId==='table' && current.tableKey!=='legacy')query=query.where('tableKey','==',current.tableKey);
     const result=await query.orderBy('createdAt','desc').limit(30).get();
-    const visible=result.docs.filter(doc=>artId!=='table' || current.tableKey!=='legacy' || !doc.data().tableKey || doc.data().tableKey==='legacy');
+    const visible=result.docs.filter(doc=>artId!=='table' || (manuallyVisible(doc.data()) && (current.tableKey!=='legacy' || !doc.data().tableKey || doc.data().tableKey==='legacy')));
     // Include the featured work even if it is on a later gallery page.
     if(current.daily && !catalog.artworks.some(a=>a.id===current.daily.artwork)) {
       const featured=await publishedArt(current.daily.artwork);
@@ -82,7 +83,60 @@ function createContentService({db,now=Date.now,moderationService=null,editorialS
       const requested=await publishedArt(artId);
       if(requested)catalog.artworks.push(requested);
     }
-    return {...current,...catalog,serverDate:d.istanbulDay(now()),serverTime:now(),comments:visible.map(doc=>d.publicComment({id:doc.id,...doc.data()})).reverse()};
+    return {...current,...catalog,serverDate:d.istanbulDay(now()),serverTime:now(),comments:visible.map(doc=>{
+      const record=doc.data();
+      return d.publicComment({id:doc.id,...record,...(artId==='table'?{name:'bir gece kuşu',reactions:record.reactions || 0}:{})});
+    }).reverse()};
+  }
+  async function nightTable(sender,input) {
+    const time=now();
+    if(input?.operation==='react') {
+      d.object(input,['operation','commentId','visitorId']);
+      const comment=comments.doc(d.resourceId(input.commentId));
+      const vote=db.doc(`requestLimits/${d.hash(`night-vote:${comment.id}:${d.resourceId(input.visitorId)}`)}`);
+      const limits=limitRef(sender,'night-reaction');
+      const current=await currentDaily();
+      return db.runTransaction(async tx=>{
+        const [record,prior,previous]=await Promise.all([tx.get(comment),tx.get(vote),tx.get(limits)]);
+        const note=record.data();
+        if(!note || !manuallyVisible(note) || note.artId!=='table' || (note.tableKey || 'legacy')!==current.tableKey)
+          d.fail('not-found','Bu not artık masada değil.');
+        const reactions=note.reactions || 0;
+        if(prior.exists)return {reactions};
+        tx.set(limits,d.rate(previous.data(),time,{limit:12,minInterval:1500}));
+        tx.create(vote,{expiresAt:new Date(time+1000*60*60*24*30)});
+        tx.update(comment,{reactions:reactions+1});
+        return {reactions:reactions+1};
+      });
+    }
+    d.object(input,['operation','text','requestId','tableKey','website']);
+    if(input.operation!=='leave' || input.website)d.fail('invalid-argument','Bu cümle masaya uymadı. Başka bir şey yazmak ister misin?');
+    const text=d.text(input.text,1,160);
+    if(!text.replace(/[\p{White_Space}\p{Cf}\p{M}]/gu,'') || /(?:https?:\/\/|www\.)/iu.test(text))
+      d.fail('invalid-argument','Bu cümle masaya uymadı. Başka bir şey yazmak ister misin?');
+    const requestId=d.resourceId(input.requestId);
+    const current=await currentDaily();
+    if(d.resourceId(input.tableKey)!==current.tableKey)d.fail('aborted','Sofra yenilendi. Sayfayı yenileyip tekrar dene.');
+    const ref=comments.doc(d.hash(`night-note:${requestId}`));
+    const normalized=text.normalize('NFKC').toLocaleLowerCase('tr').replace(/\s+/gu,' ');
+    const duplicate=db.doc(`commentFingerprints/${d.hash(`night:${current.tableKey}:${sender}:${normalized}`)}`);
+    const limits=limitRef(sender,'night-note'),budget=limitRef('global','night-note');
+    return db.runTransaction(async tx=>{
+      const [existing,fingerprint,previous,global]=await Promise.all([tx.get(ref),tx.get(duplicate),tx.get(limits),tx.get(budget)]);
+      if(existing.exists){
+        const saved=existing.data();
+        if(!saved.anonymous || saved.tableKey!==current.tableKey || saved.text!==text)d.fail('already-exists','Bu gönderim daha önce kullanılmış.');
+        return {status:'pending'};
+      }
+      if(fingerprint.exists && time-fingerprint.data().createdAt<86400000)
+        d.fail('resource-exhausted','Bu notu masaya zaten bıraktın.');
+      tx.set(limits,d.rate(previous.data(),time,{limit:4,minInterval:20000}));
+      tx.set(budget,d.rate(global.data(),time,{limit:120,minInterval:0}));
+      tx.set(duplicate,{createdAt:time,expiresAt:new Date(time+86400000)});
+      tx.create(ref,{name:'bir gece kuşu',anonymous:true,text,artId:'table',status:'pending',reactions:0,
+        question:current.daily?.question || '',tableKey:current.tableKey,packageDate:current.packageDate,createdAt:time});
+      return {status:'pending'};
+    });
   }
   async function submitComment(uid,input) {
     const value=d.commentInput(input),time=now();
@@ -113,6 +167,7 @@ function createContentService({db,now=Date.now,moderationService=null,editorialS
     if(initial.isDuplicate) {
       return {id:initial.id,status:initial.status};
     }
+    if(value.artId==='table')return {id:initial.id,status:'pending'};
     if(!moderationService || !moderationService.isEnabled()) {
       const modResult = { decision: 'unclear', evaluatedAt: time, reason: 'disabled' };
       await db.runTransaction(async tx => {
@@ -480,6 +535,6 @@ function createContentService({db,now=Date.now,moderationService=null,editorialS
     if(record?.status!=='published' || !record.published?.assetId)d.fail('not-found','Görsel bulunamadı.');
     return assetInfo(record.published.assetId);
   }
-  return {getPublicContent,submitComment,adminDashboard,manageContent,reserveUpload,checkAssetUpload,saveAsset,uploadArtwork,assetInfo,publishedImage,currentDaily,generateEditorial};
+  return {getPublicContent,submitComment,nightTable,adminDashboard,manageContent,reserveUpload,checkAssetUpload,saveAsset,uploadArtwork,assetInfo,publishedImage,currentDaily,generateEditorial};
 }
 module.exports={createContentService};

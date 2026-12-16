@@ -18,7 +18,7 @@ function wrapLines(ctx, text, maxWidth) {
   return lines;
 }
 
-export function renderQuoteCardCanvas(doc, { quote, credit = '', lang = 'tr' }) {
+export function renderQuoteCardCanvas(doc, { quote, credit = '', lang = 'tr', heading = '' }) {
   const width = 1080;
   const height = 1920;
   const canvas = doc.createElement('canvas');
@@ -28,45 +28,45 @@ export function renderQuoteCardCanvas(doc, { quote, credit = '', lang = 'tr' }) 
 
   // Deep obsidian-olive radial background
   const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, '#0e110e');
-  bg.addColorStop(0.55, '#171b16');
-  bg.addColorStop(1, '#0c0f0c');
+  bg.addColorStop(0, '#0F1210');
+  bg.addColorStop(0.55, '#161A17');
+  bg.addColorStop(1, '#0F1210');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
 
   // Subtle warm gold ambient glow behind quote
   const glow = ctx.createRadialGradient(width * 0.5, height * 0.46, 40, width * 0.5, height * 0.46, 620);
-  glow.addColorStop(0, 'rgba(214, 223, 178, 0.11)');
+  glow.addColorStop(0, 'rgba(216, 166, 87, 0.11)');
   glow.addColorStop(0.6, 'rgba(200, 180, 124, 0.04)');
   glow.addColorStop(1, 'rgba(14, 17, 14, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
 
   // Fine gold double frame
-  ctx.strokeStyle = 'rgba(214, 223, 178, 0.24)';
+  ctx.strokeStyle = 'rgba(216, 166, 87, 0.24)';
   ctx.lineWidth = 2;
   ctx.strokeRect(72, 72, width - 144, height - 144);
-  ctx.strokeStyle = 'rgba(214, 223, 178, 0.10)';
+  ctx.strokeStyle = 'rgba(216, 166, 87, 0.10)';
   ctx.lineWidth = 1;
   ctx.strokeRect(92, 92, width - 184, height - 184);
 
   // Top emblem + kicker
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#d6dfb2';
-  ctx.font = '400 64px "Playfair Display", Georgia, serif';
+  ctx.fillStyle = '#D8A657';
+  ctx.font = '400 64px "Cormorant Garamond", Georgia, serif';
   ctx.fillText('✳', width / 2, 270);
 
-  ctx.fillStyle = 'rgba(214, 223, 178, 0.72)';
-  ctx.font = '600 22px "DM Sans", -apple-system, sans-serif';
-  const kicker = lang === 'en' ? 'QUOTE OF THE DAY  ·  SOFRA ART' : 'GÜNÜN SÖZÜ  ·  SOFRA ART';
+  ctx.fillStyle = 'rgba(216, 166, 87, 0.72)';
+  ctx.font = '600 22px "Inter", -apple-system, sans-serif';
+  const kicker = heading || (lang === 'en' ? 'QUOTE OF THE DAY  ·  SOFRA ART' : 'BU GECENİN SÖZÜ  ·  SOFRA ART');
   ctx.fillText(kicker, width / 2, 345);
 
   // Quote text
   const cleanQuote = `“${String(quote || '').trim().replace(/^[“”"]+|[“”"]+$/g, '')}”`;
   const fontSize = cleanQuote.length > 125 ? 54 : cleanQuote.length > 85 ? 62 : 70;
   const lineHeight = Math.round(fontSize * 1.42);
-  ctx.font = `400 ${fontSize}px "Playfair Display", Georgia, serif`;
-  ctx.fillStyle = '#eeeadd';
+  ctx.font = `400 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+  ctx.fillStyle = '#EDE5D4';
   const lines = wrapLines(ctx, cleanQuote, width - 260);
   const blockHeight = lines.length * lineHeight;
   let y = Math.round(height * 0.48 - blockHeight / 2 + fontSize * 0.4);
@@ -77,7 +77,7 @@ export function renderQuoteCardCanvas(doc, { quote, credit = '', lang = 'tr' }) 
 
   // Gold hairline divider + credit
   const dividerY = Math.min(height - 360, y + 64);
-  ctx.strokeStyle = 'rgba(214, 223, 178, 0.35)';
+  ctx.strokeStyle = 'rgba(216, 166, 87, 0.35)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(width / 2 - 70, dividerY);
@@ -86,27 +86,27 @@ export function renderQuoteCardCanvas(doc, { quote, credit = '', lang = 'tr' }) 
 
   if (credit) {
     ctx.fillStyle = 'rgba(205, 212, 188, 0.72)';
-    ctx.font = '400 26px "DM Sans", -apple-system, sans-serif';
+    ctx.font = '400 26px "Inter", -apple-system, sans-serif';
     ctx.fillText(String(credit).trim(), width / 2, dividerY + 64);
   }
 
   // Bottom brand + sofrart.tr signature
   ctx.fillStyle = 'rgba(233, 231, 222, 0.55)';
-  ctx.font = '400 24px "DM Sans", -apple-system, sans-serif';
+  ctx.font = '400 24px "Inter", -apple-system, sans-serif';
   ctx.fillText(lang === 'en' ? 'Art. Music. A little room for yourself.' : 'Sanat. Müzik. Biraz da kendin.', width / 2, height - 230);
 
-  ctx.fillStyle = '#d6dfb2';
-  ctx.font = '600 32px "DM Sans", -apple-system, sans-serif';
+  ctx.fillStyle = '#D8A657';
+  ctx.font = '600 32px "Inter", -apple-system, sans-serif';
   ctx.fillText('sofrart.tr', width / 2, height - 165);
 
   return canvas;
 }
 
-export async function shareQuoteCard({ quote, credit, lang = 'tr', doc = document, nav = navigator }) {
+export async function shareQuoteCard({ quote, credit, heading, lang = 'tr', doc = document, nav = navigator }) {
   try {
     await doc.fonts?.ready;
   } catch {}
-  const canvas = renderQuoteCardCanvas(doc, { quote, credit, lang });
+  const canvas = renderQuoteCardCanvas(doc, { quote, credit, heading, lang });
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1));
   if (!blob) throw new Error('CANVAS_BLOB_FAILED');
   const filename = lang === 'en' ? 'sofrart-quote-of-the-day.png' : 'sofrart-gunun-sozu.png';
@@ -130,4 +130,7 @@ export async function shareQuoteCard({ quote, credit, lang = 'tr', doc = documen
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return 'downloaded';
+}
+export function downloadNightCard(options) {
+  return shareQuoteCard({...options,nav:null});
 }

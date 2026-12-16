@@ -92,14 +92,16 @@ test('all three Reading Room HTML pages implement the full ritual, CSP-clean mod
     assert.ok(ld['@graph'].some(item => item['@type'] === 'Article'));
     assert.ok(ld['@graph'].some(item => item['@type'] === 'BreadcrumbList'));
 
+    assert.ok(html.indexOf('<h1>') < html.indexOf('class="ritual-section"'));
+    assert.doesNotMatch(html,/sofra-letter-form|etsy\.com/);
     for (const token of [
-      'data-action="candle"',
+      'data-action="type-size"',
       'data-action="open-notebook"',
       'data-sound="silence"',
       'data-sound="rain"',
       'data-sound="fireplace"',
       'data-sound="night"',
-      'data-action="enter-room"',
+      'data-action="ritual-pause"',
       'data-save-quote=',
       'id="light-pause"',
       'data-seal="İyi geldi"',
@@ -108,7 +110,6 @@ test('all three Reading Room HTML pages implement the full ritual, CSP-clean mod
       'id="pin-save-link"',
       'data-action="download-card"',
       'id="table-sentence-form"',
-      'id="sofra-letter-form"',
       'class="door-card"',
     ]) {
       assert.equal(html.includes(token), true, `${slug} missing ${token}`);

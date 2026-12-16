@@ -1,4 +1,4 @@
-const { randomUUID } = require('node:crypto');
+const { createHmac, randomUUID } = require('node:crypto');
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
 const { initializeApp, getApps } = require('firebase-admin/app');
@@ -39,7 +39,7 @@ function secured(name,kind,handler,extra={}) {
     try {
       if(request.app?.appId!==EXPECTED_APP_ID)throw new HttpsError('unauthenticated','Sofra bağlantısını yenileyip tekrar dene.');
       const uid=await verifyCallableAuth(kind,request.rawRequest?.headers?.authorization,{getAuth,HttpsError});
-      return await handler(uid,request.data,request.auth?.token);
+      return await handler(uid,request.data,request.auth?.token,request.rawRequest);
     } catch(error) {
       if(error instanceof HttpsError)throw error;
       if(error instanceof DomainError)throw new HttpsError(error.code,error.message,error.details);
@@ -53,6 +53,13 @@ function secured(name,kind,handler,extra={}) {
 
 exports.getPublicContent=secured('getPublicContent','public',(_,data)=>content().getPublicContent(data));
 exports.submitComment=secured('submitComment','user',(uid,data)=>content().submitComment(uid,data),{secrets:[geminiApiKey]});
+exports.nightTable=secured('nightTable','public',(_,data,_token,request)=>{
+  const address=request?.ip || request?.socket?.remoteAddress;
+  if(!address)throw new HttpsError('unavailable','Bağlantını yenileyip tekrar dene.');
+  const sender=createHmac('sha256',geminiApiKey.value())
+    .update(`sofra-night-table:${d.istanbulDay(Date.now())}:${address}`).digest('hex');
+  return content().nightTable(sender,data);
+},{secrets:[geminiApiKey]});
 exports.getAdminDashboard=secured('getAdminDashboard','admin',(_,data)=>content().adminDashboard(data));
 exports.manageContent=secured('manageContent','admin',(uid,data)=>content().manageContent(uid,data),{secrets:[geminiApiKey]});
 exports.generateEditorial=secured('generateEditorial','admin',(uid,data)=>content().generateEditorial(uid,data),{secrets:[geminiApiKey]});

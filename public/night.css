@@ -1,0 +1,30 @@
+@import url('/fonts/night-fonts.css');
+
+:root {
+  color-scheme: dark;
+  --night: #0F1210;
+  --night-raised: #161A17;
+  --night-card: #1E231F;
+  --night-line: #2A302B;
+  --night-cream: #EDE5D4;
+  --night-ash: #B9B1A1;
+  --night-smoke: #8A8478;
+  --night-gold: #D8A657;
+  --night-sage: #9DB096;
+  --night-wine: #C97B6B;
+  --night-moon: #C7D1DE;
+  --night-display: 'Cormorant Garamond', Georgia, serif;
+  --night-reading: Lora, Georgia, serif;
+  --night-ui: Inter, system-ui, sans-serif;
+  --night-radius: 14px;
+  --night-glow: 0 0 24px color-mix(in srgb,var(--night-gold) 25%,transparent);
+}
+[hidden] { display:none !important; }
+:where(a, button, input, textarea, summary, select):focus-visible {
+  outline: 2px solid var(--night-gold);
+  outline-offset: 4px;
+}
+:where(h1,h2,h3) { text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

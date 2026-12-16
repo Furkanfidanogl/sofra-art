@@ -4,7 +4,7 @@ class DomainError extends Error {
   constructor(code, message, details) { super(message); this.code = code; this.details = details; }
 }
 const fail = (code, message, details) => { throw new DomainError(code, message, details); };
-const ART_IDS = ['moon','lake','wanderer','cat','forest','sky'];
+const ART_IDS = require('./builtin-artworks.json').map(art=>art.id);
 const idPattern = /^[a-zA-Z0-9_-]{1,80}$/;
 const hash = value => createHash('sha256').update(value).digest('hex');
 
@@ -106,6 +106,6 @@ function editorialInput(input) {
   }
   return result;
 }
-function publicComment({id,name,text,artId,createdAt}) { return {id,name,text,artId,createdAt}; }
+function publicComment({id,name,text,artId,createdAt,reactions}) { return {id,name,text,artId,createdAt,...(Number.isSafeInteger(reactions)?{reactions}:{})}; }
 
 module.exports = {DomainError,fail,object,text,artId,resourceId,commentInput,dailyInput,version,rate,hash,publicComment,ART_IDS,dateKey,istanbulDay,artworkInput,spotifyUrl,MODERATION_DECISIONS,moderationDecision,EDITORIAL_TYPES,EDITORIAL_LIMITS,editorialInput};

@@ -317,11 +317,10 @@ test('submitComment when moderation is disabled explicitly records reason: disab
   });
 
   const res = await service.submitComment('guest-uid', {
-    artId: 'table',
+    artId: 'moon',
     name: 'Selin',
     text: 'Sakin bir köşe.',
-    requestId: 'req-disabled-1',
-    tableKey: 'legacy'
+    requestId: 'req-disabled-1'
   });
 
   assert.equal(res.status, 'pending');

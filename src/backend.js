@@ -3,6 +3,7 @@ export { backendEnabled };
 export const getPublicContent = (artId,catalogCursor) => callFunction('getPublicContent',{artId,...(catalogCursor?{catalogCursor}:{})});
 export const getAdminDashboard = (options={}) => callFunction('getAdminDashboard',options);
 export const submitComment = value => callFunction('submitComment',value);
+export const nightTable = value => callFunction('nightTable',value);
 export const manageContent = value => callFunction('manageContent',value);
 export const generateEditorial = (type, context = {}, requestId = null) => callFunction('generateEditorial', { type, context, ...(requestId ? { requestId } : {}) });
 export const manageMyData = value => callFunction('manageMyData', value);

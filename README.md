@@ -12,24 +12,25 @@ Günün eserini, bir soruyu ve bir şarkıyı buluşturan sakin bir dijital alan
 
 </div>
 
-![Sofra Art ana sayfası: ay terası, günün sözü, şarkısı ve eseri](docs/screenshots/home.png)
+![Sofra Art ana sayfası: mum ışığında pencere önünde boş bir okuma koltuğu](public/images/night/share-home.jpg)
 
 ## Türkçe
 
 Sofra Art, biraz durmak isteyenler için tasarlandı. Görsel odalarda ruh hâline göre gezinebilir, günün sorusuna bir not bırakabilir, kısa okumalar keşfedebilir veya müzik eşliğinde kendine zaman ayırabilirsin.
 
-Ziyaretçi deneyiminin arkasında, içeriklerin taslak olarak hazırlandığı ve editör kararıyla yayımlandığı bir yönetim masası bulunur. Arayüz Türkçedir.
+Ziyaretçi deneyiminin arkasında, içeriklerin taslak olarak hazırlandığı ve editör kararıyla yayımlandığı bir yönetim masası bulunur. Ana sayfa Türkçe ve İngilizce kullanılabilir. Okuma Odası yazıları Türkçedir.
 
 - **Günün sofrası:** eser, söz, soru ve müzik; Türkiye saatine göre tarihli yayın planlama.
 - **Görsel odalar:** ruh hâli filtreleri, keşif testi, rastgele eser ve cihazda saklanan ayraçlar.
 - **Kesintisiz gezinme:** sayfada kalıcı müzik oynatıcısı ve açık tercihle yüklenen tek şarkılık Spotify bağlantıları.
-- **Özenli sohbet:** Google ile giriş, takma ad ve yorumu birlikte değerlendiren moderasyon, tekrar ve hız kontrolleri.
+- **Gece Masası:** giriş ve isim gerektirmeyen kısa notlar, spam kontrolleri ve yönetici onayı. Eser yorumları Google oturumu ve Gemini moderasyonuyla çalışır.
+- **Okuma Odası ve dükkân:** kısa yazılar, isteğe bağlı okuma ritüeli ve Gumroad üzerinden sunulan basılabilir ürünler.
 - **Editoryal yönetim:** özel görsel yükleme, önizleme, eser yayını ve yöneticiye yardımcı AI taslakları. Öneriler kendiliğinden yayımlanmaz.
 - **Veri kontrolü:** yorumlarını indirme, Google ile yeniden kimlik doğrulaması sonrası hesabını/yorumlarını silme.
 
 ### Görsel odalar
 
-![Ruh hâli filtreleri ve altı eser kartıyla Sofra Art galerisi](docs/screenshots/gallery.png)
+![Ruh hâli filtrelerini gösteren ilk galeri sürümü](docs/screenshots/gallery.png)
 
 ### Hesabım
 
@@ -65,11 +66,11 @@ flowchart LR
 
 Tarayıcı Firestore veya Storage’a doğrudan erişmez. Sunucu, App Check’i ve işlem için gereken kimliği/yetkiyi doğrular. Yönetici yüklemeleri **20 MiB** ile sınırlıdır; gerçek dosya türü, piksel ve boyut kontrollerinden sonra WebP olarak yeniden kodlanır. Yalnızca yayındaki esere bağlı temizlenmiş görsel, ayrı bir geçitten sunulur.
 
-Yorum, takma ad ve ilgili soru kelime listesi yerine bağlamıyla değerlendirilir: `true` onay, `false` ret, `unclear` yönetici incelemesi anlamına gelir. İlk ret kararı ikinci bir model değerlendirmesiyle doğrulanır; iki değerlendirme uyuşmazsa yorum otomatik yayımlanmaz ve yöneticiye kalır. Geçersiz model yanıtı, kota veya servis hatası da inceleme kuyruğuna düşer. Kısa tepkiler, emoji, gündelik dil ve saygılı olumsuz eleştiri desteklenir; moderasyon kusursuzluk garantisi taşımaz.
+Eser yorumlarında Gemini metni, takma adı ve ilgili soruyu bağlamıyla değerlendirir. `true` onay, `false` ret, `unclear` yönetici incelemesi anlamına gelir. İlk ret kararı ikinci bir model değerlendirmesiyle doğrulanır; iki değerlendirme uyuşmazsa yorum otomatik yayımlanmaz ve yöneticiye kalır. Geçersiz model yanıtı, kota veya servis hatası da inceleme kuyruğuna düşer. Kısa tepkiler, emoji, gündelik dil ve saygılı olumsuz eleştiri desteklenir; moderasyon kusursuzluk garantisi taşımaz.
 
 Tekrar gönderimler transaction ve istek kimliğiyle aynı yoruma bağlanır; sürüm denetimleri eşzamanlı editörlerin birbirinin değişikliğini ezmesini engeller. Editoryal AI yanıtları da isteği başlatan hesaba ve açık forma bağlıdır; hesap, sekme veya tarih değişirse eski öneri uygulanmaz.
 
-**Veri akışı:** otomatik değerlendirme için takma ad, yorum ve ilgili soru Gemini’ye gönderilebilir. Hesap e-postası ve UID bu model isteğine eklenmez; yorum metnine yazılan kişisel bilgiler yine metinle birlikte iletilebilir. Onaylanan takma ad ve yorum herkese görünür. Ayrıntılar: [Gizlilik ve verilerin](https://sofrart.tr/gizlilik/).
+**Veri akışı:** Gece Masası’na bırakılan notlar moderasyon kuyruğunda saklanır. Yalnızca eser yorumu değerlendirilirken takma ad, yorum ve ilgili soru Gemini’ye gönderilebilir. Hesap e-postası ve UID bu model isteğine eklenmez; yorum metnine yazılan kişisel bilgiler yine metinle birlikte iletilebilir. Onaylanan takma ad ve yorum herkese görünür. Ayrıntılar: [Gizlilik ve verilerin](https://sofrart.tr/gizlilik/).
 
 ## English
 
@@ -77,12 +78,13 @@ Tekrar gönderimler transaction ve istek kimliğiyle aynı yoruma bağlanır; s�
 
 Sofra Art is a quiet place for daily discoveries. Explore visual rooms, follow your mood, respond to a thoughtful question, read something short, or let the music accompany your visit.
 
-The public experience is backed by an editorial workspace. Content starts privately as a draft and becomes visible through an explicit publishing decision. The interface is in Turkish; the shared technology stack is listed above.
+The public experience is backed by an editorial workspace. Content starts privately as a draft and becomes visible through an explicit publishing decision. The homepage is available in Turkish and English. Reading Room essays are in Turkish.
 
 - **A daily table:** an artwork, reflection, question and song, with publication scheduled in the Istanbul time zone.
 - **Unhurried discovery:** mood filters, a short discovery quiz, random artwork and device-local bookmarks.
 - **Music while you browse:** a persistent player and optional, consent-based Spotify embeds restricted to individual tracks.
-- **Thoughtful conversation:** Google sign-in, nickname-aware moderation, duplicate detection and rate controls.
+- **Night Table:** leave a short note without a name or account. Spam checks run before notes enter a moderator’s queue. Artwork comments use Google sign-in and Gemini moderation.
+- **Reading Room and shop:** short essays, an optional reading ritual and printable products on Gumroad.
 - **Editorial tools:** private image uploads, previews, artwork publishing and AI writing suggestions that remain drafts until reviewed.
 - **Personal data controls:** comment export and account/comment deletion following recent Google authentication.
 
@@ -104,11 +106,11 @@ The build renders the initial screen from public defaults; the browser then load
 
 The browser has no direct database or storage access. Functions enforce App Check, verified identities and operation-specific authorization. Administrator uploads are capped at **20 MiB**, checked for file signature and image dimensions, and re-encoded to WebP. A separate gateway exposes only sanitized images attached to currently published artwork.
 
-Moderation evaluates the nickname, comment and related question in context rather than using a word blacklist. The exact string decisions are `true` for approval, `false` for rejection and `unclear` for human review. An initial rejection requires a second model assessment; disagreement stays unpublished for human review. Invalid output, provider failures and exhausted quotas also enter the review queue. Respectful criticism, everyday language, short reactions and emoji are supported; automated moderation cannot guarantee perfect decisions.
+For artwork comments, Gemini evaluates the nickname, comment and related question in context. The exact string decisions are `true` for approval, `false` for rejection and `unclear` for human review. An initial rejection requires a second model assessment; disagreement stays unpublished for human review. Invalid output, provider failures and exhausted quotas also enter the review queue. Respectful criticism, everyday language, short reactions and emoji are supported; automated moderation cannot guarantee perfect decisions.
 
 Transactions and request IDs make comment retries idempotent, while version checks prevent concurrent editors from overwriting each other. Editorial AI responses are bound to the initiating account and form context; changing the account, tab or date invalidates a stale suggestion.
 
-**Data flow:** a nickname, comment and related question may be sent to Gemini for moderation. The account email and UID are not added to that request; personal information written inside the comment can still travel with its text. Approved nicknames and comments become public. See [Privacy and your data](https://sofrart.tr/gizlilik/) (Turkish).
+**Data flow:** Night Table notes are held in the manual review queue. For artwork moderation, a nickname, comment and related question may be sent to Gemini. The account email and UID are not added to that request; personal information written inside the comment can still travel with its text. Approved nicknames and comments become public. See [Privacy and your data](https://sofrart.tr/gizlilik/) (Turkish).
 
 ## Kod haritası · Code map
 
