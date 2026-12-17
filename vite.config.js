@@ -11,12 +11,17 @@ export default defineConfig(({mode})=>{
   return {plugins:[{
     name:'sofra-public-shell',
     configureServer(server){
+      server.middlewares.use('/night-card.js',(_req,res)=>{
+        res.setHeader('Content-Type','application/javascript; charset=utf-8');
+        res.end(fs.readFileSync('src/quote-card.js','utf8'));
+      });
       server.middlewares.use('/reading-room.js',(_req,res)=>{
         res.setHeader('Content-Type','application/javascript; charset=utf-8');
         res.end(fs.readFileSync(readingScriptPath,'utf8'));
       });
     },
     generateBundle(){
+      this.emitFile({type:'asset',fileName:'night-card.js',source:fs.readFileSync('src/quote-card.js','utf8')});
       this.emitFile({type:'asset',fileName:'reading-room.js',source:fs.readFileSync(readingScriptPath,'utf8')});
     },
     transformIndexHtml(html){

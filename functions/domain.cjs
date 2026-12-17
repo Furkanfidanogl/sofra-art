@@ -61,7 +61,7 @@ function dateKey(value) {
 const istanbulDay=time=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(time));
 function artworkInput(input) {
   object(input,['title','description','alt','mood','tag','credit','source','question','assetId','rightsConfirmed']);
-  if(!['calm','dream','smile','thought'].includes(input.mood))fail('invalid-argument','Bir oda seç.');
+  if(!['calm','dream','smile','thought','longing','courage'].includes(input.mood))fail('invalid-argument','Bir oda seç.');
   if(input.rightsConfirmed!==true)fail('invalid-argument','Görselin kullanım hakkını doğrula.');
   let source=null;
   if(input.source){try{const url=new URL(text(input.source,1,500));if(url.protocol!=='https:' || url.username || url.password)throw Error();source=url.href;}catch{fail('invalid-argument','Kaynak için HTTPS bağlantısı kullan.');}}
@@ -113,6 +113,6 @@ function editorialInput(input) {
   }
   return result;
 }
-function publicComment({id,name,text,artId,createdAt,reactions}) { return {id,name,text,artId,createdAt,...(Number.isSafeInteger(reactions)?{reactions}:{})}; }
+function publicComment({id,name,text,artId,createdAt,reactions,tone}) { return {id,name,text,artId,createdAt,...(artId==="table" && tone?{tone}:{}),...(Number.isSafeInteger(reactions)?{reactions}:{})}; }
 
 module.exports = {DomainError,fail,object,text,artId,resourceId,commentInput,dailyInput,version,rate,cloudAddress,hash,publicComment,ART_IDS,dateKey,istanbulDay,artworkInput,spotifyUrl,MODERATION_DECISIONS,moderationDecision,EDITORIAL_TYPES,EDITORIAL_LIMITS,editorialInput};

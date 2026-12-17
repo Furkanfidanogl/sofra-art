@@ -14,6 +14,8 @@ const d = require('./domain.cjs');
 const { DomainError, object, resourceId } = d;
 const { prepareImage, storagePath } = require('./uploads.cjs');
 
+const requestKey = defineSecret('SOFRA_REQUEST_HMAC');
+const guard = require('./request-guard.cjs').createGuard();
 const geminiApiKey = defineSecret('GEMINI_API_KEY');
 
 if(!getApps().length)initializeApp();
@@ -38,6 +40,12 @@ function secured(name,kind,handler,extra={}) {
   return onCall({...options,...extra},async request=>{
     try {
       if(request.app?.appId!==EXPECTED_APP_ID)throw new HttpsError('unauthenticated','Sofra bağlantısını yenileyip tekrar dene.');
+      const raw=request.rawRequest;
+      if(raw?.headers?.origin && !ALLOWED_ORIGINS.includes(raw.headers.origin))
+        throw new HttpsError('permission-denied','Bu kaynaktan işlem yapılamıyor.');
+      if(name!=='uploadArtwork' && raw?.rawBody?.length>65536)
+        throw new HttpsError('invalid-argument','İstek çok büyük.');
+      if(kind==='public')guard(name,raw);
       const uid=await verifyCallableAuth(kind,request.rawRequest?.headers?.authorization,{getAuth,HttpsError});
       return await handler(uid,request.data,request.auth?.token,request.rawRequest);
     } catch(error) {
@@ -56,10 +64,12 @@ exports.submitComment=secured('submitComment','user',(uid,data)=>content().submi
 exports.nightTable=secured('nightTable','public',(_,data,_token,request)=>{
   const address=d.cloudAddress(request?.headers?.['x-forwarded-for'],request?.socket?.remoteAddress);
   if(!address)throw new HttpsError('unavailable','Bağlantını yenileyip tekrar dene.');
-  const sender=createHmac('sha256',geminiApiKey.value())
+  const secret=requestKey.value();
+  if(!secret || secret.length<32)throw new HttpsError('unavailable','Şu anda işlem yapılamıyor.');
+  const sender=createHmac('sha256',secret)
     .update(`sofra-night-table:${d.istanbulDay(Date.now())}:${address}`).digest('hex');
   return content().nightTable(sender,data);
-},{secrets:[geminiApiKey]});
+},{secrets:[requestKey]});
 exports.getAdminDashboard=secured('getAdminDashboard','admin',(_,data)=>content().adminDashboard(data));
 exports.manageContent=secured('manageContent','admin',(uid,data)=>content().manageContent(uid,data),{secrets:[geminiApiKey]});
 exports.generateEditorial=secured('generateEditorial','admin',(uid,data)=>content().generateEditorial(uid,data),{secrets:[geminiApiKey]});

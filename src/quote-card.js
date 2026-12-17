@@ -52,7 +52,7 @@ export function renderQuoteCardCanvas(doc, { quote, credit = '', lang = 'tr', he
 
   // Top emblem + kicker
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#D8A657';
+  ctx.fillStyle = (doc.defaultView?.getComputedStyle(doc.documentElement).getPropertyValue('--night-gold').trim() || '#D8A657');
   ctx.font = '400 64px "Cormorant Garamond", Georgia, serif';
   ctx.fillText('✳', width / 2, 270);
 
@@ -95,7 +95,7 @@ export function renderQuoteCardCanvas(doc, { quote, credit = '', lang = 'tr', he
   ctx.font = '400 24px "Inter", -apple-system, sans-serif';
   ctx.fillText(lang === 'en' ? 'Art. Music. A little room for yourself.' : 'Sanat. Müzik. Biraz da kendin.', width / 2, height - 230);
 
-  ctx.fillStyle = '#D8A657';
+  ctx.fillStyle = (doc.defaultView?.getComputedStyle(doc.documentElement).getPropertyValue('--night-gold').trim() || '#D8A657');
   ctx.font = '600 32px "Inter", -apple-system, sans-serif';
   ctx.fillText('sofrart.tr', width / 2, height - 165);
 

@@ -90,6 +90,23 @@ function createContentService({db,now=Date.now,moderationService=null,editorialS
   }
   async function nightTable(sender,input) {
     const time=now();
+    if(['ticket','sunday','awake'].includes(input?.operation))return require('./rituals.cjs').ritual(db,time,sender,input);
+    if(input?.operation==='shelf'){
+      d.object(input,['operation','room','visitorId']);
+      if(!['lost','candle'].includes(input.room))d.fail('invalid-argument','Oda bulunamadı.');
+      const visitor=d.resourceId(input.visitorId);
+      const date=d.istanbulDay(time-18*3600000);
+      let query=comments.where('artId','==','table').where('status','==','approved')
+        .where('tableKey','==','room-'+input.room);
+      if(input.room==='candle')query=query.where('createdAt','<',Date.parse(date+'T18:00:00+03:00'));
+      const result=await query.orderBy('createdAt','desc').limit(24).get();
+      const notes=result.docs.filter(doc=>manuallyVisible(doc.data()) && doc.data().moderatedBy &&
+        doc.data().room===input.room && doc.data().authorHash!==d.hash('candle:'+doc.id+':'+visitor))
+        .map(doc=>({id:doc.id,text:doc.data().text,reactions:doc.data().reactions||0}));
+      if(input.room==='lost'||!notes.length)return {notes};
+      const index=parseInt(d.hash(date+':'+visitor).slice(0,8),16)%notes.length;
+      return {notes:[{text:notes[index].text}]};
+    }
     if(input?.operation==='react') {
       d.object(input,['operation','commentId','visitorId']);
       const comment=comments.doc(d.resourceId(input.commentId));
@@ -99,7 +116,7 @@ function createContentService({db,now=Date.now,moderationService=null,editorialS
       return db.runTransaction(async tx=>{
         const [record,prior,previous]=await Promise.all([tx.get(comment),tx.get(vote),tx.get(limits)]);
         const note=record.data();
-        if(!note || !manuallyVisible(note) || note.artId!=='table' || (note.tableKey || 'legacy')!==current.tableKey)
+        if(!note || !manuallyVisible(note) || note.artId!=='table' || ((note.tableKey || 'legacy')!==current.tableKey && !(note.room==='lost' && note.tableKey==='room-lost' && note.moderatedBy)))
           d.fail('not-found','Bu not artık masada değil.');
         const reactions=note.reactions || 0;
         if(prior.exists)return {reactions};
@@ -109,7 +126,11 @@ function createContentService({db,now=Date.now,moderationService=null,editorialS
         return {reactions:reactions+1};
       });
     }
-    d.object(input,['operation','text','requestId','tableKey','website']);
+    d.object(input,['operation','text','requestId','tableKey','website','tone','room','visitorId']);
+    const room=input.room;
+    if(room!==undefined && !['lost','candle'].includes(room))d.fail('invalid-argument','Oda bulunamadı.');
+
+    if(input.tone!==undefined && !['calm','dream','smile','thought','longing','courage'].includes(input.tone))d.fail('invalid-argument','Bir renk seç.');
     if(input.operation!=='leave' || input.website)d.fail('invalid-argument','Bu cümle masaya uymadı. Başka bir şey yazmak ister misin?');
     const text=d.text(input.text,1,160);
     if(!text.replace(/[\p{White_Space}\p{Cf}\p{M}]/gu,'') || /(?:https?:\/\/|www\.)/iu.test(text))
@@ -117,7 +138,9 @@ function createContentService({db,now=Date.now,moderationService=null,editorialS
     const requestId=d.resourceId(input.requestId);
     const current=await currentDaily();
     if(d.resourceId(input.tableKey)!==current.tableKey)d.fail('aborted','Sofra yenilendi. Sayfayı yenileyip tekrar dene.');
+    const destination=room?'room-'+room:current.tableKey;
     const ref=comments.doc(d.hash(`night-note:${requestId}`));
+    const authorHash=room==='candle'?d.hash('candle:'+ref.id+':'+d.resourceId(input.visitorId)):null;
     const normalized=text.normalize('NFKC').toLocaleLowerCase('tr').replace(/\s+/gu,' ');
     const duplicate=db.doc(`commentFingerprints/${d.hash(`night:${current.tableKey}:${sender}:${normalized}`)}`);
     const limits=limitRef(sender,'night-note'),budget=limitRef('global','night-note');
@@ -125,7 +148,7 @@ function createContentService({db,now=Date.now,moderationService=null,editorialS
       const [existing,fingerprint,previous,global]=await Promise.all([tx.get(ref),tx.get(duplicate),tx.get(limits),tx.get(budget)]);
       if(existing.exists){
         const saved=existing.data();
-        if(!saved.anonymous || saved.tableKey!==current.tableKey || saved.text!==text)d.fail('already-exists','Bu gönderim daha önce kullanılmış.');
+        if(!saved.anonymous || saved.tableKey!==destination || saved.text!==text || saved.tone!==input.tone)d.fail('already-exists','Bu gönderim daha önce kullanılmış.');
         return {status:'pending'};
       }
       if(fingerprint.exists && time-fingerprint.data().createdAt<86400000)
@@ -133,8 +156,9 @@ function createContentService({db,now=Date.now,moderationService=null,editorialS
       tx.set(limits,d.rate(previous.data(),time,{limit:4,minInterval:20000}));
       tx.set(budget,d.rate(global.data(),time,{limit:120,minInterval:0}));
       tx.set(duplicate,{createdAt:time,expiresAt:new Date(time+86400000)});
-      tx.create(ref,{name:'bir gece kuşu',anonymous:true,text,artId:'table',status:'pending',reactions:0,
-        question:current.daily?.question || '',tableKey:current.tableKey,packageDate:current.packageDate,createdAt:time});
+      tx.create(ref,{name:'bir gece kuşu',anonymous:true,text,...(input.tone?{tone:input.tone}:{}),artId:'table',status:'pending',reactions:0,
+        ...(room?{room}:{}),...(authorHash?{authorHash}:{}),
+        question:room==='lost'?'Kayıp Eşya Bürosu':room==='candle'?'Bir Yabancıya Mum':current.daily?.question || '',tableKey:destination,packageDate:current.packageDate,createdAt:time});
       return {status:'pending'};
     });
   }

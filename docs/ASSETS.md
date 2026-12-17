@@ -39,3 +39,7 @@ Ana sayfa, pusula ve okuma kapakları Sofra Art için üretilmiş görsellerdir.
 - Deniz Kenarında Keşiş — Caspar David Friedrich · 1808–1810 · Kamu malı. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Der_M%C3%B6nch_am_Meer_-_Google_Art_Project.jpg)
 - Deniz Üzerinde Ay Doğuşu — Caspar David Friedrich · 1822 · Kamu malı. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Mondaufgang_am_Meer_-_Google_Art_Project.jpg)
 - Grande Jatte Adası’nda Bir Pazar Öğleden Sonrası — Georges Seurat · 1884–1886 · Kamu malı. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg)
+
+### The Met Open Access
+
+The 48 WebP reproductions in `public/images/met/` come from [The Metropolitan Museum of Art Open Access collection](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access). Each source record marked the work as public domain. Filenames contain the museum object ID. The title, attribution and individual collection links are in `src/museum.js`. The six ambient layers in the Sound Room are generated locally with Web Audio.

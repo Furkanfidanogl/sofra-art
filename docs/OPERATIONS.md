@@ -10,7 +10,7 @@ Bu kaynak mevcut Sofra dağıtımına bağlıdır. Başka bir Firebase projesind
 
 1. Firebase’de Google sağlayıcısını ve izin verilen web domainini yapılandır. Doğru web uygulaması için App Check/reCAPTCHA Enterprise kaydet.
 2. `.env.example` temelinde yalnızca public web yapılandırmasını Netlify production ortamına ekle. `VITE_*` içine sunucu anahtarı koyma.
-3. Model anahtarını `GEMINI_API_KEY` adıyla server Secret Manager’da tut. Model `gemini-3.5-flash-lite` olarak kalır.
+3. Anonim istekler için Secret Manager’da bağımsız, rastgele üretilen en az 32 baytlık `SOFRA_REQUEST_HMAC` tanımla. Yalnızca `nightTable` işlevine bağla. Döndürme mevcut günlük hız sınırı kimliklerini değiştirir. Model anahtarını `GEMINI_API_KEY` adıyla server Secret Manager’da tut. Model `gemini-3.5-flash-lite` olarak kalır.
 4. Firestore/Storage deny-all kurallarını ve Firestore indekslerini dağıt. Runtime için gerekli veri/Auth okuma ve ilgili bucket yetkilerini sınırla; public bucket açma.
 5. Functions’ı dağıt, App Check ve yetki negatif kontrollerini doğrula; sonra production backend bayrağını aç.
 6. Yönetici yetkisini güvenilir operatör kimliğiyle `functions/scripts/set-admin.cjs --uid EXACT_FIREBASE_UID` üzerinden önce incele. Hedef kimliği doğruladıktan sonra `--apply` kullan. Tarayıcıdan rol verme.

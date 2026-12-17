@@ -39,7 +39,8 @@ test('anonymous Night Table notes stay private until a moderator approves them',
     isEnabled:()=>true,evaluateComment:()=>assert.fail('Night Table must not be auto-published'),
   }});
   const {tableKey}=await isolated.currentDaily();
-  const leave={operation:'leave',text:'Bu gece pencereyi açık bırakacağım.',requestId:'anonymous-night-1',tableKey,website:''};
+  const leave={operation:'leave',text:'Bu gece pencereyi açık bırakacağım.',requestId:'anonymous-night-1',tableKey,website:'',tone:'calm'};
+  await assert.rejects(isolated.nightTable('night-sender',{...leave,tone:'unknown'}),{code:'invalid-argument'});
   await assert.rejects(isolated.nightTable('night-sender',{...leave,website:'filled'}),{code:'invalid-argument'});
   await assert.rejects(isolated.nightTable('night-sender',{...leave,text:'https://example.org'}),{code:'invalid-argument'});
   assert.deepEqual(await isolated.nightTable('night-sender',leave),{status:'pending'});
@@ -56,6 +57,7 @@ test('anonymous Night Table notes stay private until a moderator approves them',
   assert.equal(legacy.status,'pending');
   await isolated.manageContent('night-admin',{operation:'moderateComment',commentId:id,status:'approved'});
   assert.equal((await query()).name,'bir gece kuşu');
+  assert.equal((await query()).tone,'calm');
   assert.equal((await query()).reactions,0);
   const vote={operation:'react',commentId:id,visitorId:'night-device-1'};
   assert.deepEqual(await isolated.nightTable('night-sender',vote),{reactions:1});
@@ -901,4 +903,52 @@ test('scoped duplicate protection allows sincere cross-art reactions, blocks uni
   const privacy=createPrivacyService({db,now:()=>clock});
   assert.equal((await privacy.manage(uid,{operation:'delete',accountUid:uid},{auth_time:Math.floor(clock/1000)})).complete,true);
   for(const id of [newId,oldId])assert.equal((await db.doc(`commentFingerprints/${id}`).get()).exists,false);
+});
+
+test('night tickets are unique and idempotent, presence expires and Sunday candles are time-bound',async()=>{
+  let time=Date.parse('2026-12-20T22:00:00+03:00');
+  const isolated=createContentService({db,now:()=>time});
+  const send=(operation,i)=>isolated.nightTable('ritual-'+i,{operation,visitorId:'night-visitor-'+i});
+  const issued=await Promise.all([send('ticket',1),send('ticket',2),send('ticket',1)]);
+  assert.equal(issued[0].number,issued[2].number);
+  assert.notEqual(issued[0].number,issued[1].number);
+  assert.equal((await send('awake',1)).awake,null);
+  await send('awake',2);
+  assert.equal((await send('awake',3)).awake,3);
+  assert.equal((await send('sunday',1)).number,1);
+  time+=600000;
+  assert.equal((await send('awake',1)).awake,null);
+  await assert.rejects(send('sunday',1),{code:'failed-precondition'});
+  await db.doc('requestLimits/'+d.hash('ritual:ticket:2026-12-20')).set({count:100});
+  assert.equal((await send('ticket',3)).number,null);
+  assert.equal((await send('ticket',1)).number,issued[0].number);
+});
+
+test('room notes stay separate, require review and never return the candle author',async()=>{
+  let time=Date.parse('2026-12-18T20:00:00+03:00');
+  const isolated=createContentService({db,now:()=>time});
+  const {tableKey}=await isolated.currentDaily();
+  const read=(room,visitorId='reader-123')=>isolated.nightTable('reader',{operation:'shelf',room,visitorId});
+  await assert.rejects(read('other'),{code:'invalid-argument'});
+  for(const room of ['candle','lost']){
+    const requestId='room-request-'+room,commentId=d.hash('night-note:'+requestId);
+    const note={operation:'leave',visitorId:'writer-123',room,requestId,tableKey,text:'Çocukluğumun radyo sesi.'};
+    await isolated.nightTable('sender-'+room,note);
+    assert.deepEqual((await read(room)).notes,[]);
+    time+=500;
+    await isolated.manageContent('room-admin',{operation:'moderateComment',commentId,status:'approved'});
+    assert.ok(!(await isolated.getPublicContent({artId:'table'})).comments.some(c=>c.id===commentId));
+    if(room==='candle'){
+      assert.deepEqual((await read(room)).notes,[]);
+      time+=86400000;
+      assert.deepEqual((await read(room,'writer-123')).notes,[]);
+      assert.deepEqual((await read(room)).notes,[{text:note.text}]);
+    }else{
+      assert.equal((await read(room)).notes[0].id,commentId);
+      assert.equal((await isolated.nightTable('reader',{operation:'react',commentId,visitorId:'reader-123'})).reactions,1);
+    }
+    time+=500;
+    await isolated.manageContent('room-admin',{operation:'moderateComment',commentId,status:'rejected'});
+    assert.deepEqual((await read(room)).notes,[]);
+  }
 });

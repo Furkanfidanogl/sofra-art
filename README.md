@@ -21,6 +21,8 @@ Sofra Art, biraz durmak isteyenler için tasarlandı. Görsel odalarda ruh hâli
 Ziyaretçi deneyiminin arkasında, içeriklerin taslak olarak hazırlandığı ve editör kararıyla yayımlandığı bir yönetim masası bulunur. Ana sayfa Türkçe ve İngilizce kullanılabilir. Okuma Odası yazıları Türkçedir.
 
 - **Günün sofrası:** eser, söz, soru ve müzik; Türkiye saatine göre tarihli yayın planlama.
+- **Geceye eşlik edenler** · [Duvar kâğıtları](https://sofrart.tr/duvar/), [cihazda kalan mektup](https://sofrart.tr/mektup/) ve iki moderasyonlu oda.
+- **Gece Saatleri** · Beş yerel saat evresi, [Gece Arşivi](https://sofrart.tr/gece/), [Gece Defteri](https://sofrart.tr/defter/) ve [En Uzun Gece](https://sofrart.tr/en-uzun-gece/).
 - **Görsel odalar:** ruh hâli filtreleri, keşif testi, rastgele eser ve cihazda saklanan ayraçlar.
 - **Kesintisiz gezinme:** sayfada kalıcı müzik oynatıcısı ve açık tercihle yüklenen tek şarkılık Spotify bağlantıları.
 - **Gece Masası:** giriş ve isim gerektirmeyen kısa notlar, spam kontrolleri ve yönetici onayı. Eser yorumları Google oturumu ve Gemini moderasyonuyla çalışır.
@@ -81,6 +83,8 @@ Sofra Art is a quiet place for daily discoveries. Explore visual rooms, follow y
 The public experience is backed by an editorial workspace. Content starts privately as a draft and becomes visible through an explicit publishing decision. The homepage is available in Turkish and English. Reading Room essays are in Turkish.
 
 - **A daily table:** an artwork, reflection, question and song, with publication scheduled in the Istanbul time zone.
+- **After dark** · [Phone wallpapers](https://sofrart.tr/duvar/), [a private letter saved locally](https://sofrart.tr/mektup/) and two moderated rooms.
+- **Night hours** · Five local light settings, a [night archive](https://sofrart.tr/gece/), a device-local [journal](https://sofrart.tr/defter/) and a [solstice programme](https://sofrart.tr/en-uzun-gece/).
 - **Unhurried discovery:** mood filters, a short discovery quiz, random artwork and device-local bookmarks.
 - **Music while you browse:** a persistent player and optional, consent-based Spotify embeds restricted to individual tracks.
 - **Night Table:** leave a short note without a name or account. Spam checks run before notes enter a moderator’s queue. Artwork comments use Google sign-in and Gemini moderation.

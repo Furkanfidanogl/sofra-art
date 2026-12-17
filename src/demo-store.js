@@ -13,7 +13,7 @@ export function readDemo(storage) {
       ['pending', 'approved', 'rejected'].includes(c.status)
     ).slice(-40) : [];
     return {
-      saved: Array.isArray(value.saved) ? value.saved.filter(v => typeof v === 'string').slice(0, 20) : [],
+      saved: Array.isArray(value.saved) ? value.saved.filter(v => typeof v === 'string').slice(0, 120) : [],
       comments,
       daily: value.daily && typeof value.daily === 'object' ? {
         quote: typeof value.daily.quote === 'string' ? value.daily.quote.slice(0, 180) : undefined,

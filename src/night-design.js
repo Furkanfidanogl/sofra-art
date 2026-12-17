@@ -30,7 +30,7 @@ export function pinterestPin(image,description,canonical='https://sofrart.tr/') 
 
 export function productCards(lang) {
   const english=lang==='en';
-  return products.map(product=>`<article class="shop-card">
+  return products.map(product=>`<article class="shop-card" data-product="${product.id}">
     <a href="${product.url}" target="_blank" rel="noopener noreferrer"><img src="/images/night/${product.id}.webp" alt="${esc(product.name)} ${english?'poster preview':'poster önizlemesi'}" width="640" height="480" decoding="async" loading="lazy"></a>
     <div><h3>${esc(product.name)}</h3>${english?'':`<p>${esc(product.description)}</p>`}
     <a class="btn btn-ghost" href="${product.url}" target="_blank" rel="noopener noreferrer">${english?'Explore':'İncele'} · $${product.price} ${icon('arrow')}</a>
@@ -43,6 +43,7 @@ export function nightForm(lang,tableKey,enabled) {
   if(!enabled)return '';
   return `<form class="comment-form night-note-form" data-form="night-note" data-table-key="${esc(tableKey)}">
     <label><span>${english?'Your note':'Notun'}</span><textarea class="input" name="text" maxlength="160" rows="3" aria-describedby="night-count" placeholder="${english?'One sentence on your mind tonight…':'Bu gece aklından geçen tek cümle…'}" required></textarea></label>
+    <fieldset class="tones"><legend>${english?'A colour for your note':'Notunun rengi'}</legend>${['calm','dream','smile','thought','longing','courage'].map((tone,i)=>`<label data-tone="${tone}"><input type="radio" name="tone" value="${tone}">${(english?['Calm','Dream','Joy','Thought','Longing','Courage']:['Huzur','Hayal','Neşe','Düşünce','Özlem','Cesaret'])[i]}</label>`).join('')}</fieldset>
     <div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <div class="form-bottom"><span id="night-count">0 / 160</span><button class="btn btn-primary" type="submit">${english?'Leave at the table':'Masaya bırak'}</button></div>
     <p class="night-form-status" role="status"></p>

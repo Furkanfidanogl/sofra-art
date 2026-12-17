@@ -6,6 +6,8 @@ export const moods = [
   { id: 'dream', label: 'Biraz hayal', symbol: '☾' },
   { id: 'smile', label: 'Biraz tebessüm', symbol: '☺' },
   { id: 'thought', label: 'Biraz düşünce', symbol: '◈' },
+  { id:'longing',label:'Biraz özlem' },
+  { id:'courage',label:'Biraz cesaret' },
 ];
 
 export const daily = {

@@ -14,7 +14,7 @@
     <link rel="preload" as="image" href="/images/night/hero-mobile.webp" media="(max-width: 680px)" fetchpriority="high" />
     <link rel="preload" as="font" href="/fonts/night-cormorant-garamond-latin-wght-normal.woff2" type="font/woff2" crossorigin />
     <link rel="preload" as="font" href="/fonts/night-inter-latin-wght-normal.woff2" type="font/woff2" crossorigin />
-    <link href="/fonts/night-fonts.css" rel="stylesheet" />
+    <link href="/fonts/night-fonts.css?v=2" rel="stylesheet" />
     <link rel="canonical" href="https://sofrart.tr/" />
     <link rel="alternate" hreflang="tr" href="https://sofrart.tr/" />
     <link rel="alternate" hreflang="x-default" href="https://sofrart.tr/" />
@@ -36,7 +36,8 @@
     <meta name="twitter:image" content="https://sofrart.tr/images/night/share-home.jpg" />
     <meta name="twitter:image:alt" content="Pencerenin önünde boş bir koltuk, açık bir kitap ve mum ışığı." />
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://sofrart.tr/#organization","name":"Sofra Art","alternateName":["Sofra","Sofrart"],"url":"https://sofrart.tr/","logo":{"@type":"ImageObject","url":"https://sofrart.tr/favicon.svg"},"sameAs":["https://tr.pinterest.com/SofraVibes/","https://x.com/sofrart","https://fatihfidanogl.gumroad.com/"]},{"@type":"WebSite","@id":"https://sofrart.tr/#website","url":"https://sofrart.tr/","name":"Sofra Art","alternateName":["Sofra","Sofrart"],"description":"Günün eserini, bir soruyu, kısa okumaları ve müziği buluşturan sakin bir Türkçe dijital sanat alanı.","inLanguage":"tr-TR","publisher":{"@id":"https://sofrart.tr/#organization"}},{"@type":"CollectionPage","@id":"https://sofrart.tr/#webpage","url":"https://sofrart.tr/","name":"Sofra Art — Gece Molası: Günün Eseri, Müzik ve Kısa Okumalar","description":"Sofra Art’ta günün eserini ve şarkısını keşfet, kısa okumalarla mola ver ve Gece Masası’na bir not bırak.","inLanguage":"tr-TR","isPartOf":{"@id":"https://sofrart.tr/#website"},"about":{"@id":"https://sofrart.tr/#organization"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://sofrart.tr/images/night/share-home.jpg","width":1200,"height":630,"caption":"Pencerenin önünde boş bir koltuk, açık bir kitap ve mum ışığı."},"hasPart":[{"@type":"WebPageElement","name":"Bu Gecenin Sofrası","url":"https://sofrart.tr/#bu-gece"},{"@type":"WebPageElement","name":"Gece Masası","url":"https://sofrart.tr/#gece-masasi"},{"@type":"WebPageElement","name":"Karanlık Kütüphane","url":"https://sofrart.tr/#kutuphane"},{"@type":"WebPageElement","name":"Okuma Odası","url":"https://sofrart.tr/#okuma"}]}]}</script>
-  </head>
+  <link rel="manifest" href="/sofra.webmanifest">
+</head>
   <body>
     <a class="skip-link" href="#anasayfa">İçeriğe geç</a>
     <div id="app"></div>
@@ -52,5 +53,5 @@
     <dialog id="admin-dialog" aria-label="Yönetim masası"></dialog>
     <div id="toast" popover="manual" role="status" aria-live="polite" aria-atomic="true"></div>
     <script type="module" src="/src/main.js"></script>
-  </body>
+  <script type="module" src="/night-clock.js"></script></body>
 </html>

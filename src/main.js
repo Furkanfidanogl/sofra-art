@@ -26,7 +26,12 @@ let lang=readLang(browserStorage);
 document.documentElement.lang=lang;
 let spotifyAllowed=readSpotifyPreference(browserStorage);
 const demo = readDemo(browserStorage || {getItem:()=>null});
-let catalog=[...artworks];
+let catalog=[...artworks],museum=[];
+async function loadMuseum(){
+  if(museum.length)return;
+  museum=(await import('./museum.js')).default;
+  renderGallery();
+}
 let catalogCursor=null;
 let tableKey='legacy';
 let publicRequest=0;
@@ -98,7 +103,7 @@ function getDaily() {
   if(value.spotifyUrl){const track=spotifyTrackUrl(value.spotifyUrl);if(track)value.spotifyUrl=track;else delete value.spotifyUrl;}
   return value;
 }
-function getArt(id) { return catalog.find(a => a.id === id) || catalog[0] || {id:'',title:'Bugünün seçkisi hazırlanıyor',image:'/images/moon-terrace.webp',alt:'Sofra için özgün ay terası',credit:'Sofra Art',question:defaultQuestion}; }
+function getArt(id) { return catalog.find(a => a.id === id) || museum.find(a=>a.id===id) || catalog[0] || {id:'',title:'Bugünün seçkisi hazırlanıyor',image:'/images/moon-terrace.webp',alt:'Sofra için özgün ay terası',credit:'Sofra Art',question:defaultQuestion}; }
 function persist() { if (!saveDemo(browserStorage, demo)) toast('Tarayıcı kaydı kullanılamıyor; değişiklikler bu oturumda kalacak.'); }
 function commentList(id) { return backendEnabled()?(remoteComments.get(id)||[]):demo.comments.filter(c => c.artId === id && c.status === 'approved'); }
 async function refreshPublic(id,updateDaily=false) {
@@ -110,6 +115,8 @@ async function refreshPublic(id,updateDaily=false) {
   remoteComments.set(id,value.comments);
   remotePending=remotePending.filter(c=>c.artId!==id || !value.comments.some(approved=>approved.id===c.id));
   if(updateDaily){
+    if(location.hostname==='sofrart.tr')import('./rituals.js').then(m=>m.startRituals(visitorId)).catch(()=>{});
+    document.querySelector('[data-connection]')?.remove();
     const dayChanged=tableKey!==(value.tableKey || 'legacy');
     const contentChanged=dayChanged || displayedDay!==(value.serverDate || dayKey()) || JSON.stringify(remoteDaily)!==JSON.stringify(value.daily) || JSON.stringify(catalog)!==JSON.stringify(value.artworks || [...artworks]);
     tableKey=value.tableKey || 'legacy';remoteDaily=value.daily;catalog=value.artworks || [...artworks];catalogCursor=value.catalogCursor;
@@ -134,6 +141,7 @@ function render(keepHero=false) {
   const art = getArt(d.artwork);
   const account = accountPresentation(session);
   const clock=new Date(), hour=clock.getHours();
+  const oldTone=document.querySelector('.tones input:checked')?.value;
   const oldDraft=document.querySelector('[data-form="night-note"] textarea');
   if(oldDraft)pendingNightDraft=oldDraft.value;
   document.documentElement.lang = lang;
@@ -163,9 +171,11 @@ function render(keepHero=false) {
     main.append(...next.content.querySelectorAll('main > :not(.hero)'));
   }else app.innerHTML=html;
   const input=document.querySelector('[data-form="night-note"] textarea');
+  if(oldTone)for(const radio of document.querySelectorAll('.tones input'))radio.checked=radio.value===oldTone;
   if(input){input.value=pendingNightDraft;document.querySelector('#night-count').textContent=`${input.value.length} / 160`;document.querySelector('.night-form-status').textContent=nightStatus;}
   syncAmbience();
   renderTable(); renderGallery();imageLoading.refresh();
+  document.dispatchEvent(new Event('sofra-render'));
 }
 
 function tableStarterHTML(limit = 3) {
@@ -178,7 +188,7 @@ function renderTable() {
     ? approved.slice(-6).reverse().map(c=>{
       const time=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'}).format(c.createdAt);
       const pressed=reactionIds.has(c.id);
-      return `<article class="night-note"><p>${esc(c.text)}</p><small>${lang==='en'?'a night owl':'bir gece kuşu'} · ${time}</small>
+      return `<article class="night-note" data-tone="${esc(c.tone)}"><p>${esc(c.text)}</p><small>${lang==='en'?'a night owl':'bir gece kuşu'} · ${time}</small>
         <button class="reaction" data-action="night-react" data-id="${esc(c.id)}" aria-pressed="${pressed}" ${pressed?'disabled':''}>${icon('star')} ${lang==='en'?'Me too':'Bende de'} <span>${c.reactions || 0}</span></button></article>`;
     }).join('')
     : tableStarterHTML(3);
@@ -186,14 +196,14 @@ function renderTable() {
 function previewComment(c, i=0) { return `<div class="comment-preview"><span class="avatar ${i%2?'amber':''}" aria-hidden="true">${esc(c.name[0])}</span><div><span class="comment-name">${esc(c.name)}</span><p>${esc(c.text)}</p></div></div>`; }
 function renderGallery() {
   const tx=t(lang);
-  const matching = catalog.filter(a => (currentMood==='all' || a.mood===currentMood) && (!savedOnly || demo.saved.includes(a.id)));
+  const matching = catalog.concat(museum).filter(a => (currentMood==='all' || a.mood===currentMood || ({longing:['museum-temeraire','museum-moonrise','museum-sisters'],courage:['wanderer','museum-wave','museum-lark']})[currentMood]?.includes(a.id)) && (!savedOnly || demo.saved.includes(a.id)));
   const list = (libraryExpanded || savedOnly?matching:matching.slice(0,6)).map(a=>localizeArtwork(a,lang));
   const moreLocal=document.querySelector('[data-action="library-more"]');
   if(moreLocal)moreLocal.hidden=libraryExpanded || matching.length<=6 || savedOnly;
   document.querySelector('#gallery').innerHTML = list.length ? list.map(a => {
     const artUrl=`https://sofrart.tr/#eser-${encodeURIComponent(a.id)}`;
     const pin=pinterestPin(a.image,a.title,artUrl);
-    return `<article class="art-card"><button class="art-image-button" data-action="art" data-id="${a.id}" aria-label="${esc(a.title)} — ${lang==='en'?'inspect':'incele'}">${framedImage(a.image,a.alt,{sizes:GALLERY_SIZES,loading:'lazy',compact:true})}<span class="art-open">${icon('arrow')}</span></button><div class="art-meta"><div><span class="eyebrow">${esc(a.tag)}</span><h3><button data-action="art" data-id="${a.id}" style="padding:0;text-align:left">${esc(a.title)}</button></h3><p class="art-credit">${esc(a.credit.split(' · ').slice(0,2).join(' · '))}</p>${a.description?`<p class="art-note">${esc(a.description)}</p>`:''}</div><button class="icon-button save-art ${demo.saved.includes(a.id)?'saved':''}" data-action="save" data-id="${a.id}" aria-label="${esc(a.title)} — ${demo.saved.includes(a.id)?(lang==='en'?'remove bookmark':'kaydı kaldır'):(lang==='en'?'bookmark':'kaydet')}" aria-pressed="${demo.saved.includes(a.id)}">${icon('bookmark')}</button></div>${pin?`<a class="art-pin" href="${esc(pin)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(a.title)} · ${lang==='en'?'Save to Pinterest':'Panoya kaydet'}">${lang==='en'?'Save to Pinterest':'Panoya kaydet'}${icon('arrow')}</a>`:''}</article>`;
+    return `<article class="art-card" data-tone="${esc(a.mood)}"><button class="art-image-button" data-action="art" data-id="${a.id}" aria-label="${esc(a.title)} — ${lang==='en'?'inspect':'incele'}">${framedImage(a.image,a.alt,{sizes:GALLERY_SIZES,loading:'lazy',compact:true})}<span class="art-open">${icon('arrow')}</span></button><div class="art-meta"><div><span class="eyebrow">${esc(a.tag)}</span><h3><button data-action="art" data-id="${a.id}" style="padding:0;text-align:left">${esc(a.title)}</button></h3><p class="art-credit">${esc(a.credit.split(' · ').slice(0,2).join(' · '))}</p>${a.description?`<p class="art-note">${esc(a.description)}</p>`:''}</div><button class="icon-button save-art ${demo.saved.includes(a.id)?'saved':''}" data-action="save" data-id="${a.id}" aria-label="${esc(a.title)} — ${demo.saved.includes(a.id)?(lang==='en'?'remove bookmark':'kaydı kaldır'):(lang==='en'?'bookmark':'kaydet')}" aria-pressed="${demo.saved.includes(a.id)}">${icon('bookmark')}</button></div>${pin?`<a class="art-pin" href="${esc(pin)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(a.title)} · ${lang==='en'?'Save to Pinterest':'Panoya kaydet'}">${lang==='en'?'Save to Pinterest':'Panoya kaydet'}${icon('arrow')}</a>`:''}</article>`;
   }).join('') : `<div class="empty-state">${savedOnly?esc(tx.savedEmpty):esc(tx.roomEmpty)}</div>`;
   imageLoading.refresh(document.querySelector('#gallery'));
   document.querySelectorAll('.room-button').forEach(b=>{b.classList.toggle('selected',b.dataset.id===currentMood);b.setAttribute('aria-pressed',b.dataset.id===currentMood);});
@@ -224,6 +234,11 @@ function openDialog(id, html, view='') {
   if (feedback && feedback.parentElement!==document.body) document.body.append(feedback);
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   dialog.dataset.view=view; dialog.innerHTML = closeButton(view) + html;
+  if(dialog.querySelector('.dialog-art-image')){
+    const slow=document.createElement('button');
+    slow.dataset.slow='';slow.textContent=lang==='en'?'Look slowly ↗':'Yavaş bakış ↗';
+    dialog.querySelector('.dialog-body')?.prepend(slow);
+  }
   labelDialog(dialog);
   dialog.showModal(); dialog.scrollTop=0; document.body.classList.add('dialog-open');
   imageLoading.refresh(dialog);
@@ -265,6 +280,15 @@ function commentsHTML(id, question) {
 async function showArt(id) {
   warmAuth();
   const revision=++viewRevision;
+  if(id.startsWith('met-')){
+    await loadMuseum();
+    if(revision!==viewRevision)return;
+    const work=museum.find(a=>a.id===id);
+    if(!work)return;
+    currentArtId=id;currentCommentId=null;
+    openDialog('#detail-dialog',`${framedImage(work.image,work.alt,{className:'dialog-art-image'})}<div class="dialog-body"><h2>${esc(work.title)}</h2><p>${esc(work.credit)}</p><p>${esc(work.description)}</p><a class="text-link" href="${esc(work.source)}" target="_blank" rel="noopener noreferrer">The Met ↗</a> <button class="btn" data-action="save-detail" data-id="${id}">${demo.saved.includes(id)?'Kaydedildi':'Sonraya sakla'}</button></div>`);
+    return;
+  }
   if(!catalog.some(a=>a.id===id)){
     if(backendEnabled()) {
       try {
@@ -294,7 +318,8 @@ function showReading(id) {
   openDialog('#detail-dialog',`${framedImage(r.image,r.title,{className:'dialog-art-image'})}<article class="dialog-body reading-body"><div class="reading-category">${esc(r.category)} <span>${r.time} okuma</span></div><h2>${esc(r.title)}</h2><p class="reading-lede">${esc(r.intro)}</p>${r.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}<p class="dialog-credit">Sofra Art · Okuma odası</p><button class="text-link" data-action="table">Bu düşünceyi Sofraya taşı ${icon('arrow')}</button></article>`);
 }
 function toggleSave(id) {
-  if(!catalog.some(a=>a.id===id)) return;
+  try{localStorage.setItem('sofra:art:'+id,JSON.stringify(getArt(id).title))}catch{}
+  if(!catalog.concat(museum).some(a=>a.id===id)) return;
   const index=demo.saved.indexOf(id); if(index===-1)demo.saved.push(id);else demo.saved.splice(index,1);
   persist();renderGallery();toast(index===-1?'Kendi küçük seçkine eklendi.':'Seçkinden çıkarıldı.');
 }
@@ -532,7 +557,7 @@ document.addEventListener('click',async e=>{
   if(action==='table')showTable();
   if(action==='save')toggleSave(id);
   if(action==='save-detail'){toggleSave(id);b.innerHTML=`${icon('bookmark')} ${demo.saved.includes(id)?'Kaydedildi':'Sonraya sakla'}`;b.classList.toggle('btn-primary',demo.saved.includes(id));}
-  if(action==='filter'){currentMood=id;renderGallery();}
+  if(action==='filter'){currentMood=id;renderGallery();await loadMuseum();}
   if(action==='saved'){savedOnly=!savedOnly;currentMood='all';renderGallery();document.querySelector('#kutuphane').scrollIntoView({behavior:'smooth'});}
   if(action==='menu'){const open=document.body.classList.toggle('mobile-nav-open');b.setAttribute('aria-expanded',open);}
   if(action==='play')await togglePlay();
@@ -545,7 +570,7 @@ document.addEventListener('click',async e=>{
     try{await navigator.clipboard.writeText(`${getDaily().quote} — sofrart.tr`);toast(lang==='en'?'It’s yours.':'Al, senin olsun.');}
     catch{toast(lang==='en'?'Could not copy the quote.':'Söz kopyalanamadı.');}
   }
-  if(action==='library-more'){libraryExpanded=true;renderGallery();}
+  if(action==='library-more'){await loadMuseum();libraryExpanded=true;renderGallery();}
   if(action==='quiz-card'){
     b.disabled=true;
     try{const pairing=nightPairing(b.dataset.mood,lang);await downloadNightCard({quote:pairing.quote,credit:`${b.dataset.art} · ${pairing.song}`,heading:pairing.name,lang});toast(lang==='en'?'Your card is ready.':'Kart cebinde.');}
@@ -760,14 +785,15 @@ document.addEventListener('submit',async e=>{
   if(form.dataset.form==='night-note'){
     if(nightSubmission?.busy)return;
     const text=String(data.get('text') || '').trim();
-    const signature=JSON.stringify([text,form.dataset.tableKey]);
+    const tone=data.get('tone')||'';
+    const signature=JSON.stringify([text,form.dataset.tableKey,tone]);
     const requestId=nightSubmission?.signature===signature?nightSubmission.requestId:crypto.randomUUID();
     nightSubmission={signature,requestId,busy:true};
     const button=form.querySelector('[type="submit"]');
     button.disabled=true;button.setAttribute('aria-busy','true');
     let failed=false;
     try{
-      await nightTable({operation:'leave',text,requestId,tableKey:form.dataset.tableKey,website:String(data.get('website') || '')});
+      await nightTable({operation:'leave',text,...(tone?{tone}:{}),requestId,tableKey:form.dataset.tableKey,website:String(data.get('website') || '')});
       const current=document.querySelector('[data-form="night-note"]');
       const draft=current?.elements.text;
       if(draft?.value.trim()===text){draft.value='';pendingNightDraft='';document.querySelector('#night-count').textContent='0 / 160';}
@@ -958,10 +984,12 @@ resetInitialPosition();
 render(lang==='tr');renderPlayer();handleHash();
 // The first screen is static. Fetch live material when the visitor approaches it.
 function loadFirstDaily(){
+  loadMuseum().catch(()=>toast('Müze seçkisi yüklenemedi.'));
   refreshPublic('table',true).then(()=>{
+
     if(!document.querySelector('dialog[open]'))handleHash();
   }).catch(error=>{
-    if(typeof error?.code==='string' && /^(functions|appCheck)\/[a-z-]+$/.test(error.code))console.warn('Sofra content connection',error.code);
+    import('./rituals.js').then(m=>m.offerRetry(loadFirstDaily)).catch(()=>{});
   });
 }
 if(location.hash || window.scrollY>0)loadFirstDaily();

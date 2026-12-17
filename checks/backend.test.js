@@ -556,3 +556,18 @@ test('Night Table uses the platform-appended address for its network quota',()=>
   assert.equal(cloudAddress(undefined,'::1'),'::1');
   assert.equal(cloudAddress('203.0.113.10, invalid','127.0.0.1'),null);
 });
+
+test('API gate rejects foreign origins and oversized bodies before storage and limits bursts',async()=>{
+  const {createGuard}=require('../functions/request-guard.cjs');
+  const guard=createGuard(2);
+  const raw={headers:{'x-forwarded-for':'192.0.2.1, 192.0.2.2'}};
+  for(let i=0;i<40;i++)guard('nightTable',raw,10000);
+  raw.headers['x-forwarded-for']='192.0.2.3, 192.0.2.2';
+  assert.throws(()=>guard('nightTable',raw,11000),{code:'resource-exhausted'});
+  assert.equal(guard('getPublicContent',raw,11000),'192.0.2.2');
+  assert.equal(guard('nightTable',raw,70000),'192.0.2.2');
+  const fn=require('../functions/index.cjs').getPublicContent;
+  const app={appId:'1:449977598604:web:17dcbd3c9665e0413eb1a9'};
+  await assert.rejects(fn.run({app,rawRequest:{headers:{origin:'https://example.org'}}}),{code:'permission-denied'});
+  await assert.rejects(fn.run({app,rawRequest:{rawBody:Buffer.alloc(65537)}}),{code:'invalid-argument'});
+});

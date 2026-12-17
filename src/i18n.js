@@ -15,6 +15,7 @@ export function saveLang(storage, lang) {
 }
 
 const EN_MOODS = {
+  longing:'Longing', courage:'Courage',
   all: 'All',
   calm: 'A little calm',
   dream: 'A little dream',

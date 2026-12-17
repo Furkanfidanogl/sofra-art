@@ -7,6 +7,7 @@ export function framedImage(src,alt,{className='',sizes,loading='eager',priority
 
 export function createImageLoading(document){
   function settle(img,state){
+    if(state==='ready' && img.naturalWidth) img.classList?.toggle('portrait',img.naturalHeight>img.naturalWidth);
     const frame=img.closest?.('.sofra-image-frame');if(!frame)return;
     frame.dataset.imageState=state;frame.setAttribute('aria-busy',String(state==='loading'));
   }
