@@ -54,3 +54,24 @@ body:has(#moment.lit)::before{content:"";position:fixed;inset:0;z-index:-1;point
 .clocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px}
 .clocks p{margin:0;padding:12px;background:var(--sky);color:var(--night-cream);border-radius:9px;font-variant-numeric:tabular-nums}
 main input[type=range]{width:100%;accent-color:var(--night-gold)}
+#reminder{margin:24px 0}
+#reminder small{display:block;color:var(--night-ash)}
+#until{font-variant-numeric:tabular-nums;display:inline-block}
+.neighbors{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:22px}
+.neighbors [rel=next]{margin-left:auto}
+details{font-size:14px;color:var(--night-ash);margin-top:32px}
+summary{cursor:pointer;padding:12px 0}
+.pairing{display:flex;max-width:520px;gap:18px;text-decoration:none;margin:28px 0;padding-block:18px;border-block:1px solid var(--night-line)}
+.pairing img{margin:0;width:24%;aspect-ratio:4/3;object-fit:cover;filter:saturate(.6)}
+.pairing strong{font:600 26px var(--night-display)}
+.pairing small{display:block;color:var(--night-ash);margin-top:4px}
+.pairing:hover strong{text-decoration:underline}
+#character button.back{color:var(--night-ash);background:none;border:0;padding:6px 0;font-size:14px;width:auto;text-decoration:underline;text-underline-offset:.3em}
+#character canvas{display:block;width:min(100%,270px);height:auto;border:1px solid var(--night-line);border-radius:12px}
+#character button.card-action{display:inline-block;width:auto;padding:12px;margin-right:10px}
+@media (prefers-reduced-motion:no-preference){
+  .pairing img{transition:filter .25s ease}
+  .pairing:is(:hover,:focus-visible) img{filter:saturate(1)}
+  #character canvas,#print-offer:not([hidden]){animation:unfold .32s ease-out}
+  @keyframes unfold{from{opacity:0;transform:translateY(5px)}}
+}

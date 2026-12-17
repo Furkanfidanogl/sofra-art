@@ -4,9 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>O gecenin gökyüzü · Sofra Art</title>
 <link rel="canonical" href="https://sofrart.tr/gokyuzu/"><meta property="og:url" content="https://sofrart.tr/gokyuzu/">
-<meta property="og:title" content="O gecenin gökyüzü · Sofra Art"><meta property="og:image" content="https://sofrart.tr/images/night/share-home.jpg">
+<meta property="og:title" content="O gecenin gökyüzü · Sofra Art"><meta property="og:image" content="https://sofrart.tr/images/share/gokyuzu.jpg">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/rooms.css">
 <script type="module" src="/night-clock.js"></script><script type="module" src="/rooms.js"></script>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="O gecenin gökyüzü · Sofra Art">
+<meta name="twitter:image" content="https://sofrart.tr/images/share/gokyuzu.jpg">
 </head>
 <body><header><a href="/" class="word">Sofra <i>Art</i></a><a href="/gece/">Arşiv</a><a href="/defter/">Defterim · <span data-streak></span></a></header>
 <main><h1>O gecenin gökyüzü</h1>
@@ -17,9 +20,10 @@
 <label>Başlık <select id="occasion"><option>Doğduğun Gece</option><option>Tanıştığımız Gece</option><option>Geldiğin Gece</option></select></label>
 <label>İsim (isteğe bağlı) <input maxlength="28" autocomplete="off"></label>
 <button>Gökyüzümü göster</button></form>
-<p>Seçimlerin bu cihazda kalır. Saat, seçtiğin şehrin yerel saatidir. Yaz saati bitişinde iki kez yaşanan bir saatin ilk karşılığı kullanılır.</p>
+<p>Seçimlerin bu cihazda kalır.</p>
 <output id="sky-message"></output><canvas hidden id="chart" width="1080" height="1350" role="img" aria-label="Yerel ufkun üstündeki yıldızların yaklaşık konumları"></canvas>
-<p>Önizleme kuzey yukarıda, doğu solda olacak şekilde çizilir. J2000 koordinatlarını kullanır. Atmosfer, presesyon, gezegenler ve yerel ışık kirliliği hesaba katılmaz.</p>
+<aside id="print-offer" hidden><h2>Bu gökyüzünü bastır</h2><p>Baskıya uygun yüksek çözünürlüklü dosya, satış açıldığında anında indirilebilecek.</p><button disabled>Çok yakında</button></aside>
+<details><summary>Notlar</summary><p>Şehrin yerel saati kullanılır. Yaz saati bitişinde tekrarlanan saatin ilk karşılığı alınır.</p><p>Önizleme kuzey yukarıda, doğu solda olacak şekilde çizilir. J2000 koordinatlarını kullanır. Atmosfer, presesyon, gezegenler ve yerel ışık kirliliği hesaba katılmaz.</p>
 <small>Yıldız verileri ve takımyıldız çizgileri · <a href="https://github.com/ofrohn/d3-celestial">D3-Celestial</a> · <a href="license.txt">Lisans</a></small>
-</main><footer><a href="/">Sofraya dön</a><button data-window>Başka bir pencere aç ↗</button></footer></body>
+</details></main><footer><a href="/">Sofraya dön</a><button data-window>Başka bir pencere aç ↗</button></footer></body>
 </html>

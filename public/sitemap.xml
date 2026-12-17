@@ -2,27 +2,27 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://sofrart.tr/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://sofrart.tr/oku/yavaslamak-da-bir-yere-varmaktir/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://sofrart.tr/oku/bir-resmi-anlamak-zorunda-miyiz/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://sofrart.tr/oku/kucuk-seylerin-tarafini-tutmak/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://sofrart.tr/gizlilik/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
-  <url><loc>https://sofrart.tr/oku/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://sofrart.tr/hakkinda/</loc><lastmod>2026-12-16</lastmod></url>
-  <url><loc>https://sofrart.tr/iletisim/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://sofrart.tr/oku/</loc><lastmod>2026-12-17</lastmod></url>
+  <url><loc>https://sofrart.tr/hakkinda/</loc><lastmod>2026-12-17</lastmod></url>
+  <url><loc>https://sofrart.tr/iletisim/</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://sofrart.tr/gece/001/</loc></url>
   <url><loc>https://sofrart.tr/gece/002/</loc></url>
   <url><loc>https://sofrart.tr/gece/003/</loc></url>
@@ -49,4 +49,8 @@
   <url><loc>https://sofrart.tr/mektup/</loc></url>
   <url><loc>https://sofrart.tr/gokyuzu/</loc></url>
   <url><loc>https://sofrart.tr/oku/gece-treni/</loc></url>
+  <url>
+    <loc>https://sofrart.tr/defter/</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
 </urlset>

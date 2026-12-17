@@ -241,3 +241,8 @@ body:has(.spotify-player:not(.minimized)) .site-footer { padding-bottom:calc(230
 body:has(#nl-badge-frame) .spotify-player { bottom:calc(72px + env(safe-area-inset-bottom)); }
 body:has(#nl-badge-frame) .site-footer { padding-bottom:calc(156px + env(safe-area-inset-bottom)); }
 body:has(#nl-badge-frame):has(.spotify-player:not(.minimized)) .site-footer { padding-bottom:calc(292px + env(safe-area-inset-bottom)); }
+@media(max-width:600px){
+  .spotify-player.minimized .spotify-expand{min-height:44px;max-width:128px;font-size:12px}
+  .header-away .spotify-player.minimized:not(:focus-within){visibility:hidden}
+  html{scroll-padding-bottom:144px}
+}

@@ -58,3 +58,4 @@
 .memory[data-phase=candle]{--sky:#46311c}
 [data-tea] .glass{width:28px;height:40px;vertical-align:middle;display:inline-block;margin-inline:10px;clip-path:polygon(0 0,100% 0,80% 42%,100% 86%,90% 100%,10% 100%,0 86%,20% 42%);background:linear-gradient(to top,#be6928 var(--tea,0%),#b9b1a145 var(--tea,0%))}
 [data-tea] button:focus-visible{outline:2px solid currentColor}
+body:has(#nl-badge-frame) footer{padding-bottom:calc(84px + env(safe-area-inset-bottom))}

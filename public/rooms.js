@@ -1,4 +1,18 @@
-import {skyPoint,cityInstant,eventAt,read,write,nightDay} from './night-clock.js';
+import {start,skyPoint,cityInstant,eventAt,read,write,nightDay} from './night-clock.js';
+const posterURL=''; // Only fill when the Gumroad listing is approved.
+const shopItems=[
+  ['Life in Weeks','life-in-weeks','ggxult','Yaşadığın haftaları tek bir posterde gör.'],
+  ['Memento Mori','memento-mori','bjtnhk','Zamanını neye ayıracağını hatırlatan bir baskı.'],
+  ['Love Story','love-story','fytkay','Birlikte geçirdiğiniz günleri duvarına taşı.']
+];
+function recommend(parent,index,page){
+  const [name,slug,code,description]=shopItems[index];
+  const link=add(parent,'a');link.className='pairing';
+  link.href='https://fatihfidanogl.gumroad.com/l/'+code+'?utm_source=sofra&utm_medium='+page+'&utm_campaign=gece';
+  link.target='_blank';link.rel='noopener noreferrer';
+  const img=add(link,'img');img.alt='';img.src='/images/night/'+slug+'.webp';img.loading='lazy';
+  const copy=add(link,'span');add(copy,'strong',name+' ↗');add(copy,'small',description);
+}
 const names = [
   "Mum Bekçisi",
   "Pencere Kenarı",
@@ -216,7 +230,7 @@ if(book){
   add(book,'button','Ayın kartını indir',()=>card('Gecelerimin özeti','Bu ay '+count+' gece sofraya oturdum.'));
   for(const [date,number] of Object.entries(read('tickets',{})))add(book,'p',date+' · Bilet '+number+' / 100');
   const profile=names[read('character',-1)];
-  if(profile)add(book,'h2',profile);
+  if(profile){add(book,'h2',profile);add(book,'p',profiles[names.indexOf(profile)])}
   for(const [key,title] of [['quotes','Sözler'],['songs','Şarkılar']]){
     add(book,'h2',title);
     const items=read(key,[]);
@@ -241,17 +255,30 @@ if(quiz){
       write('character',winner);
       document.documentElement.style.setProperty('--night-gold',['#d8a657','#7fa6e0','#e08a9a','#a99be0','#e0855a','#7fc1b2','#b5c27a','#f3c2b0'][winner]);
       add(quiz,'h2',names[winner]);add(quiz,'p',profiles[winner]);
-      add(quiz,'button','Kartını indir',()=>card(names[winner],profiles[winner]));
-      const product=winner===2?'Love Story':winner===0?'Memento Mori':'Life in Weeks';
-      const path=winner===2?'fytkay':winner===0?'bjtnhk':'ggxult';
-      add(quiz,'a',product+' · Dükkânda incele ↗').href='https://fatihfidanogl.gumroad.com/l/'+path+'?utm_source=sofra&utm_medium=character';
+      const visual=add(quiz,'div');
+      const options={quote:profiles[winner],heading:names[winner],credit:'Gece Karakterin · Sofra Art'};
+      const download=add(quiz,'button','Kartını indir',()=>card(names[winner],profiles[winner]));
+      download.className='card-action';
+      const share=add(quiz,'button','Paylaş');share.disabled=true;share.className='card-action';
+      import('/night-card.js').then(async api=>{
+        await document.fonts.ready;
+        const canvas=api.renderQuoteCardCanvas(document,options);
+        canvas.setAttribute('aria-hidden','true');visual.append(canvas);
+        share.disabled=false;
+        share.onclick=async()=>{
+          const result=await api.shareQuoteCard(options).catch(()=>null);
+          if(result==='downloaded')share.textContent='Kart indirildi';
+          if(!result)share.textContent='Tekrar paylaş';
+        };
+      }).catch(()=>visual.textContent='Kart yüklenemedi.');
+      recommend(quiz,[2,1,2,0,2,1,1,0][winner],'karakter-'+(winner+1));
       add(quiz,'button','Yeniden başla',()=>{answers.length=0;step()});
     }else{
       const [title,options]=questions[answers.length];
       add(quiz,'small',(answers.length+1)+' / 8');
       add(quiz,'h2',title);
       for(const [label,value] of options)add(quiz,'button',label,()=>{answers.push(value);step()});
-      if(answers.length)add(quiz,'button','Önceki soru',()=>{answers.pop();step()});
+      if(answers.length)add(quiz,'button','← Önceki soru',()=>{answers.pop();step()}).className='back';
     }
     const heading=quiz.querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});
   }
@@ -269,7 +296,7 @@ if($('#life')){
     add(result,'h2',line);
     add(result,'p','Bu süre yaklaşık '+Math.round(nights/29.53)+' ay döngüsüne denk geliyor.');
     add(result,'button','Kartımı indir',()=>card('Hayatın kaç gece?',line));
-    add(result,'a','Life in Weeks · $10 ↗').href='https://fatihfidanogl.gumroad.com/l/ggxult?utm_source=sofra&utm_medium=life';
+    recommend(result,0,'hayat');
   };
 }
 if($('#doors')){
@@ -298,9 +325,21 @@ if($('#doors')){
     });
     add(button,'small','');return button;
   });
+  $('#remind-event').onclick=()=>{
+    const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sofra Art//TR','BEGIN:VEVENT',
+      'UID:solstice-2026@sofrart.tr','DTSTAMP:'+stamp,'DTSTART:20261221T150000Z','DTEND:20261222T030000Z',
+      'SUMMARY:Sofra Art · En Uzun Gece','URL:https://sofrart.tr/en-uzun-gece/',
+      'BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY','DESCRIPTION:İlk kapı açıldı.',
+      'END:VALARM','END:VEVENT','END:VCALENDAR',''];
+    saveFile('en-uzun-gece.ics',new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
+  };
   let previous=-1;
   function tick(){
-    const state=eventAt(Date.now());
+    const now=Date.now(),state=eventAt(now);
+    const left=Math.ceil((start-now)/1000);
+    $('#reminder').hidden=left<=0;
+    if(left>0)$('#until').textContent='İlk kapıya '+Math.floor(left/86400)+' gün '+[Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':');
     const moment=$('#moment');
     if(state.countdown)moment.textContent='Gündönümüne '+Math.floor(state.countdown/60)+':'+String(state.countdown%60).padStart(2,'0');
     else if(state.lights && !moment.classList.contains('lit')){
@@ -313,6 +352,7 @@ if($('#doors')){
       moment.classList.remove('lit');
       if(previous!==state.doors)moment.textContent='Şu anda '+state.doors+' kapı açık.';
     }else if(!state.active){moment.classList.remove('lit');if(previous!==state.doors||!moment.textContent.startsWith('Gece sona')&&state.doors>0)moment.textContent=state.doors?'Gece sona erdi. Kapılar hatıra olarak açık.':'İlk kapı 21 Aralık’ta açılıyor.'}
+    if(!state.active && state.doors===12 && !$('.pairing'))recommend($('main'),1,'en-uzun-gece');
     if(state.doors===previous)return;
     previous=state.doors;
     buttons.forEach((button,i)=>{button.disabled=i>=state.doors;button.querySelector('small').textContent=button.disabled?'Kilitli':'Aç ↗'});
@@ -411,7 +451,7 @@ if($('#sky')){
   day.value=localDate(new Date());
   const chart=$('#chart'),msg=$('#sky-message');
   let catalog,revision=0;
-  $('#sky').oninput=()=>{revision++;chart.hidden=true;msg.textContent=''};
+  $('#sky').oninput=()=>{revision++;$('#print-offer').hidden=true;chart.hidden=true;msg.textContent=''};
   $('#sky').onsubmit=async e=>{
     e.preventDefault();
     const current=++revision;
@@ -452,6 +492,12 @@ if($('#sky')){
       ctx.fillText((name?name+' · ':'')+$('#occasion').value,540,1120,990);
       ctx.font='30px sans-serif';ctx.fillText(city+'  ·  '+day.value.split('-').reverse().join('.')+'  ·  '+time.value,540,1190);
       ctx.fillStyle='#a99be0';ctx.font='24px sans-serif';ctx.fillText('SOFRA ART   /   ÖNİZLEME',540,1286);
+      const offer=$('#print-offer');
+      offer.hidden=false;
+      if(posterURL && offer.querySelector('button')){
+        offer.querySelector('button').remove();
+        add(offer,'a','Posteri incele ↗').href=posterURL;
+      }
       chart.hidden=false;msg.textContent='';chart.scrollIntoView({block:'nearest'});
     }catch{if(current===revision)msg.textContent='Harita yüklenemedi. Yeniden dene.'}
   };
@@ -481,4 +527,14 @@ if($('#life')){
     output.textContent=minutes+' dakika geçti. Kalan mum yaklaşık %'+Math.round(100-minutes/2.4)+'. Dünya kendi çevresinde yaklaşık '+(minutes/4).toLocaleString('tr-TR')+'° döndü.';
   };
   slider.oninput();
+}
+const night=$('[data-night]');
+if(night){
+  const n=Number(night.dataset.night);
+  recommend(night,[1,0,2,1,0,2,0,1,1,2,0,1,2,0,2,1][n-1],'gece-'+night.dataset.night);
+  document.addEventListener('keydown',event=>{
+    if(event.defaultPrevented||event.altKey||event.ctrlKey||event.shiftKey||event.metaKey||event.target.isContentEditable||event.target.closest('input,textarea,select,dialog'))return;
+    const rel=event.key==='ArrowLeft'?'prev':event.key==='ArrowRight'?'next':null;
+    if(rel)document.querySelector('.neighbors a[rel="'+rel+'"]')?.click();
+  });
 }

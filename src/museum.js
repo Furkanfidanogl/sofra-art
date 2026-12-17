@@ -5,11 +5,11 @@ export default [
     "mood": "dream",
     "image": "/images/met/met-437979.webp",
     "portrait": false,
-    "credit": "Ivan Konstantinovich Aivazovsky (Hovhannes Aivazian) · The Met",
+    "credit": "Ivan Konstantinovich Aivazovsky (Hovhannes Aivazian) · 1837–1900 (katalog aralığı)",
     "source": "https://www.metmuseum.org/art/collection/search/437979",
     "alt": "Ay Işığında Gemi · Ivan Konstantinovich Aivazovsky (Hovhannes Aivazian)",
-    "tag": "THE MET",
-    "description": "Işığın hangi yönden geldiğini gölgelerden takip et."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Ayın sudaki izi geminin koyu gövdesine yaklaşırken nerede kesiliyor?"
   },
   {
     "id": "met-437980",
@@ -17,11 +17,11 @@ export default [
     "mood": "dream",
     "image": "/images/met/met-437980.webp",
     "portrait": true,
-    "credit": "Vincent van Gogh · 1889 · The Met",
+    "credit": "Vincent van Gogh · 1889",
     "source": "https://www.metmuseum.org/art/collection/search/437980",
     "alt": "Serviler · Vincent van Gogh",
-    "tag": "THE MET",
-    "description": "En küçük renk lekesini bul. Tablonun başka neresinde tekrarlanıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Servilerin kıvrılan uçlarını bulutlardaki fırça izleriyle yan yana düşün."
   },
   {
     "id": "met-438158",
@@ -29,11 +29,11 @@ export default [
     "mood": "smile",
     "image": "/images/met/met-438158.webp",
     "portrait": true,
-    "credit": "Pierre-Auguste Cot · 1873 · The Met",
+    "credit": "Pierre-Auguste Cot · 1873",
     "source": "https://www.metmuseum.org/art/collection/search/438158",
     "alt": "İlkbahar · Pierre-Auguste Cot",
-    "tag": "THE MET",
-    "description": "Bir süre yalnızca kenarlara bak. Ortaya dönünce ne değişti?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Salıncağın ipleri arasında iki yüzün birbirine ne kadar yaklaştığına bak."
   },
   {
     "id": "met-437975",
@@ -41,11 +41,11 @@ export default [
     "mood": "courage",
     "image": "/images/met/met-437975.webp",
     "portrait": false,
-    "credit": "Andreas Achenbach · 1853 · The Met",
+    "credit": "Andreas Achenbach · 1853",
     "source": "https://www.metmuseum.org/art/collection/search/437975",
     "alt": "Sicilya Kıyısında Fırtına Sonrası · Andreas Achenbach",
-    "tag": "THE MET",
-    "description": "Gölgelerin içindeki sıcak ve soğuk tonları ayır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Kıyının üstünde dağılan bulutların arasından ince bir gün ışığı sızıyor."
   },
   {
     "id": "met-438159",
@@ -53,11 +53,11 @@ export default [
     "mood": "courage",
     "image": "/images/met/met-438159.webp",
     "portrait": false,
-    "credit": "Johan Christian Dahl · 1824 · The Met",
+    "credit": "Johan Christian Dahl · 1824",
     "source": "https://www.metmuseum.org/art/collection/search/438159",
     "alt": "Vezüv’ün Püskürüşü · Johan Christian Dahl",
-    "tag": "THE MET",
-    "description": "Gölgelerin içindeki sıcak ve soğuk tonları ayır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Lavın kızıllığını dumanın içinden denizin sakin mavisine kadar izle."
   },
   {
     "id": "met-437973",
@@ -65,11 +65,11 @@ export default [
     "mood": "dream",
     "image": "/images/met/met-437973.webp",
     "portrait": true,
-    "credit": "François Marius Granet · ca. 1810–20 · The Met",
+    "credit": "François Marius Granet · yaklaşık 1810–20",
     "source": "https://www.metmuseum.org/art/collection/search/437973",
     "alt": "Tivoli’de Köprü ve Şelaleler · François Marius Granet",
-    "tag": "THE MET",
-    "description": "En küçük renk lekesini bul. Tablonun başka neresinde tekrarlanıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Köprü kemerinin içinden görünen uzak manzara sanki ikinci bir tablo."
   },
   {
     "id": "met-436120",
@@ -77,11 +77,11 @@ export default [
     "mood": "longing",
     "image": "/images/met/met-436120.webp",
     "portrait": true,
-    "credit": "Edgar Degas · 1857 · The Met",
+    "credit": "Edgar Degas · 1857",
     "source": "https://www.metmuseum.org/art/collection/search/436120",
     "alt": "Yaşlı İtalyan Kadın · Edgar Degas",
-    "tag": "THE MET",
-    "description": "Önce en aydınlık noktayı bul. Gözün oradan nereye kayıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Kadının başörtüsünden dizlerine inen açık renkli kumaşın katlarını say."
   },
   {
     "id": "met-436121",
@@ -89,11 +89,11 @@ export default [
     "mood": "calm",
     "image": "/images/met/met-436121.webp",
     "portrait": false,
-    "credit": "Edgar Degas · 1865 · The Met",
+    "credit": "Edgar Degas · 1865",
     "source": "https://www.metmuseum.org/art/collection/search/436121",
     "alt": "Çiçek Vazosunun Yanında Oturan Kadın · Edgar Degas",
-    "tag": "THE MET",
-    "description": "Ön plandaki çizgilerle geride kalanları karşılaştır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Vazonun iki yanına taşan çiçekler kadına masada ne kadar yer bırakmış?"
   },
   {
     "id": "met-436122",
@@ -101,11 +101,11 @@ export default [
     "mood": "thought",
     "image": "/images/met/met-436122.webp",
     "portrait": true,
-    "credit": "Edgar Degas · 1866 · The Met",
+    "credit": "Edgar Degas · 1866",
     "source": "https://www.metmuseum.org/art/collection/search/436122",
     "alt": "Baskı Koleksiyoncusu · Edgar Degas",
-    "tag": "THE MET",
-    "description": "Işığın hangi yönden geldiğini gölgelerden takip et."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Koleksiyoncunun omzunun gerisinde üst üste duran baskılara göz gezdir."
   },
   {
     "id": "met-436123",
@@ -113,11 +113,11 @@ export default [
     "mood": "dream",
     "image": "/images/met/met-436123.webp",
     "portrait": true,
-    "credit": "Edgar Degas · 1871 · The Met",
+    "credit": "Edgar Degas · 1871",
     "source": "https://www.metmuseum.org/art/collection/search/436123",
     "alt": "Robert le Diable Balesi · Edgar Degas",
-    "tag": "THE MET",
-    "description": "En küçük renk lekesini bul. Tablonun başka neresinde tekrarlanıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Seyircilerin karanlık başları arasından sahnedeki beyaz giysileri seç."
   },
   {
     "id": "met-436124",
@@ -125,11 +125,11 @@ export default [
     "mood": "longing",
     "image": "/images/met/met-436124.webp",
     "portrait": true,
-    "credit": "Edgar Degas · 1873 · The Met",
+    "credit": "Edgar Degas · 1873",
     "source": "https://www.metmuseum.org/art/collection/search/436124",
     "alt": "Sanatçının Kuzeni · Edgar Degas",
-    "tag": "THE MET",
-    "description": "Bir süre yalnızca kenarlara bak. Ortaya dönünce ne değişti?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Yüzün çevresinde yarım bırakılmış çizgilerden hangisi gözüne önce çarpıyor?"
   },
   {
     "id": "met-436125",
@@ -137,11 +137,11 @@ export default [
     "mood": "calm",
     "image": "/images/met/met-436125.webp",
     "portrait": true,
-    "credit": "Edgar Degas · 1875 · The Met",
+    "credit": "Edgar Degas · 1875",
     "source": "https://www.metmuseum.org/art/collection/search/436125",
     "alt": "Kanepede Bir Kadın · Edgar Degas",
-    "tag": "THE MET",
-    "description": "Gölgelerin içindeki sıcak ve soğuk tonları ayır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Kanepedeki kadının kola doğru uzanan elinden eteğinin mavi kıvrımlarına dön."
   },
   {
     "id": "met-436126",
@@ -149,11 +149,11 @@ export default [
     "mood": "smile",
     "image": "/images/met/met-436126.webp",
     "portrait": false,
-    "credit": "Edgar Degas · 1882 · The Met",
+    "credit": "Edgar Degas · 1882",
     "source": "https://www.metmuseum.org/art/collection/search/436126",
     "alt": "Şapkacıda · Edgar Degas",
-    "tag": "THE MET",
-    "description": "Önce en aydınlık noktayı bul. Gözün oradan nereye kayıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Aynanın kenarı şapka deneyenlerin hareketlerini nasıl ikiye bölüyor?"
   },
   {
     "id": "met-436500",
@@ -161,11 +161,11 @@ export default [
     "mood": "thought",
     "image": "/images/met/met-436500.webp",
     "portrait": true,
-    "credit": "Richard Gibson · ca. 1670 · The Met",
+    "credit": "Richard Gibson · yaklaşık 1670",
     "source": "https://www.metmuseum.org/art/collection/search/436500",
     "alt": "Bir Erkek Portresi · Richard Gibson",
-    "tag": "THE MET",
-    "description": "Işığın hangi yönden geldiğini gölgelerden takip et."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Oval çerçevenin içinde yakadan yükselen ışığı yanağa kadar izle."
   },
   {
     "id": "met-436501",
@@ -173,11 +173,11 @@ export default [
     "mood": "smile",
     "image": "/images/met/met-436501.webp",
     "portrait": true,
-    "credit": "Giovanni Battista Gigola · The Met",
+    "credit": "Giovanni Battista Gigola · 1789–1841 (katalog aralığı)",
     "source": "https://www.metmuseum.org/art/collection/search/436501",
     "alt": "Francesca Ghirardi Lechi · Giovanni Battista Gigola",
-    "tag": "THE MET",
-    "description": "En küçük renk lekesini bul. Tablonun başka neresinde tekrarlanıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Kırmızı örtüyle koyu bukleler arasında kalan çıplak omuz nasıl aydınlanmış?"
   },
   {
     "id": "met-436502",
@@ -185,11 +185,11 @@ export default [
     "mood": "dream",
     "image": "/images/met/met-436502.webp",
     "portrait": true,
-    "credit": "Luca Giordano · 1672 · The Met",
+    "credit": "Luca Giordano · 1672",
     "source": "https://www.metmuseum.org/art/collection/search/436502",
     "alt": "Müjde · Luca Giordano",
-    "tag": "THE MET",
-    "description": "Bir süre yalnızca kenarlara bak. Ortaya dönünce ne değişti?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Meleğin kanadıyla Meryem’in mavi giysisinin birbirine yönelişine bak."
   },
   {
     "id": "met-436503",
@@ -197,11 +197,11 @@ export default [
     "mood": "courage",
     "image": "/images/met/met-436503.webp",
     "portrait": true,
-    "credit": "Luca Giordano · 1701 · The Met",
+    "credit": "Luca Giordano · 1701",
     "source": "https://www.metmuseum.org/art/collection/search/436503",
     "alt": "Mısır’a Kaçış · Luca Giordano",
-    "tag": "THE MET",
-    "description": "Gölgelerin içindeki sıcak ve soğuk tonları ayır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Karanlıkta ilk beliren ayrıntı çocuğun yüzü mü, onu saran mavi kumaş mı?"
   },
   {
     "id": "met-436504",
@@ -209,11 +209,11 @@ export default [
     "mood": "courage",
     "image": "/images/met/met-436504.webp",
     "portrait": true,
-    "credit": "Giotto di Bondone · possibly ca. 1320 · The Met",
+    "credit": "Giotto di Bondone · yaklaşık 1320",
     "source": "https://www.metmuseum.org/art/collection/search/436504",
     "alt": "Müneccimlerin Tapınması · Giotto di Bondone",
-    "tag": "THE MET",
-    "description": "Önce en aydınlık noktayı bul. Gözün oradan nereye kayıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Çatının eğimini izlediğinde gözün diz çöken figürün neresine varıyor?"
   },
   {
     "id": "met-436506",
@@ -221,11 +221,11 @@ export default [
     "mood": "calm",
     "image": "/images/met/met-436506.webp",
     "portrait": false,
-    "credit": "Giovanni da Milano · ca. 1365 · The Met",
+    "credit": "Giovanni da Milano · yaklaşık 1365",
     "source": "https://www.metmuseum.org/art/collection/search/436506",
     "alt": "Meryem, Çocuk ve Bağışçılar · Giovanni da Milano",
-    "tag": "THE MET",
-    "description": "Ön plandaki çizgilerle geride kalanları karşılaştır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Kemerin iki ucundaki küçük figürlerin ortadaki maviyle kurduğu dengeyi izle."
   },
   {
     "id": "met-436508",
@@ -233,11 +233,11 @@ export default [
     "mood": "calm",
     "image": "/images/met/met-436508.webp",
     "portrait": false,
-    "credit": "Giovanni di Paolo (Giovanni di Paolo di Grazia) · 1454 · The Met",
+    "credit": "Giovanni di Paolo (Giovanni di Paolo di Grazia) · 1454",
     "source": "https://www.metmuseum.org/art/collection/search/436508",
     "alt": "Meryem, Çocuk ve Azizler · Giovanni di Paolo (Giovanni di Paolo di Grazia)",
-    "tag": "THE MET",
-    "description": "Işığın hangi yönden geldiğini gölgelerden takip et."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Her kemerin altındaki yüzün baktığı yönü sırayla takip et."
   },
   {
     "id": "met-436509",
@@ -245,11 +245,11 @@ export default [
     "mood": "dream",
     "image": "/images/met/met-436509.webp",
     "portrait": true,
-    "credit": "Giovanni di Paolo (Giovanni di Paolo di Grazia) · ca. 1460 · The Met",
+    "credit": "Giovanni di Paolo (Giovanni di Paolo di Grazia) · yaklaşık 1460",
     "source": "https://www.metmuseum.org/art/collection/search/436509",
     "alt": "Müneccimlerin Tapınması · Giovanni di Paolo (Giovanni di Paolo di Grazia)",
-    "tag": "THE MET",
-    "description": "En küçük renk lekesini bul. Tablonun başka neresinde tekrarlanıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Alayın renkli giysilerinin ardından gerideki kıvrımlı yola göz at."
   },
   {
     "id": "met-436510",
@@ -257,11 +257,11 @@ export default [
     "mood": "longing",
     "image": "/images/met/met-436510.webp",
     "portrait": true,
-    "credit": "Giovanni di Paolo (Giovanni di Paolo di Grazia) · ca. 1445 · The Met",
+    "credit": "Giovanni di Paolo (Giovanni di Paolo di Grazia) · yaklaşık 1445",
     "source": "https://www.metmuseum.org/art/collection/search/436510",
     "alt": "Meryem ve İki Melek · Giovanni di Paolo (Giovanni di Paolo di Grazia)",
-    "tag": "THE MET",
-    "description": "Bir süre yalnızca kenarlara bak. Ortaya dönünce ne değişti?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "İki meleğin arasında çocuğun küçük ellerini bul."
   },
   {
     "id": "met-436951",
@@ -269,11 +269,11 @@ export default [
     "mood": "calm",
     "image": "/images/met/met-436951.webp",
     "portrait": false,
-    "credit": "Edouard Manet · ca. 1862–63 · The Met",
+    "credit": "Edouard Manet · yaklaşık 1862–63",
     "source": "https://www.metmuseum.org/art/collection/search/436951",
     "alt": "Balık Tutarken · Edouard Manet",
-    "tag": "THE MET",
-    "description": "Ön plandaki çizgilerle geride kalanları karşılaştır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Kıyıdaki insanların oltalarından suya doğru uzanan ince çizgilere bak."
   },
   {
     "id": "met-436952",
@@ -281,11 +281,11 @@ export default [
     "mood": "longing",
     "image": "/images/met/met-436952.webp",
     "portrait": false,
-    "credit": "Edouard Manet · ca. 1867 · The Met",
+    "credit": "Edouard Manet · yaklaşık 1867",
     "source": "https://www.metmuseum.org/art/collection/search/436952",
     "alt": "Cenaze · Edouard Manet",
-    "tag": "THE MET",
-    "description": "Işığın hangi yönden geldiğini gölgelerden takip et."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Öndeki koyu ağaçların arkasından görünen açık renkli şehir ne kadar uzakta?"
   },
   {
     "id": "met-436953",
@@ -293,11 +293,11 @@ export default [
     "mood": "thought",
     "image": "/images/met/met-436953.webp",
     "portrait": true,
-    "credit": "Edouard Manet · 1879 · The Met",
+    "credit": "Edouard Manet · 1879",
     "source": "https://www.metmuseum.org/art/collection/search/436953",
     "alt": "George Moore · Edouard Manet",
-    "tag": "THE MET",
-    "description": "En küçük renk lekesini bul. Tablonun başka neresinde tekrarlanıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Moore’un kızıl sakalını çevreleyen soğuk mavinin yüzü nasıl öne çıkardığına bak."
   },
   {
     "id": "met-436954",
@@ -305,11 +305,11 @@ export default [
     "mood": "thought",
     "image": "/images/met/met-436954.webp",
     "portrait": false,
-    "credit": "Edouard Manet · 1878 or 1879 · The Met",
+    "credit": "Edouard Manet · 1878 ya da 1879",
     "source": "https://www.metmuseum.org/art/collection/search/436954",
     "alt": "George Moore Kafede · Edouard Manet",
-    "tag": "THE MET",
-    "description": "Bir süre yalnızca kenarlara bak. Ortaya dönünce ne değişti?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Masadaki kadehle yazarın eğik başı arasında ne kadar boşluk var?"
   },
   {
     "id": "met-436955",
@@ -317,11 +317,11 @@ export default [
     "mood": "longing",
     "image": "/images/met/met-436955.webp",
     "portrait": true,
-    "credit": "Edouard Manet · 1882–83 · The Met",
+    "credit": "Edouard Manet · 1882–83",
     "source": "https://www.metmuseum.org/art/collection/search/436955",
     "alt": "Jean-Baptiste Faure’un Başı · Edouard Manet",
-    "tag": "THE MET",
-    "description": "Gölgelerin içindeki sıcak ve soğuk tonları ayır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Faure’un yüzünün hemen altında portrenin nerede bir taslağa dönüştüğünü bul."
   },
   {
     "id": "met-436956",
@@ -329,11 +329,11 @@ export default [
     "mood": "courage",
     "image": "/images/met/met-436956.webp",
     "portrait": true,
-    "credit": "Edouard Manet · 1882–83 · The Met",
+    "credit": "Edouard Manet · 1882–83",
     "source": "https://www.metmuseum.org/art/collection/search/436956",
     "alt": "Jean-Baptiste Faure · Edouard Manet",
-    "tag": "THE MET",
-    "description": "Önce en aydınlık noktayı bul. Gözün oradan nereye kayıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Ceketin kahverengisiyle gerideki duvarın rengi nerede birbirine karışıyor?"
   },
   {
     "id": "met-436957",
@@ -341,11 +341,11 @@ export default [
     "mood": "calm",
     "image": "/images/met/met-436957.webp",
     "portrait": true,
-    "credit": "Edouard Manet · ca. 1873 · The Met",
+    "credit": "Edouard Manet · yaklaşık 1873",
     "source": "https://www.metmuseum.org/art/collection/search/436957",
     "alt": "Madame Manet · Edouard Manet",
-    "tag": "THE MET",
-    "description": "Ön plandaki çizgilerle geride kalanları karşılaştır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Şapkanın altındaki koyu çizgiyi soluk gri elbisenin içinde yeniden ara."
   },
   {
     "id": "met-436958",
@@ -353,11 +353,11 @@ export default [
     "mood": "smile",
     "image": "/images/met/met-436958.webp",
     "portrait": true,
-    "credit": "Edouard Manet · 1879–82 · The Met",
+    "credit": "Edouard Manet · 1879–82",
     "source": "https://www.metmuseum.org/art/collection/search/436958",
     "alt": "Isabelle Lemonnier · Edouard Manet",
-    "tag": "THE MET",
-    "description": "Işığın hangi yönden geldiğini gölgelerden takip et."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Lemonnier’nin siyah şapkasıyla elindeki çiçeği aynı anda görmeye çalış."
   },
   {
     "id": "met-436959",
@@ -365,11 +365,11 @@ export default [
     "mood": "thought",
     "image": "/images/met/met-436959.webp",
     "portrait": true,
-    "credit": "Edouard Manet · 1879 · The Met",
+    "credit": "Edouard Manet · 1879",
     "source": "https://www.metmuseum.org/art/collection/search/436959",
     "alt": "Emilie-Louise Delabigne · Edouard Manet",
-    "tag": "THE MET",
-    "description": "En küçük renk lekesini bul. Tablonun başka neresinde tekrarlanıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Mavi yakadaki küçük renk dokunuşları genç kadının profiline kadar uzanıyor."
   },
   {
     "id": "met-436960",
@@ -377,11 +377,11 @@ export default [
     "mood": "courage",
     "image": "/images/met/met-436960.webp",
     "portrait": true,
-    "credit": "Edouard Manet · 1866–67 · The Met",
+    "credit": "Edouard Manet · 1866–67",
     "source": "https://www.metmuseum.org/art/collection/search/436960",
     "alt": "Matador · Edouard Manet",
-    "tag": "THE MET",
-    "description": "Bir süre yalnızca kenarlara bak. Ortaya dönünce ne değişti?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Matadorun kaldırdığı el ile arkasından uzanan kırmızı pelerini birleştiren çizgiyi düşün."
   },
   {
     "id": "met-436961",
@@ -389,11 +389,11 @@ export default [
     "mood": "smile",
     "image": "/images/met/met-436961.webp",
     "portrait": true,
-    "credit": "Edouard Manet · 1864–65 · The Met",
+    "credit": "Edouard Manet · 1864–65",
     "source": "https://www.metmuseum.org/art/collection/search/436961",
     "alt": "Şakayıklar · Edouard Manet",
-    "tag": "THE MET",
-    "description": "Gölgelerin içindeki sıcak ve soğuk tonları ayır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Vazodan ayrılıp masaya düşen beyaz şakayığın yönüne bak."
   },
   {
     "id": "met-437410",
@@ -401,11 +401,11 @@ export default [
     "mood": "courage",
     "image": "/images/met/met-437410.webp",
     "portrait": true,
-    "credit": "Rembrandt · The Met",
+    "credit": "Rembrandt · 1625–1674 (katalog aralığı)",
     "source": "https://www.metmuseum.org/art/collection/search/437410",
     "alt": "Tüylü Şapkalı Adam · Rembrandt",
-    "tag": "THE MET",
-    "description": "Önce en aydınlık noktayı bul. Gözün oradan nereye kayıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Şapkanın tüyü karanlığa karışırken göğüslükte ışığın kaldığı yeri bul."
   },
   {
     "id": "met-437411",
@@ -413,11 +413,11 @@ export default [
     "mood": "courage",
     "image": "/images/met/met-437411.webp",
     "portrait": true,
-    "credit": "Rembrandt · The Met",
+    "credit": "Rembrandt · 1625–1674 (katalog aralığı)",
     "source": "https://www.metmuseum.org/art/collection/search/437411",
     "alt": "Çelik Boyunluklu Adam · Rembrandt",
-    "tag": "THE MET",
-    "description": "Ön plandaki çizgilerle geride kalanları karşılaştır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Boyunluğun ince parıltısı adamın sakalının altında bir yay çiziyor."
   },
   {
     "id": "met-437412",
@@ -425,11 +425,11 @@ export default [
     "mood": "calm",
     "image": "/images/met/met-437412.webp",
     "portrait": true,
-    "credit": "Rembrandt (Rembrandt van Rijn) · ca. 1655–60 · The Met",
+    "credit": "Rembrandt (Rembrandt van Rijn) · yaklaşık 1655–60",
     "source": "https://www.metmuseum.org/art/collection/search/437412",
     "alt": "Tırnaklarını Kesen Kadın · Rembrandt (Rembrandt van Rijn)",
-    "tag": "THE MET",
-    "description": "Işığın hangi yönden geldiğini gölgelerden takip et."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Kadının eğilen başıyla elleri arasındaki küçük aydınlık alanı izle."
   },
   {
     "id": "met-437413",
@@ -437,11 +437,11 @@ export default [
     "mood": "thought",
     "image": "/images/met/met-437413.webp",
     "portrait": true,
-    "credit": "Rembrandt · The Met",
+    "credit": "Rembrandt · 1625–1674 (katalog aralığı)",
     "source": "https://www.metmuseum.org/art/collection/search/437413",
     "alt": "Kırmızı Pelerinli Adam · Rembrandt",
-    "tag": "THE MET",
-    "description": "En küçük renk lekesini bul. Tablonun başka neresinde tekrarlanıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Kırmızı pelerinin kıvrımı seni omzunun üzerinden bakan adama geri götürüyor."
   },
   {
     "id": "met-437414",
@@ -449,11 +449,11 @@ export default [
     "mood": "thought",
     "image": "/images/met/met-437414.webp",
     "portrait": false,
-    "credit": "Rembrandt · probably 1660s · The Met",
+    "credit": "Rembrandt · muhtemelen 1660’lar",
     "source": "https://www.metmuseum.org/art/collection/search/437414",
     "alt": "Pilatus Ellerini Yıkarken · Rembrandt",
-    "tag": "THE MET",
-    "description": "Bir süre yalnızca kenarlara bak. Ortaya dönünce ne değişti?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Testiden dökülen suyu Pilatus’un ellerine kadar takip et."
   },
   {
     "id": "met-437415",
@@ -461,11 +461,11 @@ export default [
     "mood": "dream",
     "image": "/images/met/met-437415.webp",
     "portrait": true,
-    "credit": "Willem Drost · ca. 1654 · The Met",
+    "credit": "Willem Drost · yaklaşık 1654",
     "source": "https://www.metmuseum.org/art/collection/search/437415",
     "alt": "Kâhin Kadın · Willem Drost",
-    "tag": "THE MET",
-    "description": "Gölgelerin içindeki sıcak ve soğuk tonları ayır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Kâhinin başını örten kumaşın altından yüzüne düşen gölgeye bak."
   },
   {
     "id": "met-437416",
@@ -473,11 +473,11 @@ export default [
     "mood": "courage",
     "image": "/images/met/met-437416.webp",
     "portrait": true,
-    "credit": "Rembrandt · The Met",
+    "credit": "Rembrandt · 1625–1674 (katalog aralığı)",
     "source": "https://www.metmuseum.org/art/collection/search/437416",
     "alt": "Zırhlı Adam · Rembrandt",
-    "tag": "THE MET",
-    "description": "Önce en aydınlık noktayı bul. Gözün oradan nereye kayıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Zırhın üzerindeki ışık ile kırmızı kolun sıcaklığını karşılaştır."
   },
   {
     "id": "met-437417",
@@ -485,11 +485,11 @@ export default [
     "mood": "thought",
     "image": "/images/met/met-437417.webp",
     "portrait": true,
-    "credit": "Rembrandt (Rembrandt van Rijn) · The Met",
+    "credit": "Rembrandt (Rembrandt van Rijn) · 1626–1669 (katalog aralığı)",
     "source": "https://www.metmuseum.org/art/collection/search/437417",
     "alt": "Lieven Willemsz van Coppenol · Rembrandt (Rembrandt van Rijn)",
-    "tag": "THE MET",
-    "description": "Ön plandaki çizgilerle geride kalanları karşılaştır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Coppenol’un tuttuğu açık renkli kâğıt yüzünden daha mı parlak?"
   },
   {
     "id": "met-437418",
@@ -497,11 +497,11 @@ export default [
     "mood": "calm",
     "image": "/images/met/met-437418.webp",
     "portrait": true,
-    "credit": "Rembrandt · The Met",
+    "credit": "Rembrandt · 1600–1889 (katalog aralığı)",
     "source": "https://www.metmuseum.org/art/collection/search/437418",
     "alt": "Sakallı Adam · Rembrandt",
-    "tag": "THE MET",
-    "description": "Işığın hangi yönden geldiğini gölgelerden takip et."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Geniş şapkanın gölgesinde kalan gözler sakalın beyazlığından sonra beliriyor."
   },
   {
     "id": "met-437419",
@@ -509,11 +509,11 @@ export default [
     "mood": "smile",
     "image": "/images/met/met-437419.webp",
     "portrait": true,
-    "credit": "Rembrandt · The Met",
+    "credit": "Rembrandt · 1600–1699 (katalog aralığı)",
     "source": "https://www.metmuseum.org/art/collection/search/437419",
     "alt": "Genç Rembrandt · Rembrandt",
-    "tag": "THE MET",
-    "description": "En küçük renk lekesini bul. Tablonun başka neresinde tekrarlanıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Genç adamın aralık dudaklarına bakınca hangi sözü duyar gibi oluyorsun?"
   },
   {
     "id": "met-437420",
@@ -521,11 +521,11 @@ export default [
     "mood": "longing",
     "image": "/images/met/met-437420.webp",
     "portrait": true,
-    "credit": "Rembrandt · The Met",
+    "credit": "Rembrandt · 1650–1883 (katalog aralığı)",
     "source": "https://www.metmuseum.org/art/collection/search/437420",
     "alt": "Rembrandt’ın Oğlu Titus · Rembrandt",
-    "tag": "THE MET",
-    "description": "Bir süre yalnızca kenarlara bak. Ortaya dönünce ne değişti?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Titus’un yakasındaki beyaz şeridin yüzüne ne kadar ışık kattığını fark et."
   },
   {
     "id": "met-437421",
@@ -533,11 +533,11 @@ export default [
     "mood": "thought",
     "image": "/images/met/met-437421.webp",
     "portrait": true,
-    "credit": "Rembrandt · The Met",
+    "credit": "Rembrandt · 1600–1699 (katalog aralığı)",
     "source": "https://www.metmuseum.org/art/collection/search/437421",
     "alt": "Yaşlı Bir Adamın Baş Etüdü · Rembrandt",
-    "tag": "THE MET",
-    "description": "Gölgelerin içindeki sıcak ve soğuk tonları ayır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Alnın en aydınlık yerinden sakalın gölgede kalan ucuna kadar yavaşça in."
   },
   {
     "id": "met-437970",
@@ -545,11 +545,11 @@ export default [
     "mood": "calm",
     "image": "/images/met/met-437970.webp",
     "portrait": true,
-    "credit": "Francisco de Zurbarán · ca. 1640–45 · The Met",
+    "credit": "Francisco de Zurbarán · yaklaşık 1640–45",
     "source": "https://www.metmuseum.org/art/collection/search/437970",
     "alt": "Aziz Benedikt · Francisco de Zurbarán",
-    "tag": "THE MET",
-    "description": "Önce en aydınlık noktayı bul. Gözün oradan nereye kayıyor?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Benedikt’in koyu giysisinin yanında uzaktaki manzara bir pencere gibi açılıyor."
   },
   {
     "id": "met-437971",
@@ -557,11 +557,11 @@ export default [
     "mood": "longing",
     "image": "/images/met/met-437971.webp",
     "portrait": true,
-    "credit": "Francisco de Zurbarán · ca. 1632–33 · The Met",
+    "credit": "Francisco de Zurbarán · yaklaşık 1632–33",
     "source": "https://www.metmuseum.org/art/collection/search/437971",
     "alt": "Genç Meryem · Francisco de Zurbarán",
-    "tag": "THE MET",
-    "description": "Ön plandaki çizgilerle geride kalanları karşılaştır."
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Perdelerin arasındaki küçük kızın dizinde duran işe biraz daha yakından bak."
   },
   {
     "id": "met-437974",
@@ -569,10 +569,10 @@ export default [
     "mood": "smile",
     "image": "/images/met/met-437974.webp",
     "portrait": true,
-    "credit": "Théodore Chassériau · 1851 · The Met",
+    "credit": "Théodore Chassériau · 1851",
     "source": "https://www.metmuseum.org/art/collection/search/437974",
     "alt": "Konstantin’in Yahudi Mahallesinde · Théodore Chassériau",
-    "tag": "THE MET",
-    "description": "Bir süre yalnızca kenarlara bak. Ortaya dönünce ne değişti?"
+    "tag": "Metropolitan Sanat Müzesi",
+    "description": "Odanın iki yanındaki figürler arasında gerilen açık kumaşın kenarını izle."
   }
 ];

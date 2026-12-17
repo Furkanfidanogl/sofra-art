@@ -115,8 +115,6 @@ async function refreshPublic(id,updateDaily=false) {
   remoteComments.set(id,value.comments);
   remotePending=remotePending.filter(c=>c.artId!==id || !value.comments.some(approved=>approved.id===c.id));
   if(updateDaily){
-    if(location.hostname==='sofrart.tr')import('./rituals.js').then(m=>m.startRituals(visitorId)).catch(()=>{});
-    document.querySelector('[data-connection]')?.remove();
     const dayChanged=tableKey!==(value.tableKey || 'legacy');
     const contentChanged=dayChanged || displayedDay!==(value.serverDate || dayKey()) || JSON.stringify(remoteDaily)!==JSON.stringify(value.daily) || JSON.stringify(catalog)!==JSON.stringify(value.artworks || [...artworks]);
     tableKey=value.tableKey || 'legacy';remoteDaily=value.daily;catalog=value.artworks || [...artworks];catalogCursor=value.catalogCursor;
@@ -286,7 +284,7 @@ async function showArt(id) {
     const work=museum.find(a=>a.id===id);
     if(!work)return;
     currentArtId=id;currentCommentId=null;
-    openDialog('#detail-dialog',`${framedImage(work.image,work.alt,{className:'dialog-art-image'})}<div class="dialog-body"><h2>${esc(work.title)}</h2><p>${esc(work.credit)}</p><p>${esc(work.description)}</p><a class="text-link" href="${esc(work.source)}" target="_blank" rel="noopener noreferrer">The Met ↗</a> <button class="btn" data-action="save-detail" data-id="${id}">${demo.saved.includes(id)?'Kaydedildi':'Sonraya sakla'}</button></div>`);
+    openDialog('#detail-dialog',`${framedImage(work.image,work.alt,{className:'dialog-art-image'})}<div class="dialog-body"><h2>${esc(work.title)}</h2><p>${esc(work.credit)}</p><p>${esc(work.description)}</p><a class="text-link" href="${esc(work.source)}" target="_blank" rel="noopener noreferrer">Metropolitan Sanat Müzesi ↗</a> <button class="btn" data-action="save-detail" data-id="${id}">${demo.saved.includes(id)?'Kaydedildi':'Sonraya sakla'}</button></div>`);
     return;
   }
   if(!catalog.some(a=>a.id===id)){
@@ -984,13 +982,12 @@ resetInitialPosition();
 render(lang==='tr');renderPlayer();handleHash();
 // The first screen is static. Fetch live material when the visitor approaches it.
 function loadFirstDaily(){
+  if(backendEnabled())import('./rituals.js').then(m=>m.startRituals(visitorId)).catch(()=>{});
   loadMuseum().catch(()=>toast('Müze seçkisi yüklenemedi.'));
   refreshPublic('table',true).then(()=>{
 
     if(!document.querySelector('dialog[open]'))handleHash();
-  }).catch(error=>{
-    import('./rituals.js').then(m=>m.offerRetry(loadFirstDaily)).catch(()=>{});
-  });
+  }).catch(()=>window.addEventListener('online',loadFirstDaily,{once:true}));
 }
 if(location.hash || window.scrollY>0)loadFirstDaily();
 else window.addEventListener('scroll',loadFirstDaily,{passive:true,once:true});

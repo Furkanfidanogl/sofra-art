@@ -11,6 +11,10 @@ export default defineConfig(({mode})=>{
   return {plugins:[{
     name:'sofra-public-shell',
     configureServer(server){
+      server.middlewares.use('/sound-presence.js',(_req,res)=>{
+        res.setHeader('Content-Type','application/javascript; charset=utf-8');
+        res.end("import '/src/sound-presence.js';");
+      });
       server.middlewares.use('/night-card.js',(_req,res)=>{
         res.setHeader('Content-Type','application/javascript; charset=utf-8');
         res.end(fs.readFileSync('src/quote-card.js','utf8'));
@@ -19,6 +23,9 @@ export default defineConfig(({mode})=>{
         res.setHeader('Content-Type','application/javascript; charset=utf-8');
         res.end(fs.readFileSync(readingScriptPath,'utf8'));
       });
+    },
+    buildStart(){
+      if(mode==='production')this.emitFile({type:'chunk',id:path.resolve('src/sound-presence.js'),fileName:'sound-presence.js'});
     },
     generateBundle(){
       this.emitFile({type:'asset',fileName:'night-card.js',source:fs.readFileSync('src/quote-card.js','utf8')});

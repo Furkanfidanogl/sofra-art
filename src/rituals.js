@@ -1,28 +1,17 @@
 import {nightTable} from './backend.js';
 
 let started=false;
-export function offerRetry(retry){
-  if(started)return;
-  const en=document.documentElement.lang==='en';
-  const message=document.createElement('p');
-  message.dataset.connection='';
-  message.role='status';
-  message.textContent=en?'Showing the offline selection. ':'Canlı seçkiye ulaşılamadı. Şimdilik sabit seçkiyi görüyorsun. ';
-  const button=document.createElement('button');
-  button.className='btn btn-ghost';
-  button.textContent=en?'Retry':'Yeniden dene';
-  button.onclick=()=>{message.remove();retry()};
-  message.append(button);
-  document.querySelector('[data-connection]')?.remove();
-  document.getElementById('bu-gece')?.prepend(message);
-}
-
 export function startRituals(visitorId){
   if(started)return;
   started=true;
   installRooms(visitorId);document.addEventListener("sofra-render",()=>installRooms(visitorId));
   const request=operation=>nightTable({operation,visitorId});
   let active=Date.now(),last=0;
+  let label='';
+  const show=()=>{
+    const display=document.querySelector('[data-awake]');
+    if(display)display.textContent=(document.documentElement.lang==='en'?'Awake now':'Şu an uyanık')+' · '+(label||'—');
+  };
   const touch=()=>{active=Date.now()};
   for(const event of ['scroll','keydown','pointerdown'])window.addEventListener(event,touch,{passive:true});
   const refresh=async()=>{
@@ -30,14 +19,16 @@ export function startRituals(visitorId){
     const local=new Date(now+10800000);
     const sunday=document.querySelector('[data-ritual="sunday"]');
     if(sunday)sunday.hidden=!(local.getUTCDay()===0 && local.getUTCHours()===22 && local.getUTCMinutes()<10);
+    show();
     if(document.hidden||now-active>240000||now-last<240000)return;
     last=now;
     try{
       const {awake}=await request('awake');
-      const display=document.querySelector('[data-awake]');
-      if(display)display.textContent=awake?(document.documentElement.lang==='en'?awake+' awake':awake+' kişi uyanık'):'';
-    }catch{/* The table stays available without a headcount. */}
+      label=awake?String(awake):(document.documentElement.lang==='en'?'A quiet night':'Sessiz bir gece');
+    }catch{label=''}
+    show();
   };
+  window.addEventListener('online',()=>{last=0;refresh()});
   refresh();setInterval(refresh,30000);
   document.addEventListener('sofra-render',refresh);
   document.addEventListener('click',async event=>{
