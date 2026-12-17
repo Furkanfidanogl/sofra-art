@@ -237,3 +237,7 @@ body:has(.spotify-player:not(.minimized)) .site-footer { padding-bottom:calc(230
 .rituals textarea{display:block;width:100%;font-size:16px;margin-top:10px}
 [data-welcome]{display:flex;align-items:center;gap:12px;color:var(--night-gold);margin-bottom:24px}
 .common-lights{flex-basis:100%;color:var(--night-gold);letter-spacing:.45em;overflow-wrap:anywhere}
+/* Reserve the bottom corner only while the hosting badge is present. */
+body:has(#nl-badge-frame) .spotify-player { bottom:calc(72px + env(safe-area-inset-bottom)); }
+body:has(#nl-badge-frame) .site-footer { padding-bottom:calc(156px + env(safe-area-inset-bottom)); }
+body:has(#nl-badge-frame):has(.spotify-player:not(.minimized)) .site-footer { padding-bottom:calc(292px + env(safe-area-inset-bottom)); }
