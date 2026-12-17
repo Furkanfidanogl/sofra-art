@@ -2,14 +2,14 @@
 
 :root {
   color-scheme: dark;
-  --night: #0F1210;
-  --night-raised: #161A17;
-  --night-card: #1E231F;
-  --night-line: #2A302B;
-  --night-cream: #EDE5D4;
-  --night-ash: #B9B1A1;
-  --night-smoke: #8A8478;
-  --night-gold: #D8A657;
+  --night: #090b0e;
+  --night-raised: #111419;
+  --night-card: #15191f;
+  --night-line: #30343c;
+  --night-cream: #f2ede5;
+  --night-ash: #bcbac0;
+  --night-smoke: #9a9aa6;
+  --night-gold: #e6ba7a;
   --night-sage: #9DB096;
   --night-wine: #C97B6B;
   --night-moon: #C7D1DE;
@@ -30,21 +30,21 @@
 }
 
 @property --night-gold { syntax:"<color>"; inherits:true; initial-value:#d8a657; }
-@property --sky { syntax:"<color>"; inherits:true; initial-value:#2b1d12; }
+@property --sky { syntax:"<color>"; inherits:true; initial-value:#1c1611; }
 @property --halo { syntax:"<color>"; inherits:true; initial-value:#e8924a; }
-[data-phase=day] { --night-gold:#9db096; --halo:#b5c27a; --sky:#1a2218; }
-[data-phase=dusk] { --night-gold:#e0855a; --halo:#f2b880; --sky:#3a1f1c; }
-[data-phase=midnight] { --night-gold:#a99be0; --halo:#c7d1de; --sky:#121a2e; --night:#0d1220; }
-[data-phase=dawn] { --night-gold:#e79aa6; --halo:#f3c2b0; --sky:#2a1e2e; }
+[data-phase=day] { --night-gold:#a7c8b7; --halo:#b5c27a; --sky:#101916; }
+[data-phase=dusk] { --night-gold:#f1a17d; --halo:#f2b880; --sky:#201513; }
+[data-phase=midnight] { --night-gold:#b9aff6; --halo:#c7d1de; --sky:#101427; --night:#080a12; }
+[data-phase=dawn] { --night-gold:#f0acbf; --halo:#f3c2b0; --sky:#191321; }
 @media(prefers-reduced-motion:no-preference) {
   :root { transition:--night-gold 2s,--sky 2s,--halo 2s; }
 }
 [data-tone=calm],[data-id=calm]{--tone:#7fc1b2}
-[data-tone=dream],[data-id=dream],[data-product=life-in-weeks]{--tone:#a99be0}
+[data-tone=dream],[data-id=dream],[data-product=life-in-weeks]{--tone:#b9aff6}
 [data-tone=smile],[data-id=smile]{--tone:#f2b880}
 [data-tone=thought],[data-id=thought]{--tone:#7fa6e0}
 [data-tone=longing],[data-id=longing],[data-product=love-story]{--tone:#e08a9a}
-[data-tone=courage],[data-id=courage]{--tone:#e0855a}
+[data-tone=courage],[data-id=courage]{--tone:#f1a17d}
 [data-product=memento-mori]{--tone:#d8a657}
 [data-tea] { margin:20px 0; padding-block:14px; border-block:1px solid var(--night-line); color:var(--night-ash); font:14px var(--night-ui); }
 [data-tea] button { background:transparent; color:var(--night-gold); border:0; min-width:48px; min-height:44px; cursor:pointer; }

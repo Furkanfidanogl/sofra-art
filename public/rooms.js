@@ -220,28 +220,55 @@ $('[data-card]')?.addEventListener('click',()=>card($('h1').textContent,$('block
 const book=$('#book');
 if(book){
   const log=read('visits',{count:0});
-  add(book,'h2',log.count+' gecelik mum serisi');
-  add(book,'p','● '.repeat(log.count?log.count%7||7:0)+'○ '.repeat(log.count?(7-log.count%7)%7:7));
-  if(log.used===log.day)add(book,'p','Fitil bu hafta seni korudu.');
-  for(const stamp of log.stamps||[])add(book,'button',stamp+' gece · Mührü indir',()=>card('Mum serisi',stamp+' gecelik mühür'));
-  const month=new Date().toISOString().slice(0,7);
-  const count=log.dates?.filter(day=>new Date(day*86400000).toISOString().startsWith(month)).length||0;
-  add(book,'p','Bu ay '+count+' gece uğradın.');
-  add(book,'button','Ayın kartını indir',()=>card('Gecelerimin özeti','Bu ay '+count+' gece sofraya oturdum.'));
-  for(const [date,number] of Object.entries(read('tickets',{})))add(book,'p',date+' · Bilet '+number+' / 100');
-  const profile=names[read('character',-1)];
-  if(profile){add(book,'h2',profile);add(book,'p',profiles[names.indexOf(profile)])}
-  for(const [key,title] of [['quotes','Sözler'],['songs','Şarkılar']]){
-    add(book,'h2',title);
-    const items=read(key,[]);
-    if(!items.length)add(book,'p',key==='quotes'?'Kopyaladığın sözler burada birikir.':'Dinle düğmesiyle seçtiğin şarkılar burada birikir.');
-    for(const item of items)add(book,'p',item);
+  const series=$('#series'),month=$('#month'),extras=$('#extras');
+  const today=nightDay(new Date()),date=new Date(today*86400000);
+  const year=date.getUTCFullYear(),m=date.getUTCMonth();
+  const first=Date.UTC(year,m,1)/86400000;
+  const days=new Date(Date.UTC(year,m+1,0)).getUTCDate();
+  const visited=new Set(log.dates||[]);
+  const count=[...visited].filter(d=>d>=first && d<first+days).length;
+  add(series,'small','Mum serisi');
+  add(series,'h2',log.count+' gece');
+  const marks=add(series,'div');marks.className='marks';marks.setAttribute('aria-hidden','true');
+  const lit=log.count?log.count%7||7:0;
+  for(let i=0;i<7;i++)add(marks,'span').classList.toggle('lit',i<lit);
+  add(series,'p','Bu ay '+count+' gece sofraya oturdun.');
+  if(log.used===log.day && log.day!=null)add(series,'p','Fitil bu hafta seni korudu.');
+  add(month,'h2',date.toLocaleDateString('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'}));
+  const grid=add(month,'div');grid.className='dates';
+  for(const day of ['Pt','Sa','Ça','Pe','Cu','Ct','Pz'])add(grid,'small',day);
+  for(let i=0;i<(new Date(first*86400000).getUTCDay()+6)%7;i++)add(grid,'span');
+  for(let i=0;i<days;i++){
+    const cell=add(grid,'span',String(i+1));
+    if(visited.has(first+i)){
+      cell.className='visited';
+      add(cell,'span',' · ziyaret edildi').className='sr-date';
+    }
+    if(first+i===today)cell.setAttribute('aria-current','date');
   }
-  add(book,'h2','Eserler');
+  add(month,'button','Ayın kartını indir ↓',()=>card('Gecelerimin özeti','Bu ay '+count+' gece sofraya oturdum.'));
+  for(const stamp of log.stamps||[])add(extras,'button',stamp+' gece · Mührü indir',()=>card('Mum serisi',stamp+' gecelik mühür'));
+  for(const [day,number] of Object.entries(read('tickets',{})))add(extras,'p',day+' · Bilet '+number+' / 100');
+  const profile=read('character',-1);
+  if(names[profile]){add(extras,'h2',names[profile]);add(extras,'p',profiles[profile])}
   let saved=[];
-  try{saved=JSON.parse(localStorage.getItem('sofra-art-demo-v1'))?.saved||[]}catch{}
-  if(!saved.length)add(book,'p','Kütüphanedeki ayraçla ilk eserini sakla.');
-  for(const id of saved) add(book,'a',read('art:'+id,'Eseri aç')+' ↗ ').href='/#eser-'+encodeURIComponent(id);
+  try{const ids=JSON.parse(localStorage.getItem('sofra-art-demo-v1'))?.saved;if(Array.isArray(ids))saved=ids}catch{}
+  for(const [key,title,empty,label,href] of [
+    ['quotes','Sözler','Kopyaladığın sözler burada birikir.','Bu gecenin sözü','/#bu-gece'],
+    ['songs','Şarkılar','Dinle’ye dokunduğunda şarkı burada görünür.','Şarkıyı keşfet','/#bu-gece'],
+    ['art','Eserler','Kütüphanedeki ayraçla ilk eserini sakla.','Kütüphaneyi aç','/#kutuphane']
+  ]){
+    const section=add($('.shelf'),'section');
+    const items=key==='art'?saved:read(key,[]);
+    add(add(section,'h2',title),'small',String(items.length));
+    if(!items.length)add(section,'p',empty);
+    const list=add(section,'div');
+    for(const item of items){
+      if(key==='art')add(list,'a',read('art:'+item,'Eseri aç')+' ↗').href='/#eser-'+encodeURIComponent(item);
+      else add(list,'p',item);
+    }
+    add(section,'a',label+' ↗').href=href;
+  }
 }
 const quiz=$('#character');
 if(quiz){
@@ -414,8 +441,9 @@ if($('#letter')){
   $('#date-note').onclick=()=>{if(date.reportValidity())calendar(date.value)};
 }
 if(book){
-  const log=read('visits',{}),dates=log.dates||[],year=new Date().getFullYear();
-  const month=localDate(new Date()).slice(0,7);
+  const log=read('visits',{}),dates=log.dates||[];
+  const month=new Date(nightDay(new Date())*86400000).toISOString().slice(0,7);
+  const year=Number(month.slice(0,4));
   const pages=[
     dates.filter(d=>new Date(d*86400000).toISOString().startsWith(month)).length+' gece bu ay masadaydın.',
     'Bu yıl '+dates.filter(d=>new Date(d*86400000).getUTCFullYear()===year).length+' ayrı gecede bir mum yaktın.',
@@ -423,7 +451,7 @@ if(book){
     names[read('character',-1)]||'Gece karakterini henüz keşfetmedin.',
     (log.count||0)+' gecelik bir seri, '+(log.stamps||[]).length+' mühür.'
   ];
-  const box=document.createElement('section');book.prepend(box);
+  const box=$('#recap');
   let i=0;
   const slide=add(box,'button','Gecelerime bak →',()=>{
     if(i===5){i=0;slide.className='';slide.textContent='Tekrar bak →';return}

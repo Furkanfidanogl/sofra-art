@@ -10,9 +10,20 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Gece Defterim · Sofra Art">
 <meta name="twitter:image" content="https://sofrart.tr/images/share/defter.jpg">
+<link rel="stylesheet" href="/defter/book.css">
 </head>
 <body><header><a href="/" class="word">Sofra <i>Art</i></a><a href="/gece/">Arşiv</a><a href="/defter/">Defterim · <span data-streak></span></a></header>
-<main><h1>Gece Defterim</h1>
-<p class="lead">Bu tarayıcıda biriken gecelerin.</p><section id="book"></section><a href="/#kutuphane">Kütüphaneyi aç ↗</a>
-<h2>Gece Postası</h2><p>Her akşam 22.00 için takvimine bir hatırlatma ekleyebilirsin. Bildirimleri takvimin yönetir.</p><button id="remind">Takvim dosyasını indir</button></main><footer><a href="/">Sofraya dön</a><button data-window>Başka bir pencere aç ↗</button></footer></body>
+<main>
+  <div class="intro"><h1>Gece Defterim</h1><p>Bu tarayıcıda biriken gecelerin.</p></div>
+  <section id="book" aria-label="Gece kayıtların">
+    <div class="spread">
+      <section class="streak-page"><div id="series"></div><div id="recap"></div></section>
+      <section id="month"></section>
+    </div>
+    <div id="extras"></div>
+    <div class="shelf"></div>
+  </section>
+  <section class="post"><div><h2>Gece Postası</h2><p>Her akşam 22.00’de sofraya dönmek için takvimine bir hatırlatma ekle.</p></div>
+  <button id="remind">Takvim dosyasını indir</button></section>
+</main><footer><a href="/">Sofraya dön</a><button data-window>Başka bir pencere aç ↗</button></footer></body>
 </html>

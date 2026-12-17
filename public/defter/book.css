@@ -1,0 +1,51 @@
+header,main,footer{width:min(980px,100% - 40px)}
+main{padding:clamp(26px,4vw,52px) 0}
+main p{margin:6px 0;color:var(--night-ash);font:15px/1.65 var(--night-reading)}
+h1{font-size:clamp(40px,5vw,58px);margin:0}
+h2{margin:0;font-size:29px;line-height:1.16}
+.intro,.post{display:flex;align-items:baseline;justify-content:space-between;gap:6px 20px;flex-wrap:wrap}
+.intro p{font:italic 23px/1.3 var(--night-display);color:var(--night-gold)}
+.spread{display:grid;grid-template-columns:1.45fr 1fr;margin:24px 0 12px;border:1px solid var(--night-line);border-radius:16px;overflow:hidden;background:var(--night-raised)}
+.streak-page{display:flex;flex-direction:column;justify-content:center;gap:14px;min-width:0;padding:clamp(22px,4vw,44px);background:linear-gradient(90deg,#090b10f5,#090b1080 65%,#090b1020),linear-gradient(0deg,#090b10b0,transparent),url('/images/night/museum-moonrise.webp') center 40%/cover}
+#series small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--night-gold)}
+#series h2{font-size:50px;margin:6px 0}
+#series p{color:var(--night-cream)}
+.marks{display:flex;gap:7px;margin:16px 0}
+.marks span{width:22px;height:4px;border-radius:4px;background:#ffffff42}
+.marks .lit{background:var(--night-gold);box-shadow:0 0 10px var(--night-gold)}
+#recap button,#month button,.post button{margin:0;font-size:13px;min-height:44px}
+#recap button:first-child{color:var(--night);background:var(--night-gold);border-color:transparent}
+#recap button:first-child:hover{background:var(--night-cream)}
+#book #recap .memory{min-height:140px;font-size:26px;background:var(--sky);color:var(--night-cream)}
+#month{padding:21px clamp(14px,3vw,38px) 8px;text-align:center}
+#month h2{font-size:26px}
+.dates{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;row-gap:3px;margin:10px auto 3px;max-width:340px;font:13px/28px var(--night-ui)}
+.dates small{margin:0;font-size:11px;line-height:24px;color:var(--night-ash)}
+.dates>span{width:28px;height:28px;border-radius:50%}
+.visited{background:var(--night-gold);color:var(--night);font-weight:600}
+[aria-current=date]{outline:1px solid var(--night-gold);outline-offset:1px}
+.sr-date{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#month button{background:none;border:0;color:var(--night-gold)}
+#month button:hover{text-decoration:underline}
+#extras:not(:empty){margin:25px 0;border-left:2px solid var(--night-gold);padding-left:18px}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:32px 0}
+.shelf section{display:flex;flex-direction:column;padding:0 clamp(16px,2vw,32px);border-left:1px solid var(--night-line)}
+.shelf section:first-child{padding-left:0;border:none}
+.shelf section:last-child{padding-right:0}
+.shelf small{margin-left:10px;font-size:13px;vertical-align:middle;color:var(--night-gold)}
+.shelf section>div{max-height:220px;overflow:auto}
+.shelf section>div a{display:flex}
+.shelf section>a{margin-top:auto;align-self:flex-start;font-size:13px;text-decoration:none}
+.shelf section>a:hover{text-decoration:underline}
+.post{border-top:1px solid var(--night-line);padding-top:26px;align-items:center}
+.post p{font-size:14px}
+@media(max-width:700px){
+  .spread,.shelf{grid-template-columns:1fr}
+  .intro p{font-size:21px}
+  .shelf{margin:8px 0}
+  .shelf section{border:0;padding:18px 0}
+  .shelf section+section{border-top:1px solid var(--night-line)}
+  .streak-page{gap:8px}
+  #series h2{font-size:42px}
+  h2{font-size:26px}
+}
