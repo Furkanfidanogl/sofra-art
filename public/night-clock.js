@@ -205,3 +205,45 @@ if(typeof document!=='undefined'){
     });
   }
 }
+
+// Convert a civil minute into an instant, including half-hour transitions.
+// Reject a skipped time instead of silently drawing the wrong sky.
+export function cityInstant(local,zone){
+  const format=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const target=Date.parse(local+'Z');
+  const wall=t=>Date.parse(format.format(t).replace(' ','T')+'Z');
+  const guesses=[-1,0,1].map(day=>{
+    const t=target+day*86400000;
+    return target-(wall(t)-t);
+  });
+  return guesses.filter(t=>wall(t)===target).sort((a,b)=>a-b)[0];
+}
+export function skyPoint(ra,dec,lat,sidereal){
+  const r=Math.PI/180,h=(sidereal-ra)*r,d=dec*r,p=lat*r;
+  const up=Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(h);
+  if(up<0)return null;
+  const north=Math.cos(p)*Math.sin(d)-Math.sin(p)*Math.cos(d)*Math.cos(h);
+  const west=Math.cos(d)*Math.sin(h);
+  const scale=1/Math.sqrt(1+up);
+  return [west*scale,-north*scale];
+}
+
+const hotels=new Map([
+  ['sofra',{name:'Sofra Art · Otel Gecesi önizlemesi',logo:'/favicon.svg',accent:'#ddb36a'}]
+]);
+if(typeof location!=='undefined' && location.pathname.startsWith('/otel/')){
+  const hotel=hotels.get(location.pathname.split('/')[2]);
+  if(hotel){
+    function welcome(){
+      const section=document.querySelector('#bu-gece');
+      if(!section || section.querySelector('[data-welcome]'))return;
+      const heading=document.createElement('p'),logo=document.createElement('img');
+      heading.dataset.welcome='';logo.width=32;logo.height=32;logo.alt='';logo.src=hotel.logo;
+      heading.append(logo,' '+hotel.name);
+      section.style.setProperty('--night-gold',hotel.accent);
+      section.prepend(heading);
+    }
+    welcome();document.addEventListener('sofra-render',welcome);
+    window.addEventListener('load',()=>document.querySelector('#bu-gece')?.scrollIntoView(),{once:true});
+  }
+}

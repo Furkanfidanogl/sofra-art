@@ -235,3 +235,5 @@ body:has(.spotify-player:not(.minimized)) .site-footer { padding-bottom:calc(230
 .rituals details>div{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));margin-block:18px}
 .rituals article{background:var(--night-card);padding:16px;border-radius:12px;font:18px/1.55 var(--night-reading);overflow-wrap:anywhere}
 .rituals textarea{display:block;width:100%;font-size:16px;margin-top:10px}
+[data-welcome]{display:flex;align-items:center;gap:12px;color:var(--night-gold);margin-bottom:24px}
+.common-lights{flex-basis:100%;color:var(--night-gold);letter-spacing:.45em;overflow-wrap:anywhere}

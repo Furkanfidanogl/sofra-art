@@ -29,3 +29,12 @@ test('ten windows lead to ten different pages',()=>{
   while(seen.length<10)seen.push(pick(items,seen));
   assert.equal(new Set(seen).size,10);
 });
+
+test('local sky uses civil time, rejects skipped hours and projects only visible stars',async()=>{
+  const {cityInstant,skyPoint}=await import('../public/night-clock.js');
+  assert.equal(cityInstant('2026-12-21T23:50','Europe/Istanbul'),Date.parse('2026-12-21T20:50Z'));
+  assert.equal(cityInstant('2026-03-08T02:30','America/New_York'),undefined);
+  assert.equal(cityInstant('2026-11-01T01:30','America/New_York'),Date.parse('2026-11-01T05:30Z'));
+  assert.equal(skyPoint(180,0,0,0),null);
+  assert.ok(Math.hypot(...skyPoint(0,41,41,0))<1e-9);
+});

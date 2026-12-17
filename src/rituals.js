@@ -54,7 +54,28 @@ export function startRituals(visitorId){
           const tickets=JSON.parse(localStorage.getItem('sofra:tickets')||'{}');
           tickets[date]=number;localStorage.setItem('sofra:tickets',JSON.stringify(tickets));
         }catch{}
-      }else btn.textContent=en?count+' candles lit':count+' mum birlikte yanıyor';
+      }else{
+        const lights=document.createElement('span');
+        lights.className='common-lights';lights.setAttribute('aria-hidden','true');
+        const save=document.createElement('button');
+        save.textContent=en?'Save candle card':'Mum kartını indir';
+        btn.after(lights,save);
+        const paint=n=>{
+          btn.textContent=en?n+' candles lit':n+' mum birlikte yanıyor';
+          lights.textContent='✦ '.repeat(Math.min(n,100));
+          save.onclick=async()=>{
+            const {downloadNightCard}=await import('./quote-card.js');
+            downloadNightCard({heading:en?'Sunday at ten':'Pazar · 22.00',quote:btn.textContent,credit:'Sofra Art · '+date});
+          };
+        };
+        paint(count);
+        const end=Date.parse(date+'T22:10:00+03:00');
+        const timer=setInterval(async()=>{
+          if(!btn.isConnected||Date.now()>=end){clearInterval(timer);lights.remove();return}
+          if(document.hidden)return;
+          try{paint((await request('sunday')).count)}catch{clearInterval(timer)}
+        },30000);
+      }
     }catch{
       btn.disabled=false;btn.textContent=en?'Try again':'Tekrar dene';
     }

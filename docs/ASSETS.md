@@ -43,3 +43,6 @@ Ana sayfa, pusula ve okuma kapakları Sofra Art için üretilmiş görsellerdir.
 ### The Met Open Access
 
 The 48 WebP reproductions in `public/images/met/` come from [The Metropolitan Museum of Art Open Access collection](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access). Each source record marked the work as public domain. Filenames contain the museum object ID. The title, attribution and individual collection links are in `src/museum.js`. The six ambient layers in the Sound Room are generated locally with Web Audio.
+
+### Gökyüzü
+[Olaf Frohn, D3-Celestial](https://github.com/ofrohn/d3-celestial/tree/master/data) kataloğundaki stars.6.json dosyasından görünür parlaklığı 5 ve daha parlak olan yıldızların koordinatları ile constellations.lines.json çizgileri alındı. Yerel izdüşüm Sofra tarafından hesaplanır. [Lisans](../public/gokyuzu/license.txt)

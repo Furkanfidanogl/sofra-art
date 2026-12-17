@@ -1,4 +1,4 @@
-import {eventAt,read,write,nightDay} from './night-clock.js';
+import {skyPoint,cityInstant,eventAt,read,write,nightDay} from './night-clock.js';
 const names = [
   "Mum Bekçisi",
   "Pencere Kenarı",
@@ -394,4 +394,91 @@ if(book){
   });
   const download=add(box,'button','Özeti indir',()=>card('Gecelerimin özeti',pages[1]+' '+pages[4]));
   download.hidden=true;
+}
+
+if($('#sky')){
+  const cities=[
+    ['İstanbul',41.01,28.98],['Ankara',39.93,32.86],['İzmir',38.42,27.14],['Tarsus',36.92,34.90],
+    ['Mersin',36.80,34.63],['Adana',37,35.32],['Bursa',40.19,29.06],['Antalya',36.90,30.71],
+    ['Eskişehir',39.77,30.52],['Gaziantep',37.07,37.38],['Konya',37.87,32.49],['Samsun',41.29,36.33],
+    ['Trabzon',41,39.72],['Diyarbakır',37.91,40.23],['Van',38.49,43.38],['Erzurum',39.90,41.27],
+    ['Berlin',52.52,13.40,'Europe/Berlin'],['Londra',51.51,-.13,'Europe/London'],
+    ['Paris',48.86,2.35,'Europe/Paris'],['New York',40.71,-74.01,'America/New_York'],
+    ['Tokyo',35.68,139.69,'Asia/Tokyo'],['Sydney',-33.87,151.21,'Australia/Sydney']
+  ];
+  for(const [name] of cities)add($('#city'),'option',name);
+  const [day,time,person]=$('#sky').querySelectorAll('input');
+  day.value=localDate(new Date());
+  const chart=$('#chart'),msg=$('#sky-message');
+  let catalog,revision=0;
+  $('#sky').oninput=()=>{revision++;chart.hidden=true;msg.textContent=''};
+  $('#sky').onsubmit=async e=>{
+    e.preventDefault();
+    const current=++revision;
+    const [city,lat,lon,zone='Europe/Istanbul']=cities[$('#city').selectedIndex];
+    const instant=cityInstant(day.value+'T'+time.value,zone);
+    if(instant===undefined){msg.textContent='Bu yerel saat atlanmış. Başka bir saat seç.';return}
+    msg.textContent='Yıldızlar yerleşiyor…';
+    try{
+      catalog??=await (await fetch('/gokyuzu/catalog.txt')).json();
+      await document.fonts.load('500 60px '+getComputedStyle($('h1')).fontFamily);
+      if(current!==revision)return;
+      const [stars,lines]=catalog;
+      const sidereal=(280.46061837+360.98564736629*((instant-Date.UTC(2000,0,1,12))/86400000)+lon)%360;
+      const pos=([a,d])=>skyPoint(a,d,lat,sidereal);
+      const ctx=chart.getContext('2d');
+      ctx.fillStyle='#0d1220';ctx.fillRect(0,0,1080,1350);
+      ctx.save();ctx.translate(540,534);
+      ctx.beginPath();ctx.arc(0,0,446,0,Math.PI*2);ctx.strokeStyle='#c7d1de';ctx.stroke();
+      ctx.strokeStyle='rgba(169,155,224,.3)';ctx.lineWidth=1.5;
+      for(const line of lines){
+        ctx.beginPath();let join=false;
+        for(const pair of line){
+          const point=pos(pair);
+          if(!point){join=false;continue}
+          ctx[join?'lineTo':'moveTo'](446*point[0],446*point[1]);join=true;
+        }
+        ctx.stroke();
+      }
+      ctx.fillStyle='#e3ecfc';
+      for(const star of stars){
+        const point=pos(star);if(!point)continue;
+        ctx.beginPath();ctx.arc(point[0]*446,point[1]*446,Math.max(1,4.4-star[2]*.68),0,2*Math.PI);ctx.fill();
+      }
+      ctx.restore();ctx.textAlign='center';ctx.fillStyle='#c7d1de';ctx.font='24px sans-serif';
+      for(const [letter,x,y] of [['K',540,60],['G',540,1024],['D',57,542],['B',1023,542]])ctx.fillText(letter,x,y);
+      ctx.fillStyle='#ede5d4';ctx.font='500 64px '+getComputedStyle($('h1')).fontFamily;
+      const name=person.value.trim();
+      ctx.fillText((name?name+' · ':'')+$('#occasion').value,540,1120,990);
+      ctx.font='30px sans-serif';ctx.fillText(city+'  ·  '+day.value.split('-').reverse().join('.')+'  ·  '+time.value,540,1190);
+      ctx.fillStyle='#a99be0';ctx.font='24px sans-serif';ctx.fillText('SOFRA ART   /   ÖNİZLEME',540,1286);
+      chart.hidden=false;msg.textContent='';chart.scrollIntoView({block:'nearest'});
+    }catch{if(current===revision)msg.textContent='Harita yüklenemedi. Yeniden dene.'}
+  };
+}
+
+// The clocks describe local time, never a visitor's location or inferred activity.
+if($('#life')){
+  const main=$('main');
+  add(main,'h2','Hangi şehirde gece?');
+  add(main,'p','Saatler şehirlerin yerel saatini gösterir. Bu liste ziyaretçi verisi kullanmaz.');
+  const clocks=add(main,'div');clocks.className='clocks';
+  const rows=[['İstanbul','Europe/Istanbul'],['Londra','Europe/London'],['New York','America/New_York'],['Tokyo','Asia/Tokyo'],['Sydney','Australia/Sydney'],['Buenos Aires','America/Argentina/Buenos_Aires']].map(([city,timeZone])=>[add(clocks,'p'),city,new Intl.DateTimeFormat('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone,hourCycle:'h23'})]);
+  function updateClocks(){
+    for(const [el,city,format] of rows){
+      const time=format.format(new Date()),hour=Number(time.slice(0,2));
+      el.textContent=city+' · '+time;
+      el.dataset.phase=hour<6?'midnight':hour<18?'day':'dusk';
+    }
+  }
+  updateClocks();setInterval(updateClocks,30000);
+  add(main,'h2','Bir mumun ömrü');
+  const label=add(main,'label','Dört saatlik bir mumun kaçıncı dakikasındasın? ');
+  const slider=add(label,'input');slider.type='range';slider.min=0;slider.max=240;slider.value=60;
+  const output=add(main,'output');
+  slider.oninput=()=>{
+    const minutes=Number(slider.value);
+    output.textContent=minutes+' dakika geçti. Kalan mum yaklaşık %'+Math.round(100-minutes/2.4)+'. Dünya kendi çevresinde yaklaşık '+(minutes/4).toLocaleString('tr-TR')+'° döndü.';
+  };
+  slider.oninput();
 }

@@ -22,6 +22,12 @@
   status = 301
   force = true
 
+# Only codes registered in the local hotel directory receive a branded greeting.
+[[redirects]]
+  from = "/otel/sofra/"
+  to = "/index.html"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/404.html"
@@ -69,3 +75,8 @@
   for = "/sitemap.xml"
   [headers.values]
     Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/otel/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

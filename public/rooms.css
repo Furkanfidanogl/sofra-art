@@ -46,3 +46,11 @@ input[type=range]{accent-color:var(--night-gold);width:100%;padding:0}
 body:has(#moment.lit)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle,#ffcd7980 1px,transparent 2px) 0 0/47px 67px,radial-gradient(circle,#ffc46566 1px,transparent 3px) 18px 14px/83px 51px;mask-image:linear-gradient(to top,black,transparent 85%)}
 @media(prefers-reduced-motion:no-preference){body:has(#moment.lit)::before{animation:light 6s ease both}#gift[open]{animation:door .9s ease both}@keyframes door{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}}
 @media(prefers-reduced-motion:reduce){#moment.lit{animation:none}}
+#sky{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:18px;align-items:end}
+#sky input,#sky select{display:block;width:100%;min-width:0;margin:6px 0 0;border:1px solid var(--night-line);background:var(--night-raised);padding:12px;color:var(--night-cream);border-radius:9px;font:16px var(--night-ui)}
+#sky button{margin:0}
+#chart{width:min(100%,560px);height:auto;margin:20px auto}
+#chart:not([hidden]){display:block}
+.clocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px}
+.clocks p{margin:0;padding:12px;background:var(--sky);color:var(--night-cream);border-radius:9px;font-variant-numeric:tabular-nums}
+main input[type=range]{width:100%;accent-color:var(--night-gold)}
