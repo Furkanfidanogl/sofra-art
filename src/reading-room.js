@@ -568,12 +568,8 @@ export function initReadingRoom() {
     dialogEl?.showModal();
   });
 
-  document.querySelector('[data-action="close-notebook"]')?.addEventListener('click', () => {
-    dialogEl?.close();
-  });
-
   dialogEl?.addEventListener('click', e => {
-    if (e.target === dialogEl) dialogEl.close();
+    if (e.target === dialogEl || e.target.closest('[data-action="close-notebook"]')) dialogEl.close();
   });
 
   document.querySelector('[data-action="export-notebook"]')?.addEventListener('click', () => {

@@ -134,6 +134,32 @@ const feedback=createFeedback({document,viewport:window.visualViewport,window});
 const imageLoading=createImageLoading(document);
 function toast(message,type='normal'){feedback.show(message,type);}
 
+const menuOpen=()=>document.body.classList.contains('mobile-nav-open');
+function setMobileMenu(open){
+  const button=document.querySelector('.mobile-menu');
+  document.body.classList.toggle('mobile-nav-open',open);
+  button.setAttribute('aria-expanded',String(open));
+  button.setAttribute('aria-label',open?(lang==='tr'?'Menüyü kapat':'Close menu'):t(lang).menuOpenAria);
+  if(open)document.querySelector('#primary-nav a').focus({preventScroll:true});
+}
+window.matchMedia('(max-width:1060px)').addEventListener('change',()=>{
+  if(menuOpen())setMobileMenu(false);
+});
+document.addEventListener('keydown',event=>{
+  if(!menuOpen())return;
+  const toggle=document.querySelector('.mobile-menu');
+  if(event.key==='Escape'){
+    event.preventDefault();
+    setMobileMenu(false);
+    toggle.focus({preventScroll:true});
+  }else if(event.key==='Tab'){
+    const links=[toggle,...document.querySelectorAll('#primary-nav :is(a,button)')].filter(el=>el.getClientRects().length);
+    const i=links.indexOf(document.activeElement);
+    event.preventDefault();
+    links[(i+(event.shiftKey?-1:1)+links.length)%links.length].focus();
+  }
+});
+
 function render(keepHero=false) {
   const d = getDaily();
   const art = getArt(d.artwork);
@@ -146,6 +172,8 @@ function render(keepHero=false) {
   const returning=visits.length>=7?(lang==='en'?'Seven nights. A small ritual now.':'Yedi gecedir buradasın. Bu küçük bir ritüel artık.'):visits.length?(lang==='en'?'Welcome back. Your place is still here.':'Tekrar hoş geldin. Masadaki yerin duruyor.'):'';
   const app=document.querySelector('#app');
   const html=pageTemplate({d,art,account,dateLabel:todayDate(),night:nightNumber(displayedDay),greeting:nightGreeting(clock,lang),returning,late:hour>=2&&hour<4,renewed:hour===0&&clock.getMinutes()<5,tableKey,playing,savedOnly,savedCount:demo.saved.length,currentMood,backend:backendEnabled(),lang,defaultQuestion});
+  const reopenMenu=keepHero && menuOpen();
+  if(menuOpen())setMobileMenu(false);
   const hero=keepHero?app.querySelector('.hero'):null;
   if(hero){
     // Daily content can update while the first screen stays mounted.
@@ -168,6 +196,7 @@ function render(keepHero=false) {
     main.querySelectorAll(':scope > :not(.hero)').forEach(section=>section.remove());
     main.append(...next.content.querySelectorAll('main > :not(.hero)'));
   }else app.innerHTML=html;
+  if(reopenMenu)setMobileMenu(true);
   const input=document.querySelector('[data-form="night-note"] textarea');
   if(oldTone)for(const radio of document.querySelectorAll('.tones input'))radio.checked=radio.value===oldTone;
   if(input){input.value=pendingNightDraft;document.querySelector('#night-count').textContent=`${input.value.length} / 160`;document.querySelector('.night-form-status').textContent=nightStatus;}
@@ -557,7 +586,7 @@ document.addEventListener('click',async e=>{
   if(action==='save-detail'){toggleSave(id);b.innerHTML=`${icon('bookmark')} ${demo.saved.includes(id)?'Kaydedildi':'Sonraya sakla'}`;b.classList.toggle('btn-primary',demo.saved.includes(id));}
   if(action==='filter'){currentMood=id;renderGallery();await loadMuseum();}
   if(action==='saved'){savedOnly=!savedOnly;currentMood='all';renderGallery();document.querySelector('#kutuphane').scrollIntoView({behavior:'smooth'});}
-  if(action==='menu'){const open=document.body.classList.toggle('mobile-nav-open');b.setAttribute('aria-expanded',open);}
+  if(action==='menu')setMobileMenu(!menuOpen());
   if(action==='play')await togglePlay();
   if(action==='listen'){renderPlayer();setPlayerMinimized(false,true);if(!spotifyTrackUrl(getDaily().spotifyUrl) && audio.paused)await togglePlay();}
   if(action==='ambience'){
@@ -770,7 +799,7 @@ document.addEventListener('click',async e=>{
 });
 
 document.addEventListener('click',e=>{
-  if(e.target.closest('.nav a')){document.body.classList.remove('mobile-nav-open');document.querySelector('[data-action="menu"]')?.setAttribute('aria-expanded','false');}
+  if(menuOpen() && e.target.closest('.site-header a, .header-actions button:not(.mobile-menu)'))setMobileMenu(false);
   if(e.target.closest('a[href="#anasayfa"]')){
     e.preventDefault();
     if(location.hash)history.replaceState(null,'',location.pathname+location.search);

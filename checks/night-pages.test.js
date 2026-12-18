@@ -13,6 +13,7 @@ test('Every public page has its own share image and sitemap entry',()=>{
   for(const path of paths){
     const page=read((path==='/'?'':'public'+path)+'index.html');
     assert.doesNotMatch(page,/noindex/i);
+    assert.match(page,/<meta name="description" content="[^"]{20,}"/,path);
     const image=page.match(/property="og:image" content="([^"]+)"/)?.[1];
     assert.ok(image?.startsWith(origin+'/images/') && existsSync('public'+image.slice(origin.length)),path);
     assert.ok(page.includes('name="twitter:image" content="'+image+'"'),path);

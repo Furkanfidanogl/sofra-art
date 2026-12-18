@@ -17,7 +17,7 @@ export function pageTemplate({d,art,account,dateLabel,night='001',greeting='',re
   return `
     <header class="site-header"><div class="wrap header-inner">
       <a class="brand" href="#anasayfa" aria-label="${esc(tx.homeAria)}">${brand}</a>
-      <nav class="nav" aria-label="${esc(tx.navAria)}">
+      <nav id="primary-nav" class="nav" aria-label="${esc(tx.navAria)}">
         <a href="#bu-gece">${copy('Bu Gece','Tonight')}</a><a href="#gece-masasi">${esc(tx.navNight)}</a><a href="#kutuphane">${copy('Kütüphane','Library')}</a><a href="#okuma">${copy('Okuma Odası','Reading Room')}</a><a href="#dukkan">${copy('Dükkân','Shop')}</a>
         <a href="/gece/">${copy('Arşiv','Archive')}</a><button class="window-link" data-window>${copy('Başka bir pencere aç','Open another window')}</button>
         <a class="btn btn-primary nav-cta" href="#bu-gece">${copy('Bu gecenin sofrasını aç','Open tonight’s table')}</a>
@@ -27,7 +27,7 @@ export function pageTemplate({d,art,account,dateLabel,night='001',greeting='',re
         <button class="lang-toggle" data-action="lang" aria-label="TR / EN · ${en?'Türkçe sürüme geç':'Switch to English'}"><span class="${!en?'active':''}">TR</span><span aria-hidden="true">/</span><span class="${en?'active':''}">EN</span></button>
         <a class="streak" href="/defter/" aria-label="${copy('Gece Defterim','Night journal')}"><svg viewBox="0 0 24 24" width="18" height="22" aria-hidden="true"><path fill="currentColor" d="M12 1q-7 9 0 10 6-1 0-10M8 12h8v9H8zM5 22h14v1H5z"/></svg><span data-streak></span></a>
         <button class="btn login-button" data-action="account" aria-busy="${account.loading}" ${account.loading?`disabled aria-label="${esc(tx.accountLoadingAria)}"`:''}>${icon('user')}<span class="account-label ${account.loading?'account-label-loading':''}">${esc(acctLabel)}</span></button>
-        <button class="icon-button mobile-menu" data-action="menu" aria-label="${esc(tx.menuOpenAria)}" aria-expanded="false">${icon('menu')} <span>${copy('Menü','Menu')}</span></button>
+        <button class="icon-button mobile-menu" data-action="menu" aria-controls="primary-nav" aria-label="${esc(tx.menuOpenAria)}" aria-expanded="false">${icon('menu')} <span>${copy('Menü','Menu')}</span></button>
       </div>
     </div></header>
     <main id="anasayfa">

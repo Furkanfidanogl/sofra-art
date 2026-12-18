@@ -167,6 +167,7 @@ body:has(.spotify-player:not(.minimized)) .site-footer { padding-bottom:calc(230
   .header-actions { gap:3px; }
   .header-actions .header-saved { display:none; }
   .header-actions .login-button { flex:0 0 44px; padding:0; min-width:44px; }
+  .header-actions .login-button svg { display:block; width:18px; height:18px; }
   .header-actions .login-button .account-label { position:absolute; width:1px; height:1px; margin:-1px; clip-path:inset(50%); overflow:hidden; }
   .hero picture img { object-position:center 55%; }
   .hero::after { background:linear-gradient(0deg,var(--night) 3%,color-mix(in srgb,var(--night) 88%,transparent) 33%,transparent 69%),linear-gradient(180deg,color-mix(in srgb,var(--night) 60%,transparent),transparent 28%); }
@@ -204,6 +205,8 @@ body:has(.spotify-player:not(.minimized)) .site-footer { padding-bottom:calc(230
 .shop-card img { filter:grayscale(1); mix-blend-mode:luminosity; opacity:.85; }
 .shop-card h3 { color:var(--tone); }
 @media(max-width:1060px){
+ .mobile-nav-open { overflow:hidden; }
+ .mobile-nav-open .spotify-player { visibility:hidden; }
  .mobile-nav-open .site-header .nav { height:calc(100dvh - 68px); min-height:0; overflow-y:auto; justify-content:safe center; }
  .mobile-nav-open .site-header .nav a:not(.nav-cta){font-size:clamp(22px,4svh,34px)}
 }
@@ -218,7 +221,10 @@ body:has(.spotify-player:not(.minimized)) .site-footer { padding-bottom:calc(230
 .rituals { display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-size:13px; color:var(--night-ash); }
 .rituals button { min-height:44px; color:var(--night-gold); text-decoration:underline; text-underline-offset:.35em; }
 .rituals span:empty { display:none; }
-@media(max-width:380px){.header-actions .streak{display:none}}
+@media(max-width:380px){
+  .header-actions .streak,.mobile-menu span{display:none}
+  .header-actions .mobile-menu{justify-content:center}
+}
 @media(prefers-reduced-motion:no-preference){
  .hero picture { animation:candlelight 3.2s infinite alternate; }
  .daily-feature:hover .daily-artwork { transform:scale(1.035); }

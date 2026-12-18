@@ -1142,7 +1142,7 @@ html.candle-mode .light-pause-window {
   .rr-pill { padding: 7px 12px; font-size: 11px; }
   .rr-main { padding: 52px 18px 72px; }
   .rr-body p { font-size: 17px; }
-  .rr-dual-grid { grid-template-columns: 1fr; }
+  .rr-dual-grid { grid-template-columns:minmax(0,1fr); }
   .letter-card { grid-template-columns: 1fr; padding: 26px 22px; }
   .doors-grid { grid-template-columns: 1fr; }
   .door-card { min-height: 186px; padding: 84px 24px 24px; border-radius: 130px 130px 14px 14px; }
@@ -1202,6 +1202,9 @@ html.candle-mode .light-pause-window {
 @media (max-width:900px) { .rr-main-nav { display:none; } }
 @media (max-width:470px) {
   .rr-main { padding:28px 20px 50px; }
+  .seal-card,.quote-share-card { padding:20px 12px; }
+  .seal-row { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  .seal-btn { padding:4px 1px; min-width:0; overflow-wrap:anywhere; }
   .rr-header-inner { padding-inline:12px; gap:4px; flex-wrap:wrap; }
   .rr-header-actions { gap:4px; }
   .rr-room-label { display:none; }
