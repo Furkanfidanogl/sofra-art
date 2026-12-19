@@ -127,7 +127,7 @@ async function refreshPublic(id,updateDaily=false) {
   } else if(id==='table')renderTable();
   if(currentCommentId===id && document.querySelector('#detail-dialog[open]') && (id!=='table' || document.querySelector('[data-form="comment"]')?.dataset.tableKey===(value.tableKey || 'legacy'))) {
     const list=document.querySelector('#detail-dialog .approved-comments');
-    if(list)list.innerHTML=commentList(id).map(previewComment).join('')||(id==='table'?tableStarterHTML(3):'<p class="comment-empty">İlk sözü sen bırak.</p>');
+    if(list)list.innerHTML=commentList(id).map(previewComment).join('')||(id==='table'?tableStarterHTML(3):emptyArtworkComments());
   }
 }
 const feedback=createFeedback({document,viewport:window.visualViewport,window});
@@ -241,7 +241,7 @@ function renderGallery() {
 }
 
 const dialogFocus=createDialogFocus(document);
-function closeButton(view='') { return `<button class="icon-button dialog-close" data-action="close" aria-label="${view==='asset-preview'?'Önizlemeyi kapat':'Pencereyi kapat'}">${icon('close')}</button>`; }
+function closeButton(view='') { return `<button class="icon-button dialog-close" data-action="close" aria-label="${view==='asset-preview'?'Önizlemeyi kapat':(lang==='en'?'Close dialog':'Pencereyi kapat')}">${icon('close')}</button>`; }
 function labelDialog(dialog){const title=dialog.querySelector?.('h2');if(title){title.id=`${dialog.id}-title`;dialog.setAttribute('aria-labelledby',title.id);}}
 function closeDialog(dialog) {
   if(dialog?.id==='admin-dialog' && dialog.dataset.view==='asset-preview' && isAdmin()) {
@@ -296,12 +296,34 @@ document.querySelectorAll('dialog').forEach(d => {
   d.addEventListener('cancel',e=>{e.preventDefault();closeDialog(d);});
 });
 
+function emptyArtworkComments() {
+  return `<p class="comment-empty">${lang==='en'?'Be the first to leave a note.':'İlk sözü sen bırak.'}</p>`;
+}
+
+function bookmarkLabel(id) {
+  if(demo.saved.includes(id))return lang==='en'?'Saved':'Kaydedildi';
+  return lang==='en'?'Save for later':'Sonraya sakla';
+}
+
+function syncCommentAction() {
+  const button=document.querySelector('#detail-dialog [data-form="comment"] .comment-action');
+  if(!button || button.getAttribute('aria-busy')==='true')return;
+  const login=backendEnabled()&&!user;
+  button.disabled=backendEnabled()&&(session.loading||googleBusy);
+  button.type=login?'button':'submit';
+  if(login)button.dataset.action='google';
+  else delete button.dataset.action;
+  button.innerHTML=login ? (lang==='en'?'Sign in with Google to comment':'Yorum için Google ile giriş yap')
+    : (lang==='en'?'Leave at the table':'Sofraya bırak')+' '+icon('send');
+}
+
 function commentsHTML(id, question) {
+  const en=lang==='en';
   const pending = (backendEnabled()?remotePending:demo.comments).filter(c=>c.artId===id && c.status==='pending');
   const approved = commentList(id);
-  const approvedMarkup = approved.length ? approved.map(previewComment).join('') : (id==='table' ? tableStarterHTML(3) : '<p class="comment-empty">Bu görsel sana ne hissettirdi?</p>');
-  return `<div class="comments"><h3>Sofrada bir söz de senden.</h3><p class="question-text">${esc(question)}</p><div class="notice">${backendEnabled()?'Sofra, birbirimize nezaketle alan açtığımız sakin bir sığınak. Paylaştığın düşünceler, ortamın huzurunu koruyan özenli bir süzgeçten geçerek masada yerini alır.':'Buraya bıraktığın notlar bu cihazda sana özel saklanır; diğer ziyaretçilere gösterilmez.'}</div><div class="approved-comments">${approvedMarkup}</div>${pending.map(c=>`<div class="pending-comment">${previewComment(c)}<small>${backendEnabled()?'Onay bekliyor':'Bu cihazda saklandı · Sana özel'}</small></div>`).join('')}
-    <form class="comment-form" data-form="comment" data-id="${id}" data-table-key="${esc(tableKey)}"><label><span class="field-label">Sofradaki adın</span><input class="input" name="name" required minlength="2" maxlength="32" placeholder="Bir takma ad seç" value="${esc(commentNickname(user))}" autocomplete="nickname" /></label><label><span class="field-label">Aklından geçen</span><textarea class="input" name="text" required minlength="1" maxlength="500" placeholder="Acele etmeden, içinden geldiği gibi…"></textarea></label><div class="form-bottom"><small>En fazla 500 karakter · Birbirimize nazik davranıyoruz.</small><button class="btn btn-primary" type="submit" ${backendEnabled()&&!user?'disabled':''}>${backendEnabled()&&!user?'Yazmak için giriş yap':'Sofraya bırak'} ${icon('send')}</button></div></form></div>`;
+  const approvedMarkup = approved.length ? approved.map(previewComment).join('') : (id==='table' ? tableStarterHTML(3) : emptyArtworkComments());
+  return `<div class="comments"><h3>${en?'Leave a note at the table.':'Sofrada bir söz de senden.'}</h3><p class="question-text">${esc(question)}</p><div class="notice">${en?(backendEnabled()?'Comments are reviewed before they appear. Please give everyone room to share.':'Only you can see these notes on this device.'):backendEnabled()?'Sofra, birbirimize nezaketle alan açtığımız sakin bir sığınak. Paylaştığın düşünceler, ortamın huzurunu koruyan özenli bir süzgeçten geçerek masada yerini alır.':'Buraya bıraktığın notlar bu cihazda sana özel saklanır; diğer ziyaretçilere gösterilmez.'}</div><div class="approved-comments">${approvedMarkup}</div>${pending.map(c=>`<div class="pending-comment">${previewComment(c)}<small>${en?(backendEnabled()?'Awaiting approval':'Private · Saved on this device'):backendEnabled()?'Onay bekliyor':'Bu cihazda saklandı · Sana özel'}</small></div>`).join('')}
+    <form class="comment-form" data-form="comment" data-id="${id}" data-table-key="${esc(tableKey)}"><label><span class="field-label">${en?'Your name at the table':'Sofradaki adın'}</span><input class="input" name="name" required minlength="2" maxlength="32" placeholder="${en?'Choose a nickname':'Bir takma ad seç'}" value="${esc(commentNickname(user))}" autocomplete="nickname" /></label><label><span class="field-label">${en?'Your thoughts':'Aklından geçen'}</span><textarea class="input" name="text" required minlength="1" maxlength="500" placeholder="${en?'Take your time…':'Acele etmeden, içinden geldiği gibi…'}"></textarea></label><div class="form-bottom"><small>${en?'Up to 500 characters · Please be kind.':'En fazla 500 karakter · Birbirimize nazik davranıyoruz.'}</small><button class="btn btn-primary comment-action" type="button" disabled></button></div></form></div>`;
 }
 
 async function showArt(id) {
@@ -313,7 +335,7 @@ async function showArt(id) {
     const work=museum.find(a=>a.id===id);
     if(!work)return;
     currentArtId=id;currentCommentId=null;
-    openDialog('#detail-dialog',`${framedImage(work.image,work.alt,{className:'dialog-art-image'})}<div class="dialog-body"><h2>${esc(work.title)}</h2><p>${esc(work.credit)}</p><p>${esc(work.description)}</p><a class="text-link" href="${esc(work.source)}" target="_blank" rel="noopener noreferrer">Metropolitan Sanat Müzesi ↗</a> <button class="btn" data-action="save-detail" data-id="${id}">${demo.saved.includes(id)?'Kaydedildi':'Sonraya sakla'}</button></div>`);
+    openDialog('#detail-dialog',`${framedImage(work.image,work.alt,{className:'dialog-art-image'})}<div class="dialog-body"><h2>${esc(work.title)}</h2><p>${esc(work.credit)}</p><p>${esc(work.description)}</p><a class="text-link" href="${esc(work.source)}" target="_blank" rel="noopener noreferrer">${lang==='en'?'The Metropolitan Museum of Art':'Metropolitan Sanat Müzesi'} ↗</a> <button class="btn" data-action="save-detail" aria-pressed="${demo.saved.includes(id)}" data-id="${id}">${bookmarkLabel(id)}</button></div>`);
     return;
   }
   if(!catalog.some(a=>a.id===id)){
@@ -331,7 +353,8 @@ async function showArt(id) {
   if(revision!==viewRevision)return;
   if(!catalog.some(a=>a.id===id)){toast(lang==='en'?'This artwork is no longer published.':'Bu eser artık yayında değil.');return;}
   const art=localizeArtwork(getArt(id),lang); currentArtId=art.id; currentCommentId=art.id;
-  openDialog('#detail-dialog', `${framedImage(art.image,art.alt,{className:'dialog-art-image'})}<div class="dialog-body"><span class="eyebrow">${esc(art.tag)}</span><h2>${esc(art.title)}</h2><p class="dialog-credit">${esc(art.credit)}${art.source?` · <a href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">${lang==='en'?'Image source ↗':'Görsel kaynağı ↗'}</a>`:''}</p><p>${esc(art.description)}</p><div class="dialog-actions"><button class="btn ${demo.saved.includes(art.id)?'btn-primary':''}" data-action="save-detail" data-id="${art.id}">${icon('bookmark')} ${demo.saved.includes(art.id)?(lang==='en'?'Saved':'Kaydedildi'):(lang==='en'?'Save for later':'Sonraya sakla')}</button><button class="text-link" data-action="share-art" data-id="${art.id}">${icon('share')} ${lang==='en'?'Copy link':'Bağlantıyı kopyala'}</button></div>${commentsHTML(art.id,art.question)}</div>`);
+  openDialog('#detail-dialog', `${framedImage(art.image,art.alt,{className:'dialog-art-image'})}<div class="dialog-body"><span class="eyebrow">${esc(art.tag)}</span><h2>${esc(art.title)}</h2><p class="dialog-credit">${esc(art.credit)}${art.source?` · <a href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">${lang==='en'?'Image source ↗':'Görsel kaynağı ↗'}</a>`:''}</p><p>${esc(art.description)}</p><div class="dialog-actions"><button class="btn ${demo.saved.includes(art.id)?'btn-primary':''}" data-action="save-detail" aria-pressed="${demo.saved.includes(art.id)}" data-id="${art.id}">${icon('bookmark')} ${bookmarkLabel(art.id)}</button><button class="text-link" data-action="share-art" data-id="${art.id}">${icon('share')} ${lang==='en'?'Copy link':'Bağlantıyı kopyala'}</button></div>${commentsHTML(art.id,art.question)}</div>`);
+  syncCommentAction();
   refreshPublic(art.id).catch(error=>toast(backendErrorMessage(error)));
 }
 function showTable() {
@@ -345,10 +368,13 @@ function showReading(id) {
   openDialog('#detail-dialog',`${framedImage(r.image,r.title,{className:'dialog-art-image'})}<article class="dialog-body reading-body"><div class="reading-category">${esc(r.category)} <span>${r.time} okuma</span></div><h2>${esc(r.title)}</h2><p class="reading-lede">${esc(r.intro)}</p>${r.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}<p class="dialog-credit">Sofra Art · Okuma odası</p><button class="text-link" data-action="table">Bu düşünceyi Sofraya taşı ${icon('arrow')}</button></article>`);
 }
 function toggleSave(id) {
-  try{localStorage.setItem('sofra:art:'+id,JSON.stringify(getArt(id).title))}catch{}
   if(!catalog.concat(museum).some(a=>a.id===id)) return;
   const index=demo.saved.indexOf(id); if(index===-1)demo.saved.push(id);else demo.saved.splice(index,1);
-  persist();renderGallery();toast(index===-1?'Kendi küçük seçkine eklendi.':'Seçkinden çıkarıldı.');
+  try{
+    if(index===-1)browserStorage?.setItem('sofra:art:'+id,JSON.stringify(getArt(id).title));
+    else browserStorage?.removeItem('sofra:art:'+id);
+  }catch{}
+  persist();renderGallery();toast(lang==='en'?(index===-1?'Added to your collection.':'Removed from your collection.'):index===-1?'Kendi küçük seçkine eklendi.':'Seçkinden çıkarıldı.');
 }
 
 function renderPlayer() {
@@ -456,12 +482,8 @@ function syncAccountUI() {
     if(account.loading)button.setAttribute('aria-label',t(lang).accountLoadingAria);else button.removeAttribute('aria-label');
   }
   const nickname = document.querySelector('[data-form="comment"] [name="name"]');
-  if (nickname && document.activeElement!==nickname) nickname.value=commentNickname(user);
-  const commentButton=document.querySelector('[data-form="comment"] button[type="submit"]');
-  if(commentButton && backendEnabled()) {
-    commentButton.disabled=!user || session.loading;
-    commentButton.innerHTML=`${user?(lang==='en'?'Leave at the table':'Sofraya bırak'):(lang==='en'?'Sign in to write':'Yazmak için giriş yap')} ${icon('send')}`;
-  }
+  if (nickname && !nickname.value && document.activeElement!==nickname) nickname.value=commentNickname(user);
+  syncCommentAction();
   if (document.querySelector('#admin-dialog[open]') && !isAdmin()) document.querySelector('#admin-dialog').close();
 }
 function showAccount() {
@@ -582,8 +604,15 @@ document.addEventListener('click',async e=>{
   if(action==='reading')showReading(id);
   if(action==='random')showArt(catalog[Math.floor(Math.random()*catalog.length)]?.id);
   if(action==='table')showTable();
-  if(action==='save')toggleSave(id);
-  if(action==='save-detail'){toggleSave(id);b.innerHTML=`${icon('bookmark')} ${demo.saved.includes(id)?'Kaydedildi':'Sonraya sakla'}`;b.classList.toggle('btn-primary',demo.saved.includes(id));}
+  if(action==='save'){
+    const focused=document.activeElement===b;
+    toggleSave(id);
+    if(focused){
+      const next=[...document.querySelectorAll('#gallery [data-action="save"]')].find(el=>el.dataset.id===id);
+      (next||document.querySelector('.saved-filter'))?.focus({preventScroll:true});
+    }
+  }
+  if(action==='save-detail'){toggleSave(id);b.setAttribute('aria-pressed',String(demo.saved.includes(id)));b.innerHTML=`${icon('bookmark')} ${bookmarkLabel(id)}`;b.classList.toggle('btn-primary',demo.saved.includes(id));}
   if(action==='filter'){currentMood=id;renderGallery();await loadMuseum();}
   if(action==='saved'){savedOnly=!savedOnly;currentMood='all';renderGallery();document.querySelector('#kutuphane').scrollIntoView({behavior:'smooth'});}
   if(action==='menu')setMobileMenu(!menuOpen());
@@ -629,10 +658,10 @@ document.addEventListener('click',async e=>{
     authBusy=true; googleBusy=true;
     document.querySelectorAll('#account-dialog .account-buttons button').forEach(btn=>{btn.disabled=true;});
     b.setAttribute('aria-busy','true');
-    b.textContent='Google penceresinde devam et…';
-    try { await googleSignIn(); returnAfterSignIn(); toast('Sofraya hoş geldin.'); }
+    b.textContent=lang==='en'?'Continue in the Google window…':'Google penceresinde devam et…';
+    try { await googleSignIn(); returnAfterSignIn(); toast(lang==='en'?'Welcome to Sofra.':'Sofraya hoş geldin.'); }
     catch(error) { toast(authErrorMessage(error)); }
-    finally { authBusy=false; googleBusy=false; if(document.querySelector('#account-dialog[open]')?.dataset.view==='account')showAccount(); }
+    finally { authBusy=false; googleBusy=false; b.removeAttribute('aria-busy'); syncCommentAction(); if(document.querySelector('#account-dialog[open]')?.dataset.view==='account')showAccount(); }
   }
   if(action==='signout'){
     if(authBusy)return;
@@ -839,7 +868,7 @@ document.addEventListener('submit',async e=>{
       if(!user){showAccount();return;}
       const button=form.querySelector('[type="submit"]');if(button.disabled)return;button.disabled=true;
       const revision=viewRevision,uid=user.uid;
-      button.setAttribute('aria-busy','true');button.innerHTML='<span class="button-spinner" aria-hidden="true"></span> Sözün değerlendiriliyor…';
+      button.setAttribute('aria-busy','true');button.innerHTML='<span class="button-spinner" aria-hidden="true"></span> '+(lang==='en'?'Reviewing your note…':'Sözün değerlendiriliyor…');
       const signature=JSON.stringify([name,text,form.dataset.id,form.dataset.tableKey]);
       if(form.dataset.signature!==signature){form.dataset.requestId=crypto.randomUUID();form.dataset.signature=signature;}
       const requestId=form.dataset.requestId;
@@ -849,7 +878,7 @@ document.addEventListener('submit',async e=>{
         if(result.status==='approved') {
           if(sameView(revision,uid)){
             if(form.dataset.id==='table')closeDialog(document.querySelector('#detail-dialog'));else showArt(form.dataset.id);
-            toast('Sözün masaya ulaştı ve yerini aldı.');
+            toast(lang==='en'?'Your note is now at the table.':'Sözün masaya ulaştı ve yerini aldı.');
           }
           // Approval is already committed. A failed list refresh must not turn
           // success into a submission error or leave the Night Table modal open.
@@ -858,23 +887,23 @@ document.addEventListener('submit',async e=>{
           if(sameView(revision,uid))toast(SOFRA_SHH,'sofra-shh');
         } else {
           if(!remotePending.some(c=>c.id===result.id))remotePending.push({id:result.id,artId:form.dataset.id,name,text,status:'pending'});
-          if(sameView(revision,uid)){form.dataset.id==='table'?showTable():showArt(form.dataset.id);toast('Sözün masaya ulaştı. Onaydan sonra burada görünecek.');}
+          if(sameView(revision,uid)){form.dataset.id==='table'?showTable():showArt(form.dataset.id);toast(lang==='en'?'Your note will appear here once approved.':'Sözün masaya ulaştı. Onaydan sonra burada görünecek.');}
         }
       } catch(error){
         if(sameView(revision,uid))toast(backendErrorMessage(error));
       } finally {
-        if(button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML='Sofraya bırak '+icon('send');}
+        if(button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=(lang==='en'?'Leave at the table':'Sofraya bırak')+' '+icon('send');}
       }
       return;
     }
     const check=checkComment({name,text,artId:form.dataset.id,previous:demo.comments,lastSubmitted});
-    if(check==='invalid'){toast('Bir takma ad ve 1–500 karakterlik bir yorum yazabilirsin.');return;}
-    if(check==='duplicate'){toast('Bu yorumu bu sohbete zaten bıraktın.');return;}
-    if(check==='rate-limit'){toast('Biraz hızlı ilerliyoruz. 20 saniye bekleyip yeniden dene.');return;}
+    if(check==='invalid'){toast(lang==='en'?'Enter a nickname and a comment of 1–500 characters.':'Bir takma ad ve 1–500 karakterlik bir yorum yazabilirsin.');return;}
+    if(check==='duplicate'){toast(lang==='en'?'You already left this comment here.':'Bu yorumu bu sohbete zaten bıraktın.');return;}
+    if(check==='rate-limit'){toast(lang==='en'?'Wait 20 seconds and try again.':'Biraz hızlı ilerliyoruz. 20 saniye bekleyip yeniden dene.');return;}
     const artId=form.dataset.id;if(artId!=='table'&&!artworks.some(a=>a.id===artId))return;
     demo.comments.push({id:crypto.randomUUID(),name,text,artId,status:'pending'});demo.comments=demo.comments.slice(-40);lastSubmitted=Date.now();
     try{sessionStorage.setItem('sofra-nickname',name);}catch{}
-    persist();if(artId==='table')showTable();else showArt(artId);toast('Notun bu cihazda sana özel saklandı.');
+    persist();if(artId==='table')showTable();else showArt(artId);toast(lang==='en'?'Your note was saved privately on this device.':'Notun bu cihazda sana özel saklandı.');
   }
   if(form.dataset.form==='upload' && backendEnabled()) {
     if(!isAdmin()){showAccount();return;}
@@ -1025,6 +1054,10 @@ else window.addEventListener('scroll',loadFirstDaily,{passive:true,once:true});
 observeSession(next => {
   const previousUser=user;
   if(previousUser?.uid!==next.user?.uid){remotePending=[];adminSnapshot=null;adminEditor=null;artworkEditor=null;artworkId=null;selectedAsset=null;lastDeletedAsset=null;pendingUpload=null;aiBusy=null;aiBusyContext=null;aiDraft=null;aiTicket++;dashboardRequest++;viewRevision++;}
+  if(previousUser && previousUser.uid!==next.user?.uid){
+    const detail=document.querySelector('#detail-dialog[open] .comment-form')?.closest('dialog');
+    if(detail)closeDialog(detail);
+  }
   session = next; user = next.user;
   syncAccountUI();
   if (document.querySelector('#account-dialog[open]')?.dataset.view==='account' && !authBusy) {

@@ -50,7 +50,7 @@ function commentHarness({status='approved',artId='table',error=false,refreshFail
   const button={disabled:false,isConnected:true,setAttribute(){},removeAttribute(){}};
   const dialog={open:true};const form={dataset:{form:'comment',id:artId,tableKey:'today'},querySelector:()=>button};
   const data=new Map([['name','Mert'],['text','Bugun biraz sikildim.']]);
-  const sandbox={form,data,crypto,SOFRA_SHH,backendEnabled:()=>true,user:{uid:'visitor'},viewRevision:3,remotePending:[],
+  const sandbox={lang:"tr",form,data,crypto,SOFRA_SHH,backendEnabled:()=>true,user:{uid:'visitor'},viewRevision:3,remotePending:[],
     submitComment:async()=>{await pending;if(error)throw new Error('network');return{id:'one',status}},refreshPublic:async()=>{calls.push('refresh');if(refreshFails)throw new Error('read failed')},
     sameView:(r,uid)=>r===sandbox.viewRevision&&uid===sandbox.user?.uid,
     document:{querySelector:()=>dialog},closeDialog:()=>{dialog.open=false;calls.push('close')},
@@ -72,4 +72,35 @@ test('late comment results cannot close a new view or leak feedback after accoun
   const nav=commentHarness();nav.sandbox.viewRevision++;await nav.finish();assert.equal(nav.dialog.open,true);assert.equal(nav.calls.some(c=>typeof c==='object'),false);
   const switched=commentHarness();switched.sandbox.user={uid:'other'};await switched.finish();assert.deepEqual(switched.calls,[]);
   const failed=commentHarness({error:true});await failed.finish();assert.equal(failed.button.disabled,false);assert.equal(failed.dialog.open,true);assert.equal(failed.calls.at(-1).text,'Bağlantı kurulamadı.');
+});
+
+test('artwork actions respect the language, session and active submission',()=>{
+  const source=fs.readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
+  const button={dataset:{},getAttribute:()=>null};
+  const state={lang:'en',demo:{saved:[]},session:{loading:true},googleBusy:false,user:null,
+    backendEnabled:()=>true,document:{querySelector:()=>button},icon:()=>''};
+  vm.runInNewContext(source.slice(source.indexOf('function emptyArtworkComments('),source.indexOf('function commentsHTML(')),state);
+  assert.equal(state.bookmarkLabel('moon'),'Save for later');
+  state.demo.saved.push('moon');
+  assert.equal(state.bookmarkLabel('moon'),'Saved');
+  state.syncCommentAction();
+  assert.equal(button.disabled,true);
+  state.session.loading=false;
+  state.syncCommentAction();
+  assert.equal(button.type,'button');
+  assert.equal(button.disabled,false);
+  assert.equal(button.dataset.action,'google');
+  assert.match(button.innerHTML,/Google/);
+  state.user={uid:'visitor'};
+  state.syncCommentAction();
+  assert.equal(button.type,'submit');
+  assert.equal(button.dataset.action,undefined);
+  assert.match(button.innerHTML,/Leave at the table/);
+  button.getAttribute=()=>'true';
+  button.innerHTML='busy';
+  state.syncCommentAction();
+  assert.equal(button.innerHTML,'busy');
+  state.lang='tr';
+  assert.equal(state.bookmarkLabel('moon'),'Kaydedildi');
+  assert.match(state.emptyArtworkComments(),/İlk sözü/);
 });
