@@ -98,3 +98,9 @@ exports.publicArtwork=onRequest({region:'europe-west1',serviceAccount:options.se
     res.set('Content-Type','image/webp');res.status(200).send(buffer);
   }catch(error){res.status(error instanceof DomainError?404:503).end();}
 });
+
+// The same approved table as the home page. All mutations remain secured callables.
+exports.publishedTable=onRequest({region:options.region,serviceAccount:options.serviceAccount,
+  invoker:'public',maxInstances:2,minInstances:0,concurrency:20,timeoutSeconds:30,
+  memory:'256MiB',cors:ALLOWED_ORIGINS},
+  require('./public-table.cjs').handler(()=>content().getPublicContent({artId:'table'}),guard))

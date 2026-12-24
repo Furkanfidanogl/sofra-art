@@ -8,7 +8,7 @@ Report suspected security issues privately to **fatihfidanogl@gmail.com**. Inclu
 
 - Callables enforce App Check and the expected Firebase app identity. Protected operations independently verify ID tokens with revocation checks.
 - Administration requires the designated verified email, a verified `google.com` sign-in provider claim and a server-issued `admin` claim. Missing or non-Google providers never grant admin authority on client or server.
-- Direct Firestore and Storage access is denied, including for signed-in administrators. Only published, sanitized images have a public gateway.
+- Direct Firestore and Storage access is denied, including for signed-in administrators. Public gateways serve sanitized published images and a fixed projection of the published home page with up to six approved notes. The home feed coalesces reads for up to ten seconds, accepts no query parameters and never accepts writes.
 - Uploads enforce file signatures, byte/pixel/dimension limits and WebP re-encoding. Visitor and AI text is escaped before HTML rendering.
 - Comment export/deletion binds to the verified UID. Deletion requires recent Google reauthentication in the account flow and prevents late moderation from recreating removed comments.
 - Model failures and disagreement during rejection verification remain pending for review. Every provider request, including rejection verification, reserves the shared hourly quota transactionally. Both assessments share one timeout. User limits, idempotency and model quotas bound abuse; they are not a billing cap.

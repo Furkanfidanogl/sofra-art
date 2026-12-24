@@ -23,6 +23,11 @@ test('each of 60 mornings delivers the corresponding cup in both languages',()=>
     const tr=message(day,false,'link'),en=message(day,true,'link')
     assert.ok(tr.text.includes(cup[1]))
     assert.ok(!en.text.includes('undefined')&&en.text.includes('Unsubscribe'))
+    for(const m of [tr,en]){
+      assert.match(m.html,/href="https:\/\/sofrart\.tr\/#fincan"/)
+      assert.ok(m.html.includes('href="link"')&&!m.html.includes('undefined'))
+      assert.equal(m.headers['List-Unsubscribe'],'<link>')
+    }
     seen.add(tr.text)
   }
   assert.equal(seen.size,60)

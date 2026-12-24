@@ -1,6 +1,16 @@
 import { backendEnabled, callFunction } from './firebase.js';
 export { backendEnabled };
 export const getPublicContent = (artId,catalogCursor) => callFunction('getPublicContent',{artId,...(catalogCursor?{catalogCursor}:{})});
+// The first table contains only the six published notes. Mutations and full
+// comment threads continue to use the authenticated callable transport.
+export async function publishedTable(){
+  const response=await fetch('https://europe-west1-sofra-512816.cloudfunctions.net/publishedTable',{
+    credentials:'omit',priority:'low',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)
+  });
+  if(!response.ok)throw new Error('PUBLIC_TABLE_UNAVAILABLE');
+  const data=await response.json();
+  return {...data,comments:data.comments.map(c=>({...c,artId:'table',name:'bir gece kuşu'}))};
+}
 export const getAdminDashboard = (options={}) => callFunction('getAdminDashboard',options);
 export const submitComment = value => callFunction('submitComment',value);
 export const nightTable = value => callFunction('nightTable',value);

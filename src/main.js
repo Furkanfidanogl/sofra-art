@@ -14,7 +14,7 @@ import { authConfigured, warmAuth, googleSignIn, signOutCurrent, observeSession,
 import { exportMyComments, removeMyComments, eraseAccountWorkflow } from './privacy-client.js';
 import { guestSession, authErrorMessage, isAuthorizedGoogleAdmin } from './auth-session.js';
 import { accountPresentation, commentNickname, accountGreeting, accountIdentityNote, accountButtonsHTML } from './account-presentation.js';
-import { backendEnabled, getPublicContent, getAdminDashboard, submitComment, nightTable, manageContent, uploadArtwork, getArtworkUrl, generateEditorial, manageMyData, backendErrorMessage } from './backend.js';
+import { backendEnabled, publishedTable, getPublicContent, getAdminDashboard, submitComment, nightTable, manageContent, uploadArtwork, getArtworkUrl, generateEditorial, manageMyData, backendErrorMessage } from './backend.js';
 import { validateEditorialContext, applyEditorialDraft, createEditorialController } from './editorial-client.js';
 import { readLang, saveLang, t, localizeArtwork, localizeDaily, EN_QUIZ_QUESTIONS, EN_QUIZ_RESULTS } from './i18n.js';
 import { shareQuoteCard, downloadNightCard } from './quote-card.js';
@@ -110,10 +110,10 @@ function getDaily() {
 function getArt(id) { return catalog.find(a => a.id === id) || museum.find(a=>a.id===id) || catalog[0] || {id:'',title:'Bugünün seçkisi hazırlanıyor',image:'/images/moon-terrace.webp',alt:'Sofra için özgün ay terası',credit:'Sofra Art',question:defaultQuestion}; }
 function persist() { if (!saveDemo(browserStorage, demo)) toast('Tarayıcı kaydı kullanılamıyor; değişiklikler bu oturumda kalacak.'); }
 function commentList(id) { return backendEnabled()?(remoteComments.get(id)||[]):demo.comments.filter(c => c.artId === id && c.status === 'approved'); }
-async function refreshPublic(id,updateDaily=false) {
+async function refreshPublic(id,updateDaily=false,read=getPublicContent) {
   if(!backendEnabled())return;
   const ticket=updateDaily?++publicRequest:null;
-  const value=await getPublicContent(id);
+  const value=await read(id);
   if(updateDaily)await afterScroll();
   if(updateDaily && ticket!==publicRequest)return;
   if(!updateDaily && id==='table' && (value.tableKey || 'legacy')!==tableKey)return;
@@ -149,7 +149,7 @@ async function refreshPublic(id,updateDaily=false) {
       if(id==='table')renderTable();
     }
     clearTimeout(midnightTimer);
-    if(value.serverTime){const next=Date.parse(value.serverDate+'T00:00:00+03:00')+86400000;midnightTimer=setTimeout(()=>refreshPublic('table',true).catch(()=>{}),Math.max(1000,next-value.serverTime+100));}
+    if(value.serverTime){const next=Date.parse(value.serverDate+'T00:00:00+03:00')+86400000;midnightTimer=setTimeout(()=>refreshPublic('table',true,publishedTable).catch(()=>{}),Math.max(1000,next-value.serverTime+100));}
   } else if(id==='table')renderTable();
   if(currentCommentId===id && document.querySelector('#detail-dialog[open]') && (id!=='table' || document.querySelector('[data-form="comment"]')?.dataset.tableKey===(value.tableKey || 'legacy'))) {
     const list=document.querySelector('#detail-dialog .approved-comments');
@@ -1076,11 +1076,11 @@ function handleHash(){
 }
 window.addEventListener('hashchange',handleHash);
 // Request-time server resolution also works when the site was closed at midnight.
-setInterval(()=>{if(dayKey()!==displayedDay){if(backendEnabled())refreshPublic('table',true).catch(()=>{});else{displayedDay=dayKey();render();}}},60000);
+setInterval(()=>{if(dayKey()!==displayedDay){if(backendEnabled())refreshPublic('table',true,publishedTable).catch(()=>{});else{displayedDay=dayKey();render();}}},60000);
 const siteTitle=document.title;
 document.addEventListener('visibilitychange',()=>{
   document.title=document.hidden?(lang==='en'?'A candle is burning…':'Mum yanıyor…'):siteTitle;
-  if(!document.hidden && publicRequest)refreshPublic('table',true).catch(()=>{});
+  if(!document.hidden && publicRequest)refreshPublic('table',true,publishedTable).catch(()=>{});
 });
 document.addEventListener('input',event=>{
   if(!event.target.matches('[data-form="night-note"] textarea'))return;
@@ -1089,10 +1089,10 @@ document.addEventListener('input',event=>{
 const mobileScreen=matchMedia('(max-width:760px)');
 mobileScreen.addEventListener('change',()=>document.body.classList.remove('header-away','header-scrolled'));
 let lastScroll=0,scrollAt=-Infinity;
-function afterScroll(quiet=200){
+function afterScroll(){
   return new Promise(resolve=>{
     const check=()=>{
-      const left=quiet-(performance.now()-scrollAt);
+      const left=200-(performance.now()-scrollAt);
       if(left>0)setTimeout(check,left);
       else resolve();
     };
@@ -1118,17 +1118,11 @@ if(shellButtons.length && lang==='tr' && !visits.length && !pendingNightDraft &&
   document.dispatchEvent(new Event('sofra-render'));
 }else render(lang==='tr');
 renderPlayer();handleHash();
-// The first screen is static. Fetch live material when the visitor approaches it.
+// Fetch the small public feed before the first scroll. Defer DOM updates during gestures.
 async function loadFirstDaily(){
-  // Keep the verification SDK out of short pauses between touch gestures.
-  if(!location.hash){
-    await afterScroll(1250);
-    if(window.requestIdleCallback)await new Promise(done=>window.requestIdleCallback(done,{timeout:1200}));
-    await afterScroll(1250);
-  }
   if(backendEnabled())import('./rituals.js').then(m=>m.startRituals(visitorId)).catch(()=>{});
 
-  refreshPublic('table',true).then(()=>{
+  refreshPublic('table',true,publishedTable).then(()=>{
 
     if(!document.querySelector('dialog[open]'))handleHash();
   }).catch(()=>{
@@ -1155,8 +1149,7 @@ function watchGallery(){
 }
 watchGallery();
 document.addEventListener('sofra-render',watchGallery);
-if(location.hash || lastScroll>0)loadFirstDaily();
-else window.addEventListener('scroll',loadFirstDaily,{passive:true,once:true});
+loadFirstDaily();
 
 // Restore and track Auth independently of gallery/player rendering.
 observeSession(next => {
