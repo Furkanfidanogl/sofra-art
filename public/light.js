@@ -85,18 +85,23 @@ function greet() {
         : hour < 19
           ? tr('öğleden sonra', 'afternoon')
           : tr('akşamı', 'evening')
-  $('.salute').textContent =
+  const salute =
     date.toLocaleDateString(en() ? 'en' : 'tr', { weekday: 'long' }) +
     ' ' +
     part +
     tr(' · Marmaris’ten selam', ' · Hello from Marmaris') +
     (people ? ' · ' + people + tr(' kişi burada', ' here') : '')
-  $('.flies').innerHTML = Array.from(
-    { length: Math.min(40, people || (lit ? 7 : 0)) },
+  const label = $('.salute')
+  if (label.textContent !== salute) label.textContent = salute
+  lastHour = hour
+  const flies = $('.flies')
+  const count = Math.min(40, people || (lit ? 7 : 0))
+  if (flies.childElementCount === count) return
+  flies.innerHTML = Array.from(
+    { length: count },
     (_, i) =>
       `<i style="left:${(i * 43 + 18) % 96}%;top:${(i * 37 + 24) % 90}%;animation-delay:-${i * 0.7}s"></i>`,
   ).join('')
-  lastHour = hour
 }
 function theme() {
   const key = root.dataset.light || 'day',
@@ -141,6 +146,10 @@ function theme() {
       ? tr('Bulut seyret', 'Watch the cloud')
       : tr('Yıldızı yakala', 'Catch a star'),
   )
+  setDailyQuote(daytime)
+  greet()
+}
+function setDailyQuote(daytime) {
   const quote = $('.daily-quote'),
     credit = $('.daily-thought .daily-credit')
   quote.dataset.night ??= quote.textContent
@@ -155,7 +164,6 @@ function theme() {
   const url = new URL(pin.href)
   url.searchParams.set('description', quote.textContent)
   pin.href = url
-  greet()
 }
 const heroVisibility = new IntersectionObserver(entries => {
   for (const entry of entries)
@@ -315,9 +323,16 @@ function shell() {
       cat.style.left = place.offsetLeft + place.offsetWidth - 45 + 'px'
       cat.style.visibility = 'visible'
     }
-    const resize=new ResizeObserver(()=>{if(!holder.isConnected)resize.disconnect();else positionCat()})
+    const resize = new ResizeObserver(() => {
+      if (!holder.isConnected) resize.disconnect()
+      else positionCat()
+    })
     resize.observe(holder)
-    cat.reposition = positionCat
+    // Re-observe after card replacement so layout reads wait until sizing is done.
+    cat.reposition = () => {
+      resize.unobserve(holder)
+      resize.observe(holder)
+    }
     cat.style.right = 'auto'
     holder.append(cat)
     cat.onclick = () => {
@@ -411,7 +426,7 @@ function shell() {
 }
 document.addEventListener('daily-updated', () => {
   $('.daily-strip .hidden-cat')?.reposition?.()
-  theme()
+  setDailyQuote(root.dataset.light === 'day')
   tintArtwork()
 })
 function tintArtwork() {
@@ -442,8 +457,14 @@ function tintArtwork() {
         ',.42)'
     } catch {}
   }
-  if (art.complete) tint()
-  art.onload = tint
+  const scheduleTint = () => {
+    if (!art.naturalWidth) return
+    const update = () => { if (art.isConnected) tint() }
+    if ('requestIdleCallback' in window) requestIdleCallback(update, {timeout:900})
+    else requestAnimationFrame(update)
+  }
+  if (art.complete) scheduleTint()
+  else art.addEventListener('load', scheduleTint, {once:true})
 }
 function badge(node) {
   const text = node.textContent.match(/(\d+)\s*(?:dk|min)/)
@@ -611,21 +632,34 @@ else {
     setTimeout(() => plane.remove(), 1600)
   })
   if (location.hostname === 'sofrart.tr') {
-    fetch('/.netlify/functions/episodes')
-      .then((r) => r.json())
-      .then((ids) =>
-        ids.forEach((id, i) => {
-          if (/^[\w-]{11}$/.test(id)) {
-            videos[i] = id
-            all('.cinemas article')
-              [i]?.querySelector('button')
-              ?.replaceWith(
-                document.createRange().createContextualFragment(film(id)),
-              )
+    const episodes = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return
+      episodes.disconnect()
+      document.removeEventListener('sofra-render', observeFilms)
+      fetch('/.netlify/functions/episodes')
+        .then(r => r.json())
+        .then(ids => ids.forEach((id, i) => {
+          if (!/^[\w-]{11}$/.test(id) || videos[i] === id) return
+          videos[i] = id
+          const button = all('#izleme article')[i]?.querySelector('button.episode')
+          // Never replace a playing iframe or move keyboard focus.
+          if (!button) return
+          button.dataset.video = id
+          const poster = button.querySelector('img')
+          if (poster) {
+            poster.hidden = false
+            poster.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'
           }
-        }),
-      )
-      .catch(() => {})
+        }))
+        .catch(() => {})
+    }, {rootMargin:'1400px 0px'})
+    function observeFilms() {
+      episodes.disconnect()
+      const room = $('#izleme')
+      if (room) episodes.observe(room)
+    }
+    observeFilms()
+    document.addEventListener('sofra-render', observeFilms)
   }
 }
 if (location.hostname === 'sofrart.tr') {

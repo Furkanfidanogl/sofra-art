@@ -51,6 +51,13 @@
     # Explicit hash for the Netlify public badge frame. Never allow arbitrary inline JS.
     Content-Security-Policy = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-en76V/n2K6H/tp7w+aKT5sY2ut0BRgK3rb6XWcrf8Dk=' 'sha256-BkKP2XO6WOEc3kXOiLr2ZoY83hamalKjPY9xBcbXVuw=' https://static.cloudflareinsights.com https://www.recaptcha.net https://www.gstatic.com https://www.google.com https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https://i.ytimg.com data: https://europe-west1-sofra-512816.cloudfunctions.net; media-src 'self'; connect-src 'self' https://cloudflareinsights.com https://*.googleapis.com https://*.cloudfunctions.net https://*.run.app https://www.recaptcha.net https://www.google.com https://www.gstatic.com; frame-src https://www.youtube-nocookie.com https://www.recaptcha.net https://www.google.com https://sofra-512816.firebaseapp.com https://open.spotify.com; upgrade-insecure-requests"
 
+# Public shell only. Deploys invalidate the edge copy; daily data stays separate.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Netlify-CDN-Cache-Control = "public, s-maxage=31536000, must-revalidate"
+    Link = '</images/night/hero.avif>; rel=preload; as=image; type="image/avif"; media="(min-width: 681px)", </images/night/hero-mobile.avif>; rel=preload; as=image; type="image/avif"; media="(max-width: 680px)"'
+
 [[headers]]
   for = "/404.html"
   [headers.values]
