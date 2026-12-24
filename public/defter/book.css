@@ -49,3 +49,5 @@ h2{margin:0;font-size:29px;line-height:1.16}
   #series h2{font-size:42px}
   h2{font-size:26px}
 }
+.streak-page {--night-cream:#fff7ea;--night-ash:#ffedd6;color:var(--night-cream)}
+#series small {color:#ffd694}

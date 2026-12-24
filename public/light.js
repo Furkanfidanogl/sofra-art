@@ -44,6 +44,9 @@ const channels = ['TheObsoleteHome', 'ShelfFlicks']
 function channel(i) {
   return `<a href="https://www.youtube.com/@${channels[i]}" target="_blank" rel="noopener noreferrer">▶ ${i ? 'ShelfFlicks' : 'The Obsolete Home'} ↗</a>`
 }
+document.addEventListener('error', e => {
+  if (e.target.matches?.('.episode img')) e.target.hidden = true
+}, true)
 function film(id) {
   return `<button class="episode" data-video="${id}" aria-label="${tr('Bölümü oynat', 'Play episode')}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><b>▶</b></button>`
 }
@@ -99,11 +102,7 @@ function theme() {
   const key = root.dataset.light || 'day',
     daytime = key === 'day',
     dusk = key === 'dusk'
-  const select = $('.light-picker select')
-  if (select)
-    try {
-      select.value = localStorage.getItem('sofra-light') || 'auto'
-    } catch {}
+  syncPicker()
   if (!home) return
   const suffix = daytime ? '' : '-' + key
   const pic = $('.hero picture')
@@ -131,20 +130,6 @@ function theme() {
     pic.querySelector('img').src = base + '.webp'
     pic.style.backgroundImage = 'url(' + base + '-tiny.webp)'
   }
-  $('#sofra-title').innerHTML = daytime
-    ? tr(
-        'Günaydın. <em>Pencereyi aç.</em>',
-        'Good morning. <em>Open the window.</em>',
-      )
-    : dusk
-      ? tr(
-          'Biraz dur. <em>Mumu yak.</em>',
-          'Pause a little. <em>Light the candle.</em>',
-        )
-      : tr(
-          'Uyuyamadın mı? <em>Gel otur.</em>',
-          'Can’t sleep? <em>Come sit down.</em>',
-        )
   const sky = $('[data-sky]')
   delete sky.dataset.question
   sky.textContent = daytime ? '☁' : '✦'
@@ -174,26 +159,97 @@ const heroVisibility = new IntersectionObserver(entries => {
   for (const entry of entries)
     entry.target.classList.toggle('offscreen', !entry.isIntersecting)
 })
-let galleryObserver, arrivalObserver
+
+const lightIcons = {
+  auto: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18v18M12 6a6 6 0 0 1 0 12Z',
+  day: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  dusk: 'M3 17h18M6 21h12M6 17a6 6 0 0 1 12 0M12 5v3M4 9l2 2m14-2-2 2',
+  midnight: 'M20.8 14a9 9 0 0 1-10.9-11 9.2 9.2 0 1 0 10.9 11Z',
+}
+function glyph(path) {
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
+}
+function syncPicker() {
+  const trigger = $('.light-picker')
+  if (!trigger) return
+  let choice
+  try { choice = localStorage.getItem('sofra-light') } catch {}
+  trigger.innerHTML = glyph(lightIcons[root.dataset.light] || lightIcons.auto)
+  for (const option of all('[data-theme-option]')) {
+    option.setAttribute('aria-checked', String(option.dataset.themeOption === (choice || 'auto')))
+  }
+}
+function mountPicker(header) {
+  $('.light-picker')?.remove()
+  $('#light-menu')?.remove()
+  const label = tr('Tema seç', 'Theme')
+  const labels = tr(['Otomatik', 'Gündüz', 'Alacakaranlık', 'Gece yarısı'], ['Automatic', 'Day', 'Dusk', 'Midnight'])
+  header.insertAdjacentHTML(header.matches('header') ? 'beforeend' : 'afterbegin',
+    `<button type="button" class="light-picker" popovertarget="light-menu" aria-haspopup="menu" aria-label="${label}" title="${label}"></button>`)
+  document.body.insertAdjacentHTML('beforeend',
+    `<div id="light-menu" role="menu" aria-label="${label}" popover>
+      ${Object.entries(lightIcons).map(([key,path],i)=>`<button type="button" role="menuitemradio" tabindex="-1" data-theme-option="${key}">${glyph(path)}${labels[i]}${glyph('M5 12l4 4L19 6')}</button>`).join('')}
+    </div>`)
+  const trigger = $('.light-picker'), menu = $('#light-menu')
+  const options = [...menu.children]
+  menu.onbeforetoggle = e => {
+    if (e.newState !== 'open') return
+    const rect = trigger.getBoundingClientRect()
+    menu.style.left = Math.max(10, Math.min(innerWidth - 220, rect.left + rect.width / 2 - 105)) + 'px'
+    menu.style.top = Math.max(10, Math.min(innerHeight - 204, rect.bottom + 6)) + 'px'
+  }
+  menu.ontoggle = e => {
+    if (e.newState === 'open') {
+      menu.querySelector('[aria-checked=true]')?.focus({preventScroll:true})
+      window.addEventListener('resize', close)
+    } else window.removeEventListener('resize', close)
+  }
+  function close() { if (menu.matches(':popover-open')) menu.hidePopover() }
+  trigger.onkeydown = e => {
+    if (['ArrowDown','ArrowUp'].includes(e.key)) {
+      e.preventDefault()
+      menu.showPopover()
+    }
+  }
+  menu.onkeydown = e => {
+    if (e.key === 'Tab') return close()
+    const i = options.indexOf(e.target)
+    const index = {ArrowUp:i+3, ArrowDown:i+1, Home:0, End:3}[e.key]
+    if (index !== undefined) {
+      e.preventDefault()
+      options[index % 4].focus()
+    }
+  }
+  for (const option of options) option.onclick = () => {
+    try { localStorage.setItem('sofra-light', option.dataset.themeOption) } catch {}
+    document.dispatchEvent(new Event('lightchoice'))
+    syncPicker()
+    close()
+    trigger.focus({preventScroll:true})
+  }
+}
 function shell() {
   $('.dock')?.remove()
   document.body.insertAdjacentHTML(
     'beforeend',
-    `<nav class="dock" aria-label="${tr('Hızlı erişim', 'Quick links')}">${['/#bu-gece', '/#fincan', '/#oyuncaklar', '/defter/'].map((path, i) => `<a href="${path}"><span aria-hidden="true">${['☀', '☕', '✧', '▤'][i]}</span>${tr(['Bu Gün', 'Fincan', 'Oyuncaklar', 'Defter'], ['Today', 'Cup', 'Toys', 'Journal'])[i]}</a>`).join('')}</nav>`,
+    `<nav class="dock" aria-label="${tr('Hızlı erişim', 'Quick links')}">${['/#bu-gece', '/#fincan', '/#oyuncaklar', '/defter/'].map((path, i) => `<a href="${path}"><span aria-hidden="true">${['☀', '☕', '✧', '▤'][i]}</span>${tr(['Bugün', 'Fincan', 'Oyuncaklar', 'Defter'], ['Today', 'Cup', 'Toys', 'Journal'])[i]}</a>`).join('')}</nav>`,
   )
   const header =
     $('.header-actions') || $('.rr-header-actions') || $('header') || $('main')
   if (!header) return
-  $('.light-picker')?.remove()
-  header.insertAdjacentHTML(
-    'afterbegin',
-    `<label class="light-picker"><span aria-hidden="true">☼</span><select aria-label="${tr('Tema seç', 'Theme')}">${['auto', 'day', 'dusk', 'midnight'].map((key, i) => `<option value="${key}">${tr(['Otomatik', 'Gündüz', 'Alacakaranlık', 'Gece yarısı'], ['Automatic', 'Day', 'Dusk', 'Midnight'])[i]}</option>`).join('')}</select></label>`,
-  )
-  $('.light-picker select').onchange = (e) => {
-    try {
-      localStorage.setItem('sofra-light', e.target.value)
-    } catch {}
-    document.dispatchEvent(new Event('lightchoice'))
+  mountPicker(header)
+  const nav = $('.info-nav')
+  if (nav && !$('.info-toggle')) {
+    nav.id ||= 'info-nav'
+    nav.insertAdjacentHTML('beforebegin', `<button class="info-toggle" aria-controls="${nav.id}" aria-expanded="false">${tr('Menü','Menu')}</button>`)
+    const toggle = $('.info-toggle')
+    toggle.onclick = () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'))
+    header.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        toggle.setAttribute('aria-expanded','false')
+        toggle.focus()
+      }
+    })
   }
   if (!home) {
     theme()
@@ -224,7 +280,7 @@ function shell() {
       'beforebegin',
       `<section class="night-block" id="izleme"><h2>${tr('İzleme Odası', 'Screening room')}</h2><div class="cinemas">${videos.map((id, i) => `<article style="--paint:${colors[3 - i]}">${film(id)}${channel(i)}</article>`).join('')}</div></section>`,
     )
-    $('.site-footer').insertAdjacentHTML('beforeend', channel(0) + channel(1))
+    $('.footer-links').insertAdjacentHTML('beforeend', channel(0) + channel(1))
     const tomorrow = fortune(
       new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12),
     )
@@ -238,16 +294,21 @@ function shell() {
     cat.style.visibility = 'hidden'
     cat.textContent = '🐈'
     cat.setAttribute('aria-label', tr('Gizli kedi', 'Hidden cat'))
-    const place = cards[day % cards.length]
-    const holder = place.parentElement
+    const original = cards[day % cards.length]
+    const holder = original.parentElement
+    const slot = [...holder.children].indexOf(original)
     holder.style.position = 'relative'
     const positionCat=()=>{
+      // Daily cards can be replaced after the public feed arrives.
+      const place = holder.children[slot]
+      if (!place || place === cat) return
       cat.style.top = place.offsetTop + 8 + 'px'
       cat.style.left = place.offsetLeft + place.offsetWidth - 45 + 'px'
       cat.style.visibility = 'visible'
     }
-    const resize=new ResizeObserver(()=>{if(!place.isConnected)resize.disconnect();else positionCat()})
+    const resize=new ResizeObserver(()=>{if(!holder.isConnected)resize.disconnect();else positionCat()})
     resize.observe(holder)
+    cat.reposition = positionCat
     cat.style.right = 'auto'
     holder.append(cat)
     cat.onclick = () => {
@@ -266,13 +327,6 @@ function shell() {
       `<span class="week">${Array.from({ length: 7 }, (_, i) => `<i class="${dates.includes(monday + i) || monday + i === day ? 'on' : ''}"></i>`).join('')}</span>`,
     )
     $('.night-question').style.setProperty('--paint', colors[day % 8])
-    all('.night-block').forEach((node, i) => {
-      node.style.setProperty(
-        '--symbol',
-        `"${['☀', '✧', '☕', '☾', '✿', '▤', '▶', '♡'][i % 8]}"`,
-      )
-      node.style.setProperty('--ink', colors[i % 8])
-    })
     all('.reading-card').forEach(badge)
     if (!now.getDay()) {
       const music = new Audio('/audio/breakfast.m4a')
@@ -344,28 +398,10 @@ function shell() {
   theme()
   count('toy', true).then(showCount)
   tintArtwork()
-  galleryObserver?.disconnect()
-  arrivalObserver?.disconnect()
-  const observer = arrivalObserver = new IntersectionObserver((entries) =>
-    entries.forEach(({ target, isIntersecting }) => {
-      if (isIntersecting) {
-        target.classList.add('arrive')
-        observer.unobserve(target)
-      }
-    }),
-  )
-  const gallery = $('#gallery')
-  if (gallery) {
-    galleryObserver = new MutationObserver(() => {
-      all('#gallery .art-card:not(.arrive)').forEach(el => observer.observe(el))
-    })
-    galleryObserver.observe(gallery, {childList: true})
-  }
-  all('.daily-item,.reading-card,.shop-card,.toy,.art-card').forEach((el) =>
-    observer.observe(el),
-  )
+
 }
 document.addEventListener('daily-updated', () => {
+  $('.daily-strip .hidden-cat')?.reposition?.()
   theme()
   tintArtwork()
 })
@@ -535,7 +571,7 @@ else {
       if (!read('candles', null))
         $('[data-light-candle]')?.setAttribute(
           'data-hint',
-          tr('☝ Dokun', '☝ Tap'),
+          tr('Mum ışığını dene', 'Try candlelight'),
         )
     }, 3000)
   if (!location.hash && read('visits', {}).count === 7 && !read('seventh', false)) {

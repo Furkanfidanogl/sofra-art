@@ -139,32 +139,59 @@ html[data-light] .mobile-nav-open #primary-nav a {
   font: 600 25px var(--night-display);
   border-bottom: 1px solid var(--night-line);
 }
-.light-picker {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--night-gold);
-  font: 28px/1 Georgia;
-  flex-shrink: 0;
+html[data-light] button.light-picker {
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  min-height:44px;
+  padding:0;
+  margin:0;
+  flex:none;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:var(--night-gold);
+  cursor:pointer;
 }
-.light-picker select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
+#light-menu {
+  position:fixed;
+  inset:auto;
+  box-sizing:border-box;
+  margin:0;
+  padding:6px;
+  width:min(210px,100vw - 20px);
+  max-height:calc(100dvh - 20px);
+  background:var(--night-card);
+  color:var(--night-cream);
+  border:1px solid var(--night-line);
+  border-radius:16px;
+  box-shadow:0 12px 38px #15294224;
 }
-.light-picker:focus-within {
-  outline: 2px solid currentColor;
+#light-menu button {
+  display:grid;
+  grid-template-columns:20px 1fr 18px;
+  align-items:center;
+  gap:10px;
+  margin:0;
+  padding:0 10px;
+  width:100%;
+  min-height:44px;
+  text-align:left;
+  font:500 14px/1.35 var(--night-ui);
+  color:inherit;
+  background:transparent;
+  border:0;
+  border-radius:10px;
+  cursor:pointer;
 }
-[data-light]:not([data-light='day']) .light-picker span {
-  font-size: 0;
+#light-menu button[aria-checked=false] svg:last-child {visibility:hidden}
+#light-menu button[aria-checked=true], #light-menu button:hover,
+html[data-light] button.light-picker:hover {
+  background:color-mix(in srgb,var(--night-gold) 10%,transparent);
+  color:var(--night-gold);
 }
-[data-light]:not([data-light='day']) .light-picker span:before {
-  content: '☾';
-  font-size: 24px;
-}
+#light-menu button:focus-visible,html[data-light] button.light-picker:focus-visible {outline:2px solid var(--night-gold);outline-offset:-2px}
 html[data-light] .hero {
   display: flex;
   align-items: center;
@@ -191,9 +218,9 @@ html[data-light] .hero-date {
 html[data-light] .hero picture {
   display: block;
   position: absolute;
-  inset: auto -2vw auto auto;
+  inset: 76px 0 0 auto;
   width: min(65vw, 1210px);
-  height: auto;
+  height: calc(100% - 76px);
   aspect-ratio: 1024/508;
   animation: none;
   background-size: cover;
@@ -203,7 +230,9 @@ html[data-light] .hero picture {
 html[data-light] .hero picture img {
   width: 100%;
   height: 100%;
-  object-fit: fill;
+  object-fit: cover;
+  /* Keep the wick aligned with the flame when the scene is cropped. */
+  object-position:76% 69.5%;
   filter: none;
   opacity: 1;
   transition: filter 1.5s;
@@ -213,16 +242,16 @@ html[data-light] .hero.lit picture img {
 }
 html[data-light] .hero .hero-content {
   margin: auto;
-  width: min(86%, 1400px);
+  width: min(90%, 1120px);
   padding: 40px 0;
   pointer-events: none;
 }
 html[data-light] .hero-content > * {
-  max-width: 39%;
+  max-width: 43%;
   pointer-events: auto;
 }
 html[data-light] .hero h1 {
-  font: 600 clamp(46px, 5.4vw, 90px)/1 var(--night-display);
+  font: 600 clamp(46px, 5.4vw, 76px)/1 var(--night-display);
   letter-spacing: -0.045em;
   margin: 20px 0;
 }
@@ -272,12 +301,14 @@ html[data-light] .hero-buttons .btn-ghost {
   left: 0;
 }
 html[data-light] .night-scroll:before {
-  content: '☕';
-  width: auto;
-  text-align: center;
-  background: none;
-  font-size: 24px;
-  animation: bob 2.4s ease-in-out infinite;
+  content:'';
+  width:10px;
+  height:10px;
+  margin:14px auto;
+  background:none;
+  border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;
+  transform:rotate(45deg);
 }
 .flame {
   position: absolute;
@@ -358,20 +389,11 @@ html[data-light] .night-scroll:before {
 html[data-light] .night-block {
   border: 0;
   margin-block: 0;
-  padding-block: 34px;
+  padding-block: clamp(32px,4vw,58px);
   scroll-margin-top: 68px;
 }
-html[data-light] .night-block:before {
-  content: var(--symbol, '✧');
-  line-height: 39px;
-  display: block;
-  text-align: center;
-  margin: 0 auto 18px;
-  font-size: 26px;
-  color: var(--ink);
-  text-shadow: 0 1px 2px #276e9366;
-}
-html[data-light] #bu-gece {
+html[data-light] #anasayfa > #bu-gece {
+  padding-block:clamp(32px,4vw,58px);
   max-width: 1120px;
 }
 html[data-light] .daily-strip {
@@ -470,16 +492,23 @@ html[data-light] .toy,
   text-decoration: none;
   padding: 22px;
 }
-html[data-light] .toy b {
-  font-size: 36px;
+html[data-light] .toy {
+  background:color-mix(in srgb,var(--paint) 15%,var(--night-card));
+  border:1px solid color-mix(in srgb,var(--paint) 42%,var(--night-line));
+  color:var(--night-cream);
+  gap:20px;
 }
+html[data-light] .toy svg {color:color-mix(in srgb,var(--paint) 46%,var(--night-cream))}
+html[data-light] main > .toy {flex-direction:row;align-items:center;justify-content:flex-start}
+html[data-light] main > .toy:after {content:"→";margin-left:auto}
+
 html[data-light] .toy small {
   display: block;
-  color: #253050;
+  color: var(--night-ash);
   font: 13px/1.6 var(--night-ui);
 }
 html[data-light] .toy:hover {
-  transform: translateY(-4px);
+  border-color: var(--night-gold);
 }
 .hidden-cat {
   background: none;
@@ -493,25 +522,31 @@ html[data-light] .toy:hover {
   grid-template-columns: 1fr 1fr;
 }
 .cinemas article {
-  padding: 10px;
+  padding: 0;
   align-items: stretch;
-  background: var(--paint, var(--night-card));
+  gap:4px;
+  background:transparent;
   color: var(--night-cream);
 }
 html[data-light] .cinemas a {
-  padding: 12px;
-  color: #1a2244;
+  padding: 12px 0;
+  color: var(--night-cream);
   font: 600 24px/1 var(--night-display);
 }
+.episode img[hidden] {display:none}
 .episode {
+  aspect-ratio:16/9;
+  width:100%;
   padding: 0;
   position: relative;
   display: block;
   border: 0;
   border-radius: 12px;
   overflow: hidden;
-  background: var(--night);
+  background:linear-gradient(135deg,var(--night-line),var(--night-card));
 }
+.episode:has(img[hidden]) {background: center/cover url('/images/night/corridor.webp')}
+article:nth-child(even) .episode:has(img[hidden]) {background-image:url('/images/night/museum-moonrise.webp')}
 .episode img,
 .cinemas img,
 .cinemas iframe,
@@ -544,9 +579,9 @@ html[data-light] .shop-card .btn {
   color: var(--night-gold);
 }
 html[data-light] .sunrise {
-  padding: 170px 18px 44px;
+  padding: clamp(56px,7vw,100px) 20px 54px;
   text-align: center;
-  background: linear-gradient(var(--night), #88578866, #ffaf8c, #fff7ea 75%);
+  background: linear-gradient(var(--night), #ffe0bf 70%, #fff7ea);
   color: #2b2a26;
 }
 html[data-light] .sunrise h2 {
@@ -736,6 +771,8 @@ html[data-light] .after-read > a:not(.toy) {
   color: var(--night-cream);
 }
 html[data-light] .tea-label {
+  align-self:flex-start;
+  width:fit-content;
   display: inline-block;
   padding: 4px 12px;
   margin: 8px;
@@ -816,9 +853,7 @@ html[data-light] #nl-badge-frame {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .arrive {
-    animation: arrive 0.6s both;
-  }
+
   html[data-light] body,
   html[data-light]
     :is(
@@ -831,8 +866,8 @@ html[data-light] #nl-badge-frame {
       .art-card
     ) {
     transition:
-      background-color 2s,
-      color 2s;
+      background-color .22s,
+      color .22s;
   }
   .save-art[aria-pressed='true'] svg {
     fill: currentColor;
@@ -857,6 +892,7 @@ html[data-light] #nl-badge-frame {
     position: relative;
     inset: auto;
     width: min(100%, 820px);
+    height:auto;
     mask-image: linear-gradient(black 87%, transparent);
   }
   html[data-light] .hero .hero-content {
@@ -950,8 +986,8 @@ html[data-light] #nl-badge-frame {
     font-size: 20px;
   }
   html[data-light] body .spotify-player {
-    left: 8px;
-    right: auto;
+    left:8px;
+    right:auto;
     bottom: calc(68px + env(safe-area-inset-bottom));
     max-width: 94vw;
   }
@@ -1090,11 +1126,7 @@ html[data-light] .night-block .shelf {
 html[data-light] .hero picture > img[alt=''] {
   pointer-events: none;
 }
-html[data-light] .hero-buttons [data-hint]::after {
-  top: auto;
-  bottom: -19px;
-  left: 0;
-}
+
 html[data-light] .tones label {color:var(--night-cream)}
 html[data-light] .tones label::after {content:"";display:block;width:10px;height:10px;background:var(--tone);border-radius:50%}
 @media(max-width:760px) and (min-width:370px){
@@ -1103,12 +1135,19 @@ html[data-light] .tones label::after {content:"";display:block;width:10px;height
  html[data-light] .week{gap:2px}
  html[data-light] .week i{width:3px;height:7px}
 }
-html[data-light] .hero-buttons [data-hint]::after{left:8px;bottom:-21px}
+html[data-light] .hero-buttons [data-hint]::after {
+  content:"";
+  pointer-events:none;
+  inset:0;
+  outline:1px solid color-mix(in srgb,var(--night-gold) 38%,transparent);
+  outline-offset:5px;
+  border-radius:inherit;
+}
 html[data-light] .hero-buttons [data-hint]{position:relative}
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-light] :is(.dock, .toy) {
-    transition: background-color 2s, color 2s, border-color 2s;
+    transition: background-color .22s, color .22s, border-color .22s;
   }
   [data-light='midnight'] [data-sky]::before,
   [data-light='midnight'] [data-sky]::after {
@@ -1157,6 +1196,11 @@ html[data-light] .hero.offscreen [data-sky]::after {
 }
 html[data-light] .hero .salute { min-height: 1.6em; }
 html[data-light] .hero h1 { min-height: 2em; }
+#sofra-title [data-title] { display:none; }
+html:not([data-light]) #sofra-title [data-title="dusk"],
+html[data-light="day"] #sofra-title [data-title="day"],
+html[data-light="dusk"] #sofra-title [data-title="dusk"],
+html[data-light="midnight"] #sofra-title [data-title="midnight"] { display:inline; }
 html[data-light] .hero h1 em { display:block; }
 #shop-return {
   padding: 16px;
@@ -1180,3 +1224,113 @@ body > #shop-return {
 #shop-return .btn-primary { background:var(--night-gold); color: var(--button-text); }
 #shop-return .btn-ghost { color: var(--night-cream); }
 #subscribe input[name=email] { width:100%; margin-top:8px; min-height:44px; padding:10px; }
+
+/* Shared section rhythm and the illustrated quiz spread */
+html[data-light] #anasayfa > .night-block + .night-block {
+  border-top:1px solid var(--night-line);
+}
+html[data-light] #anasayfa :is(#bu-gece, #izleme, #oyuncaklar) h2 {
+  font:500 clamp(32px,4vw,48px)/1.06 var(--night-display);
+  letter-spacing:-.022em;
+  margin:8px 0;
+}
+#played {color:var(--night-ash);font:16px/1.6 var(--night-reading)}
+html[data-light] #kesfet {
+  grid-template-areas:"picture copy";
+  grid-template-columns:1.1fr 1fr;
+  gap:clamp(30px,5vw,76px);
+  align-items:center;
+}
+#kesfet .quiz-copy {grid-area:copy}
+#kesfet .quiz-night-image {grid-area:picture;aspect-ratio:1.8;min-height:0;height:auto;width:100%}
+#kesfet .quiz-copy .btn {margin:20px 6px 0 0}
+html[data-light] body.header-scrolled .site-header {backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--night)}
+html[data-light] .site-footer a:not(.brand) {font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+html[data-light] .sunrise small {font:500 14px/1.5 var(--night-ui);color:#514131}
+html[data-light] .sunrise h2 {margin:12px auto}
+html[data-light] header:has(> .word) {gap:clamp(6px,2vw,22px)}
+html[data-light] .info-nav {margin-left:auto}
+.info-toggle {display:none}
+html[data-light] .reading-card:has(> .tea-label) {position:relative}
+html[data-light] .reading-card > .tea-label {position:absolute;z-index:1;left:10px;top:10px;margin:0}
+html[data-light] #anasayfa .shop-card .btn {align-self:flex-start}
+html[data-light] .hero-buttons {flex-wrap:wrap}
+@media(max-width:760px){
+  html[data-light] #kesfet {grid-template-areas:"picture" "copy";grid-template-columns:minmax(0,1fr);gap:22px}
+  html[data-light] #kesfet .btn {padding-inline:13px;font-size:13px}
+  html[data-light] .info-header {gap:4px}
+  html[data-light] .info-toggle {
+    display:block;margin-left:auto;background:none;border:0;color:var(--night-gold);font:500 14px var(--night-ui)
+  }
+  html[data-light] .info-nav {order:3;flex-basis:100%;display:grid;gap:0}
+  html[data-light] .info-toggle[aria-expanded=false] + .info-nav {display:none}
+  .info-toggle + .info-nav a {border-top:1px solid var(--night-line);font-size:15px;text-decoration:none}
+  .info-nav a {white-space:nowrap}
+  html[data-light] header:has(> .word) > a:not(.word) {font-size:13px}
+  html[data-light] .word {font-size:24px}
+  html[data-light] .toy {gap:14px;font-size:clamp(18px,5.4vw,22px)}
+  html[data-light] .night-question {padding:16px}
+}
+html[data-light] .rooms {
+  flex-wrap:wrap;
+  overflow:visible;
+  gap:8px;
+}
+html[data-light] .rooms .room-button {
+  flex:none;
+  font-size:13px;
+  padding:10px 14px;
+  gap:0;
+}
+html[data-light] .rooms .room-button.selected[data-id=all] {background:var(--night-gold);color:var(--button-text)}
+html[data-light] .night-scroll {color:var(--night-cream);background:var(--night);border-radius:50%;height:44px}
+html[data-light] .night-board {gap:clamp(20px,3vw,38px);padding:clamp(14px,2.5vw,34px)}
+html[data-light] .night-question {background:color-mix(in srgb,var(--paint) 12%,var(--night-card))}
+html[data-light] .night-question textarea {font-size:16px}
+html[data-light] .tones {margin:12px 0}
+html[data-light] .tones label {gap:7px;font-size:14px}
+html[data-light] .tones input {margin:0;accent-color:var(--night-gold)}
+html[data-light] #table-preview:has(>p:only-child) {
+  display:grid;
+  place-items:center;
+  align-content:center;
+  text-align:center;
+  padding:24px 8px;
+  color:var(--night-ash);
+  font:italic 23px/1.4 var(--night-display);
+}
+html[data-light] .shop-grid .shop-card,html[data-light] .shop-grid .shop-card > div {display:flex;flex-direction:column}
+html[data-light] .shop-grid .shop-card > div {flex:1}
+html[data-light] .shop-grid .shop-card .btn {margin-top:auto}
+html[data-light] .daily-strip .daily-music h3 {font-size:clamp(28px,3.3vw,42px)}
+html[data-light] .daily-strip .daily-music p {font-size:15px;line-height:1.6;max-width:46ch}
+html[data-light] .daily-strip .daily-music .btn {align-self:flex-start;padding-inline:25px}
+html[data-light] .daily-strip .daily-feature {box-shadow:none}
+html[data-light] .footer-links {gap:4px 20px}
+html[data-light] .footer-bottom {font-size:13px}
+@media(max-width:760px) {
+  html[data-light] .rooms .room-button {font-size:12px;padding:9px 12px}
+  html[data-light] .dock {padding-left:54px}
+  html[data-light] body:not(:has(.spotify-player.minimized)) .dock {padding-left:0}
+  html[data-light] body .spotify-player.minimized {z-index:36;bottom:calc(7px + env(safe-area-inset-bottom))}
+  html[data-light] body.mobile-nav-open .spotify-player {display:none}
+  html[data-light] .dock a {font-size:11px}
+  html[data-light] .dock span {font-size:18px}
+  html[data-light] .site-footer {gap:18px}
+}
+@media(max-width:479px) {
+  html[data-light] .gallery-grid {grid-template-columns:minmax(0,1fr)}
+  html[data-light] .gallery-grid .art-card h3 {font-size:25px}
+}
+
+html[data-light] main > button.light-picker {float:right}
+html[data-light] main > .brand {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  min-height:44px;
+  margin-bottom:18px;
+  font:600 28px/1 var(--night-display);
+  text-decoration:none;
+}
+html[data-light] main > .brand i {color:var(--night-gold)}

@@ -289,6 +289,7 @@ if(quiz){
  }
 
   const answers=[];
+  let eventStarted=false;
   function step(){
     quiz.replaceChildren();quiz.classList.remove('character-result');quiz.style.background='';
     if(answers.length===8){
@@ -323,7 +324,7 @@ if(quiz){
       for(const [label,value] of options)add(quiz,'button',label,()=>{answers.push(value);step()});
       if(answers.length)add(quiz,'button',roomText('← Önceki soru','← Previous'),()=>{answers.pop();step()}).className='back';
     }
-    const heading=quiz.querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});
+    const heading=quiz.querySelector('h2');heading.tabIndex=-1;if(eventStarted)heading.focus({preventScroll:true});eventStarted=true;
   }
   step();
 }

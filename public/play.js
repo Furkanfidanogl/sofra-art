@@ -49,9 +49,18 @@ const names = () =>
       'Sound room',
     ],
   )
-const symbols = ['☕', '🏮', '🥄', '🫧', '☾', '◷', '✧', '♫']
+const symbols = [
+  'M3 8h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 9h2a3 3 0 0 1 0 6h-2M3 22h15M8 5V2m4 3V2',
+  'M8 3h8M8 19h8M12 19v4M9 3C1 8 3 18 9 19M15 3c8 5 6 15 0 16M10 6v10m4-10v10',
+  'M14 10C10 6 17 1 21 3c2 4-3 11-7 7ZM14 10 3 21M10 21h11',
+  'M9 9a6 6 0 1 0 .1 0M17 2a4 4 0 1 0 .1 0M20 16a2 2 0 1 0 .1 0M6 15q0-2 2-3',
+  'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12ZM17 3v6m-3-3h6',
+  'M12 2a10 10 0 1 0 .1 0M12 6v6l4 2',
+  'M10 4q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9ZM19 2v6m-3-3h6',
+  'M9 17V6l12-3v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
+]
 export function toy(i, next = false) {
-  return `<a class="toy" style="--paint:${colors[i]}" href="${paths[i][0] === '#' ? '/' : ''}${paths[i]}"><b aria-hidden="true">${symbols[i]}</b><span>${next ? '<small>' + tr('Rafta sıradaki', 'Next on the shelf') + '</small>' : ''}${names()[i]}</span></a>`
+  return `<a class="toy" style="--paint:${colors[i]}" href="${paths[i][0] === '#' ? '/' : ''}${paths[i]}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${symbols[i]}"/></svg><span>${next ? '<small>' + tr('Rafta sıradaki', 'Next on the shelf') + '</small>' : ''}${names()[i]}</span></a>`
 }
 export function effect(i) {
   if (

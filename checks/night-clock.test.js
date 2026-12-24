@@ -5,7 +5,8 @@ import {phase,nightDay,visit,eventAt,solstice,start,pick} from '../public/night-
 test('Turkish dotless i is present in each ordinary Latin face and not routed to ext',()=>{
   const css=readFileSync('public/fonts/night-fonts.css','utf8');
   const faces=css.match(/@font-face[^}]+/g);
-  assert.equal(faces.length,10);
+  assert.equal(faces.length,15);
+  assert.equal(faces.filter(face=>face.includes("-core-wght")).length,5);
   for(const face of faces)assert.equal(face.includes('U+0131'),!face.includes('latin-ext'));
 });
 test('local themes and candle boundaries',()=>{
