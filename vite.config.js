@@ -1,14 +1,35 @@
 import fs from 'node:fs';
+import postcss from 'postcss';
 import path from 'node:path';
 import {defineConfig,loadEnv,transformWithEsbuild} from 'vite';
 import {pageTemplate} from './src/page-template.js';
 import {daily,artworks} from './src/content.js';
 import {nightGreeting,nightNumber} from './src/night-design.js';
 
+// Keep every rule that can match the static document, including all themes,
+// breakpoints, pseudo-classes and complex selectors. Restore the full cascade
+// in source order for controls created by the application.
+function firstPaint(css,classes){
+  const root=postcss.parse(css);
+  root.walkRules(rule=>{
+    const absent=selector=>!selector.includes('(') && !selector.includes('\\') &&
+      [...selector.matchAll(/\.([a-zA-Z_-][\w-]*)/g)].some(([,name])=>!classes.has(name));
+    if(rule.selectors.every(absent))rule.remove();
+  });
+  root.walkAtRules('media',rule=>{if(!rule.nodes?.length)rule.remove()});
+  return root.toString();
+}
+
 export default defineConfig(({mode})=>{
   const env=loadEnv(mode,process.cwd(),'VITE_');
   const readingScriptPath=path.resolve(process.cwd(),'src/reading-room.js');
-  return {plugins:[{
+  return {css:{postcss:{plugins:[{
+    postcssPlugin:'inline-home-fonts',
+    AtRule:{import(rule){
+      // The HTML already provides these fonts. Avoid a nested network request.
+      if(rule.params.includes('/fonts/night-fonts.css'))rule.remove();
+    }}
+  }]}},plugins:[{
     name:'sofra-public-shell',
     configureServer(server){
       server.middlewares.use('/sound-presence.js',(_req,res)=>{
@@ -32,6 +53,7 @@ export default defineConfig(({mode})=>{
       this.emitFile({type:'asset',fileName:'reading-room.js',source:fs.readFileSync(readingScriptPath,'utf8')});
     },
     transformIndexHtml:{order:'post',async handler(html,ctx){
+      let home;
       if(ctx.bundle){
         // Keep the first paint independent of stylesheet round trips.
         const fonts=fs.readFileSync('public/fonts/night-fonts.css','utf8');
@@ -41,6 +63,7 @@ export default defineConfig(({mode})=>{
           .replace('<link href="/fonts/night-fonts.css?v=2" rel="stylesheet" />',()=>'<style data-fonts>'+fonts+'</style>')
           .replace('<link rel="stylesheet" href="/light.css">',()=>'<style data-light-css>'+light+'</style>')
           .replace(/<link [^>]*rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/g,(_,file)=>{
+            home=file;
             const css=String(ctx.bundle[file].source).replace(/@import[^;]*night-fonts\.css[^;]*;/g,'');
             return '<style data-home-css>'+css+'</style>';
           });
@@ -59,7 +82,16 @@ export default defineConfig(({mode})=>{
       const scene = fs.readFileSync('src/first-scene.js','utf8');
       const ready = loadingShell.replace(/<picture>.*?<\/picture>/, picture =>
         `<template>${picture}</template><script>${scene}</script><noscript>${picture}</noscript>`);
-      return html.replace('<div id="app"></div>',()=>`<div id="app">${ready}</div>`);
+      const page=html.replace('<div id="app"></div>',()=>`<div id="app">${ready}</div>`);
+      if(!ctx.bundle)return page;
+      const classes=new Set([...page.slice(page.indexOf('<body')).matchAll(/class="([^"]*)"/g)]
+        .flatMap(match=>match[1].split(/\s+/)));
+      if(!home)throw new Error('Missing home stylesheet');
+      const links=['/light.css','/'+home].map(href=>
+        `<link rel="stylesheet" media="print" data-full-style href="${href}">`).join('');
+      return page.replace(/<style data-(light|home)-css>([\s\S]*?)<\/style>/g,
+        (_,name,css)=>`<style data-${name}-css>${firstPaint(css,classes)}</style>`)
+        .replace('</head>',links+'</head>');
     }}
   }]};
 });

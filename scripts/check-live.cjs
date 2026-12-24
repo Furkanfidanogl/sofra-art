@@ -40,7 +40,10 @@ async function read(url){return fetch(new URL(url,origin),{signal:AbortSignal.ti
   }
   const entry=html.match(/<script[^>]+type="module"[^>]+src="([^"]+)"/)?.[1];
   assert.ok(entry && built.includes(entry),'Unexpected JS entry');
-  const assets=[entry,'/shop.js','/cup.js','/light.js','/metrics.js','/play.js','/clock-theme.js'];
+  const sheets=[...html.matchAll(/data-full-style href="([^"]+)"/g)].map(match=>match[1]);
+  assert.equal(sheets.length,2,'Missing interactive stylesheets');
+  assert.ok(sheets.every(file=>built.includes('data-full-style href="'+file+'"')),'Unexpected stylesheet');
+  const assets=[entry,...sheets,'/shop.js','/cup.js','/light.js','/metrics.js','/play.js','/clock-theme.js'];
   const matches=await Promise.all(assets.map(async url=>{
     const response=await read(url);assert.equal(response.status,200);const actual=Buffer.from(await response.arrayBuffer());const expected=fs.readFileSync(path.join(root,'dist',url));assert.equal(sha(actual),sha(expected),`Build differs: ${url}`);return{url,matchesBuild:true,immutable:response.headers.get('cache-control')?.includes('immutable')===true};
   }));
