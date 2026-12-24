@@ -81,8 +81,12 @@ export function pop(title, html, color) {
   box.style.setProperty('--paint', color)
   box.innerHTML = `<form method="dialog"><button aria-label="${tr('Kapat', 'Close')}">×</button></form><h2 id="toy-title">${title}</h2>${html}`
   document.body.append(box)
+  const openedAt = location.hash
   box.onclose = () => {
+    // A queued close event must not replace the next toy's URL.
+    if (!box.isConnected) return
     box.remove()
+    if (location.hash !== openedAt) return
     if (
       paths.slice(0, 4).includes(location.hash) ||
       location.hash === '#arkadas'

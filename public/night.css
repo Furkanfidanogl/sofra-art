@@ -37,7 +37,7 @@
 [data-phase=midnight] { --night-gold:#b9aff6; --halo:#c7d1de; --sky:#1a2244; --night:#24305c; }
 [data-phase=dawn] { --night-gold:#f0acbf; --halo:#f3c2b0; --sky:#403065; }
 @media(prefers-reduced-motion:no-preference) {
-  :root { transition:--night-gold 2s,--sky 2s,--halo 2s; }
+  :root:not([data-light]) { transition:--night-gold 2s,--sky 2s,--halo 2s; }
 }
 [data-tone=calm],[data-id=calm]{--tone:#7fc1b2}
 [data-tone=dream],[data-id=dream],[data-product=life-in-weeks]{--tone:#b9aff6}

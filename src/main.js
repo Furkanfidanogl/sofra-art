@@ -1108,7 +1108,15 @@ window.addEventListener('scroll',()=>{
   lastScroll=y;
 },{passive:true});
 resetInitialPosition();
-render(lang==='tr');renderPlayer();handleHash();
+// The Turkish first visit already has the complete public template in the response.
+const shellButtons=document.querySelectorAll('#app [data-shell-button]');
+if(shellButtons.length && lang==='tr' && !visits.length && !pendingNightDraft && backendEnabled() && new Date().getHours()!==0){
+  for(const button of shellButtons){button.disabled=false;button.removeAttribute('data-shell-button')}
+  document.querySelector('a.hero-date').textContent=todayDate()+' · Gece No. '+nightNumber(displayedDay);
+  syncAccountUI();syncAmbience();renderTable();renderGallery();imageLoading.refresh();
+  document.dispatchEvent(new Event('sofra-render'));
+}else render(lang==='tr');
+renderPlayer();handleHash();
 // The first screen is static. Fetch live material when the visitor approaches it.
 async function loadFirstDaily(){
   await afterScroll();
@@ -1141,7 +1149,7 @@ function watchGallery(){
 }
 watchGallery();
 document.addEventListener('sofra-render',watchGallery);
-if(location.hash || window.scrollY>0)loadFirstDaily();
+if(location.hash || lastScroll>0)loadFirstDaily();
 else window.addEventListener('scroll',loadFirstDaily,{passive:true,once:true});
 
 // Restore and track Auth independently of gallery/player rendering.

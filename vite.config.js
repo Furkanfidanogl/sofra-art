@@ -41,7 +41,7 @@ export default defineConfig(({mode})=>{
       const day=new Intl.DateTimeFormat('sv-SE',options).format(now);
       const shell=pageTemplate({d:daily,art:artworks[0],account:{loading:true,label:''},dateLabel,night:nightNumber(day),greeting:nightGreeting(now,'tr'),backend});
       // Anchors work immediately; application actions become available after JS initializes.
-      const loadingShell=shell.replace(/<button(?![^>]*\bdisabled\b)([^>]*)>/g,'<button disabled$1>');
+      const loadingShell=shell.replace(/<button(?![^>]*\bdisabled\b)([^>]*)>/g,'<button disabled data-shell-button$1>');
       return html.replace('<div id="app"></div>',`<div id="app">${loadingShell}</div>`);
     }
   }]};
