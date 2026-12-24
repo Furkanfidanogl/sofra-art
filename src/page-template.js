@@ -31,7 +31,7 @@ export function pageTemplate({d,art,account,dateLabel,night='001',greeting='',re
     </div></header>
     <main id="anasayfa">
       <section class="hero" aria-labelledby="sofra-title">
-        <picture><source media="(max-width: 680px)" srcset="/images/night/hero-mobile.webp"><img src="/images/night/hero.webp" alt="${copy('Marmaris koyuna bakan pencerede kahve, kitap ve mum','Coffee, book and candle at a window overlooking Marmaris Bay')}" fetchpriority="high" width="1024" height="508"><i class="flame"></i><button data-sky></button><span class="flies"></span></picture>
+        <picture><source type="image/avif" media="(max-width: 680px)" srcset="/images/night/hero-mobile.avif"><source type="image/avif" srcset="/images/night/hero.avif"><source media="(max-width: 680px)" srcset="/images/night/hero-mobile.webp"><img src="/images/night/hero.webp" alt="${copy('Marmaris koyuna bakan pencerede kahve, kitap ve mum','Coffee, book and candle at a window overlooking Marmaris Bay')}" fetchpriority="high" width="1024" height="508"><i class="flame"></i><button data-sky></button><span class="flies"></span></picture>
         <div class="hero-content">
           <a hidden data-solstice href="/en-uzun-gece/">${copy("Yılın en uzun gecesi. Kimse acele etmesin.","The longest night. Take your time.")} ↗</a><div><a href="/gece/" class="hero-date" hidden>${esc(dateLabel)} · ${copy('Gece No.','Night No.')} ${esc(night)}</a><span class="hero-date" data-phase-label hidden></span></div>
           ${greeting?`<p class="hero-greeting">${esc(greeting)}</p>`:''}

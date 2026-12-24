@@ -16,8 +16,14 @@ test('responsive local variants match their sources, exist and share the hero pr
   const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
   const template=fs.readFileSync(new URL('../src/page-template.js',import.meta.url),'utf8');
   for(const [image,query] of [['hero-mobile','max-width: 680px'],['hero','min-width: 681px']]){
-    assert.ok(html.includes(`href="/images/night/${image}.webp" media="(${query})"`));
+    assert.ok(html.includes(`href="/images/night/${image}.avif" media="(${query})" type="image/avif"`));
     assert.ok(template.includes(`/images/night/${image}.webp`));
+    assert.ok(template.includes(`/images/night/${image}.avif`));
+    for(const suffix of ['', '-dusk','-midnight']){
+      const name=image.replace('hero','hero'+suffix);
+      const size=ext=>fs.statSync(new URL(`../public/images/night/${name}.${ext}`,import.meta.url)).size;
+      assert.ok(size('avif')>1000 && size('avif')<size('webp'));
+    }
   }
 });
 test('arbitrary or private uploaded images never enter the local transformation allowlist',()=>{

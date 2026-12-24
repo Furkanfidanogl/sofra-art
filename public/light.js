@@ -26,7 +26,7 @@ if (!home)
   } catch {}
 const day = dayNumber(),
   now = new Date()
-const special = () => occasion(now)
+const special = occasion(now)
 const previous = read('visits-home', 0)
 let visits = previous
 if (home) {
@@ -46,8 +46,15 @@ function channel(i) {
 function film(id) {
   return `<button class="episode" data-video="${id}" aria-label="${tr('Bölümü oynat', 'Play episode')}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><b>▶</b></button>`
 }
+const englishBooks = 'The Metamorphosis|The Trial|Pride and Prejudice|Pride and Prejudice|Persuasion|Sense and Sensibility|A Tale of Two Cities|A Christmas Carol|Anna Karenina|The Death of Ivan Ilyich|The Brothers Karamazov|Crime and Punishment|The Idiot|Notes from Underground|The Picture of Dorian Gray|The Picture of Dorian Gray|The Importance of Being Earnest|Frankenstein|Frankenstein|A Dream Within a Dream|The Raven|The Tell-Tale Heart|Dracula|Strange Case of Dr Jekyll and Mr Hyde|Treasure Island|Alice in Wonderland|Alice in Wonderland|Through the Looking-Glass|Hamlet|Hamlet|As You Like It|Romeo and Juliet|A Midsummer Night’s Dream|Twelfth Night|The Tempest|Jane Eyre|Wuthering Heights|Moby-Dick|Twenty Thousand Leagues Under the Seas|The Count of Monte Cristo|The Three Musketeers|Don Quixote|Inferno|The Odyssey|The Sign of Four|A Scandal in Bohemia|The Wonderful Wizard of Oz|The Great Gatsby|Mrs Dalloway|Walden'.split('|')
+const englishDay = 'Anne of Green Gables|Anne of Green Gables|The Secret Garden|The Secret Garden|Little Women|Peter and Wendy|Society and Solitude|Alice in Wonderland|Lady Windermere’s Fan|Pride and Prejudice|Northanger Abbey|Sonnet 18|Hamlet|War and Peace|Les Misérables|The Wonderful Wizard of Oz|A Christmas Carol|Anne of Green Gables|Gone with the Wind|The Wizard of Oz|Dead Poets Society|Finding Nemo|Toy Story|Forrest Gump|The Shawshank Redemption|Up|Meet the Robinsons|Star Wars|Lilo & Stitch|The Lion King'.split('|')
+function sourceLabel(label,title) {
+  if (!en()) return label
+  const author = label.includes(', ') ? label.split(', ')[0] + ', ' : ''
+  return author + title + (label.match(/ \(\d{4}\)$/)?.[0] || '')
+}
 function bookCard() {
-  return `<blockquote>${en() ? booksEn[day % 50] : book[0]}</blockquote><small>${book[1]}</small>${day % 50 === 0 ? '<a href="https://www.youtube.com/shorts/x6VEIjZvoA8">' + tr('Bu kitabı 60 saniyede izle', 'Watch this book in 60 seconds') + ' ↗</a>' : ''}`
+  return `<blockquote>${en() ? booksEn[day % 50] : book[0]}</blockquote><small>${sourceLabel(book[1],englishBooks[day % 50])}</small>${day % 50 === 0 ? '<a href="https://www.youtube.com/shorts/x6VEIjZvoA8">' + tr('Bu kitabı 60 saniyede izle', 'Watch this book in 60 seconds') + ' ↗</a>' : ''}`
 }
 const booksEn =
   `Gregor Samsa woke from uneasy dreams one morning to find himself transformed into a gigantic insect.|Someone must have slandered Josef K., for one morning he was arrested without having done anything wrong.|It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.|I declare after all there is no enjoyment like reading!|You pierce my soul. I am half agony, half hope.|I wish, as well as everybody else, to be perfectly happy; but, like everybody else, it must be in my own way.|It was the best of times, it was the worst of times.|I will honour Christmas in my heart, and try to keep it all the year.|All happy families are alike; each unhappy family is unhappy in its own way.|Ivan Ilyich’s life had been most simple and most ordinary and therefore most terrible.|Above all, don’t lie to yourself.|Pain and suffering are always inevitable for a large intelligence and a deep heart.|Beauty will save the world.|I am a sick man… I am a spiteful man.|The only way to get rid of a temptation is to yield to it.|To define is to limit.|I never travel without my diary. One should always have something sensational to read in the train.|Beware; for I am fearless, and therefore powerful.|Nothing is so painful to the human mind as a great and sudden change.|All that we see or seem is but a dream within a dream.|Quoth the Raven, “Nevermore.”|True! Nervous, very, very dreadfully nervous I had been and am; but why will you say that I am mad?|Welcome to my house! Enter freely and of your own will!|Man is not truly one, but truly two.|Fifteen men on the dead man’s chest — Yo-ho-ho, and a bottle of rum!|Curiouser and curiouser!|Begin at the beginning, and go on till you come to the end: then stop.|Sometimes I’ve believed as many as six impossible things before breakfast.|To be, or not to be, that is the question.|There is nothing either good or bad, but thinking makes it so.|All the world’s a stage.|Parting is such sweet sorrow.|The course of true love never did run smooth.|Some are born great, some achieve greatness, and some have greatness thrust upon ’em.|We are such stuff as dreams are made on.|I am no bird; and no net ensnares me.|Whatever our souls are made of, his and mine are the same.|Call me Ishmael.|The sea is everything.|All human wisdom is contained in these two words: wait and hope.|All for one, one for all.|Until death all is life.|Midway through our life’s journey I found myself in a dark wood.|Tell me, Muse, of that resourceful man.|When you have eliminated the impossible, whatever remains, however improbable, must be the truth.|You see, but you do not observe.|You have plenty of courage, I am sure. All you need is confidence in yourself.|So we beat on, boats against the current, borne back ceaselessly into the past.|Mrs Dalloway said she would buy the flowers herself.|I went to the woods because I wished to live deliberately.`.split(
@@ -116,10 +123,12 @@ function theme() {
       .finished.then(() => fade.remove())
   }
   if (!previous || previous !== key) {
-  pic.querySelector('source').srcset =
-    '/images/night/hero' + suffix + '-mobile.webp'
-  pic.querySelector('img').src = '/images/night/hero' + suffix + '.webp'
-  pic.style.backgroundImage = 'url(/images/night/hero' + suffix + '-tiny.webp)'
+    const base = '/images/night/hero' + suffix
+    for (const source of pic.querySelectorAll('source')) {
+      source.srcset = base + (source.media ? '-mobile' : '') + (source.type ? '.avif' : '.webp')
+    }
+    pic.querySelector('img').src = base + '.webp'
+    pic.style.backgroundImage = 'url(' + base + '-tiny.webp)'
   }
   $('#sofra-title').innerHTML = daytime
     ? tr(
@@ -152,7 +161,7 @@ function theme() {
     ? '“' + (en() ? daylight[day % 30] : collection.day[day % 30][0]) + '”'
     : quote.dataset.night
   credit.textContent = daytime
-    ? collection.day[day % 30][1]
+    ? sourceLabel(collection.day[day % 30][1],englishDay[day % 30])
     : credit.dataset.night
   const pin = $('.daily-thought a')
   const url = new URL(pin.href)
@@ -225,6 +234,7 @@ function shell() {
     const cards = all('.reading-card,.shop-card,.daily-item,.shelf .toy')
     const cat = document.createElement('button')
     cat.className = 'hidden-cat'
+    cat.style.visibility = 'hidden'
     cat.textContent = '🐈'
     cat.setAttribute('aria-label', tr('Gizli kedi', 'Hidden cat'))
     const place = cards[day % cards.length]
@@ -233,6 +243,7 @@ function shell() {
     const positionCat=()=>{
       cat.style.top = place.offsetTop + 8 + 'px'
       cat.style.left = place.offsetLeft + place.offsetWidth - 45 + 'px'
+      cat.style.visibility = 'visible'
     }
     const resize=new ResizeObserver(()=>{if(!place.isConnected)resize.disconnect();else positionCat()})
     resize.observe(holder)
@@ -283,11 +294,11 @@ function shell() {
         (listen.textContent = tr('Kahvaltı müziğini aç', 'Breakfast music'))
       $('.daily-music').append(listen)
     }
-    if (special()) {
+    if (special) {
       hero.classList.add('holiday')
       $('.hero-buttons').insertAdjacentHTML(
         'afterend',
-        '<p class="season">' + special() + '</p>',
+        '<p class="season">' + special + '</p>',
       )
     }
     if (location.hash === '#tesekkur' || location.pathname === '/tesekkur/')
@@ -409,11 +420,44 @@ function pages() {
     $('main').insertAdjacentHTML('beforeend', toy((i + 1) % 8, true))
   }
   if (location.pathname === '/oku/') {
+    const excerpts = en() ? [
+      ['A Christmas Carol · Charles Dickens (1843)', 'I have always thought of Christmas as a good time. A kind, forgiving, generous, pleasant time. The one time in the long year when people open their closed hearts freely. Even if it never put a single gold coin in my pocket, I believe it has done me good and will do me good.', 'Open one heart a little today. Your own will do.'],
+      ['Walden · Henry David Thoreau (1854)', 'I went to the woods because I wished to live deliberately, to face only the essential facts of life, and see if I could not learn what it had to teach. I did not wish to discover, when I came to die, that I had never lived.', 'No woods nearby? Try five minutes by a window.'],
+      ['The Secret Garden · Frances Hodgson Burnett (1911)', 'At first people refuse to believe that a strange new thing can be done. Then they begin to hope it can be done. Then they see it can be done. Then it is done and all the world wonders why it was not done centuries ago.', 'That odd little idea might be the first seed in your garden.'],
+      ['White Nights · Fyodor Dostoevsky (1848)', 'May your sky always be clear and your sweet smile always bright and free of care. A thousand thanks for that one minute of happiness you gave a lonely, grateful heart. My God, a whole minute of happiness! Is that too little for an entire life?', 'Find your one minute today. That will do.'],
+      ['The Wind in the Willows · Kenneth Grahame (1908)', 'Believe me, my young friend, there is nothing, absolutely nothing, half so much worth doing as simply messing about in boats. Just messing about. In them or out of them, it makes no difference. Nothing seems really to matter, and that is the beauty of it.', 'Make time to potter today, with no particular end in mind.'],
+    ] : collection.long
+    if (en()) {
+      $('.info-kicker').textContent='Reading room'
+      $('main h1').textContent='Stories to read while the tea brews'
+      $('.lede').textContent='Choose a short story or essay. The originals are in Turkish.'
+      const filters=['All','Slow down','Art','Small things']
+      all('[data-topic-filter]').forEach((el,i)=>el.textContent=filters[i])
+      $('.info-filters').setAttribute('aria-label','Filter by topic')
+      const texts=[
+        ['Night Train · The Last Compartment','Half a scarf to knit before morning.'],
+        ['For anyone awake at 3 am','Waking up does not mean something is wrong.'],
+        ['Taking the side of small things','Coffee while it is still warm and an unexpected smile.'],
+        ['Do we have to understand a painting?','Sometimes simply looking is enough.'],
+        ['Slowing down is a way of arriving','A few minutes without filling every gap.']
+      ]
+      all('.info-read').forEach((el,i)=>{
+        el.querySelector('h2').textContent=texts[i][0]
+        el.querySelector('p').textContent=texts[i][1]
+        el.querySelector('span').textContent=(el.textContent.match(/\d+/)?.[0] || 2)+' min'
+        const link=el.querySelector('.info-read-link')
+        if(link)link.textContent='Read in Turkish →'
+      })
+    }
     all('.info-read').forEach(badge)
     $('main').insertAdjacentHTML(
       'beforeend',
-      `<section class="sips"><h2>${tr('Bir çaylık alıntılar','Tea break reads')}</h2>${collection.long.map(([title, quote, note]) => `<article><span class="tea-label">${tr('1 çay','1 tea')}</span><h3>${title}</h3><blockquote>${quote}</blockquote><p>Sofra notu · ${note}</p></article>`).join('')}</section>`,
+      `<section class="sips"><h2>${tr('Bir çaylık alıntılar','Tea break reads')}</h2>${excerpts.map(([title, quote, note]) => `<article><span class="tea-label">${tr('1 çay','1 tea')}</span><h3>${title}</h3><blockquote>${quote}</blockquote><p>${tr('Sofra notu','Sofra note')} · ${note}</p></article>`).join('')}</section>`,
     )
+    $('main').insertAdjacentHTML('beforeend', `<section class="sips"><h2>ShelfFlicks</h2><div class="cinemas">
+      <article><h3>${tr('Dönüşüm','The Metamorphosis')} · Franz Kafka</h3><p>${tr('Gregor bir böcek olarak uyandığında neden önce treni düşünüyor?', 'Why does Gregor worry about the train when he wakes up as an insect?')}</p>${film('x6VEIjZvoA8')}</article>
+      <article><h3>${tr('Küçük Prenses','A Little Princess')} · Frances Hodgson Burnett</h3><p>${tr('Sara altı çörek aldı. Peki neden yalnızca birini yedi?', 'Sara bought six buns. Why did she eat only one?')}</p>${film('hm9hKXlFZG4')}</article>
+    </div></section>`)
   }
   const slugs = [
     'gece-treni',
@@ -429,8 +473,9 @@ function pages() {
       'beforeend',
       `<div class="after-read"><a href="/#eser-nga-61379">${tr('Şemsiyeli Kadın','Woman with a Parasol')} ↗</a><a href="/oku/${slugs[(pos + 1) % slugs.length]}/">${tr('Sıradaki yazı','Next essay')} →</a>${toy(pos % 4)}</div>`,
     )
-    if ($('main').textContent.includes('Dönüşüm'))
-      $('main').insertAdjacentHTML('beforeend', film('x6VEIjZvoA8'))
+    const text = $('main').textContent
+    for(const [pattern,id] of [[/Dönüşüm|The Metamorphosis/i,'x6VEIjZvoA8'],[/Küçük Prenses|A Little Princess/i,'hm9hKXlFZG4']])
+      if(pattern.test(text))$('main').insertAdjacentHTML('beforeend',film(id))
   }
 }
 let balloon = read('balloon', Math.floor(Math.random() * 6))
@@ -621,3 +666,43 @@ if (
     })
   }, {passive: true})
 }
+
+// Checkout is hosted by Gumroad. A visit alone never confirms a purchase.
+let checkoutStarted = 0
+const checkoutKey = 'sofra:shop-visit'
+try { checkoutStarted = Number(sessionStorage.getItem(checkoutKey)) || 0 } catch {}
+function rememberShopLink(event) {
+  const link = event.target.closest('a')
+  if (link?.origin !== 'https://fatihfidanogl.gumroad.com' || !/^\/l\/(ggxult|bjtnhk|fytkay)$/.test(link.pathname)) return
+  checkoutStarted = Date.now()
+  try { sessionStorage.setItem(checkoutKey, String(checkoutStarted)) } catch {}
+}
+function clearShopLink() {
+  checkoutStarted = 0
+  try { sessionStorage.removeItem(checkoutKey) } catch {}
+  $('#shop-return')?.remove()
+}
+function onShopReturn() {
+  if (!checkoutStarted || document.hidden || !document.hasFocus()) return
+  if (Date.now()-checkoutStarted > 3600000 || $('.thanks')) return clearShopLink()
+  if ($('#shop-return')) return
+  const panel = document.createElement('aside')
+  panel.id = 'shop-return'
+  panel.setAttribute('aria-label',tr('Dükkândan dönüş','Back from the shop'))
+  panel.innerHTML = `<p>${tr('Gumroad’da satın almayı tamamladın mı?', 'Did you complete your purchase on Gumroad?')}</p>
+    <a class="btn btn-primary" href="/tesekkur/">${tr('Evet, mumumu yak', 'Yes, light my candle')}</a>
+    <button type="button" class="btn btn-ghost">${tr('Kapat', 'Close')}</button>`
+  panel.querySelector('button').onclick = clearShopLink
+  panel.querySelector('a').onclick = () => {
+    checkoutStarted = 0
+    try { sessionStorage.removeItem(checkoutKey) } catch {}
+  }
+  const host = $('dialog[open]') || document.body
+  host.append(panel)
+  if (host !== document.body) host.addEventListener('close',()=>panel.remove(),{once:true})
+}
+document.addEventListener('click',rememberShopLink,true)
+window.addEventListener('focus',onShopReturn)
+window.addEventListener('pageshow',onShopReturn)
+document.addEventListener('visibilitychange',onShopReturn)
+onShopReturn()

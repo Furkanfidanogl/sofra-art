@@ -10,8 +10,9 @@
     <meta name="description" content="Sofra Art’ta günün eserini ve şarkısını keşfet, kısa okumalarla mola ver ve Gece Masası’na bir not bırak." />
     <title>Sofra Art — Gece Molası: Günün Eseri, Müzik ve Kısa Okumalar</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
-    <link rel="preload" as="image" href="/images/night/hero.webp" media="(min-width: 681px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/images/night/hero-mobile.webp" media="(max-width: 680px)" fetchpriority="high" />
+    <script src="/clock-theme.js"></script>
+    <link rel="preload" as="image" href="/images/night/hero.avif" media="(min-width: 681px)" type="image/avif" fetchpriority="high" />
+    <link rel="preload" as="image" href="/images/night/hero-mobile.avif" media="(max-width: 680px)" type="image/avif" fetchpriority="high" />
     <link rel="preload" as="font" href="/fonts/night-cormorant-garamond-latin-wght-normal.woff2" type="font/woff2" crossorigin />
     <link rel="preload" as="font" href="/fonts/night-inter-latin-wght-normal.woff2" type="font/woff2" crossorigin />
     <link href="/fonts/night-fonts.css?v=2" rel="stylesheet" />
@@ -41,10 +42,9 @@
     <link rel="modulepreload" href="/play.js">
     <link rel="modulepreload" href="/collection.js">
     <link rel="modulepreload" href="/metrics.js">
-    <link rel="stylesheet" href="/light.css"><script src="/clock-theme.js"></script></head>
+    <link rel="stylesheet" href="/light.css"></head>
   <body>
     <a class="skip-link" href="#anasayfa">İçeriğe geç</a>
-    <form hidden name="fincan" method="POST" data-netlify="true" netlify-honeypot="website"><input name="website"><input type="email" name="email"></form>
     <div id="app"></div>
     <noscript><p class="notice">Galeri, yorumlar ve müzik gibi etkileşimler için JavaScript’i açabilirsin. <a href="/gizlilik/">Gizlilik ve verilerin</a></p></noscript>
     <div id="player-root"></div>

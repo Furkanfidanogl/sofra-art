@@ -362,7 +362,8 @@ html[data-light] .night-block {
   scroll-margin-top: 68px;
 }
 html[data-light] .night-block:before {
-  content: var(--symbol);
+  content: var(--symbol, '✧');
+  line-height: 39px;
   display: block;
   text-align: center;
   margin: 0 auto 18px;
@@ -1154,3 +1155,28 @@ html[data-light] .hero.offscreen :is(.night-scroll, [data-sky])::before,
 html[data-light] .hero.offscreen [data-sky]::after {
   animation-play-state: paused;
 }
+html[data-light] .hero .salute { min-height: 1.6em; }
+html[data-light] .hero h1 { min-height: 2em; }
+html[data-light] .hero h1 em { display:block; }
+#shop-return {
+  padding: 16px;
+  border-radius: var(--night-radius);
+  background: var(--night-card);
+  color: var(--night-cream);
+  border: 1px solid var(--night-line);
+  box-shadow: 0 8px 35px #15294226;
+  text-align: center;
+}
+body > #shop-return {
+  position: fixed;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  width: min(410px, 94vw);
+}
+#shop-return p { margin: 0 0 12px; }
+#shop-return .btn { display:inline-flex; align-items:center; padding: 10px 14px; }
+#shop-return .btn-primary { background:var(--night-gold); color: var(--button-text); }
+#shop-return .btn-ghost { color: var(--night-cream); }
+#subscribe input[name=email] { width:100%; margin-top:8px; min-height:44px; padding:10px; }

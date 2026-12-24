@@ -103,3 +103,20 @@ test('Gallery thumbnails stay small and originals remain available', () => {
     assert.ok(statSync(file.replace('/met/','/thumb/')).size < 110000)
   }
 })
+
+test('First-paint clock is permitted by the production script policy',async()=>{
+  const {createHash}=await import('node:crypto')
+  const hash=createHash('sha256').update(readFileSync('public/clock-theme.js')).digest('base64')
+  assert.ok(readFileSync('netlify.toml','utf8').includes("'sha256-"+hash+"'"))
+})
+
+test('Preview switches at 06:00 and 19:00 in Marmaris, including midnight',async()=>{
+  const {coverAt}=await import('../netlify/edge-functions/cover.js')
+  for(let hour=0;hour<24;hour++){
+    const date=new Date(Date.UTC(2026,0,1,hour-3))
+    const phase=coverAt(date)
+    assert.equal(phase,hour<6?'midnight':hour<19?'day':'dusk')
+    const bytes=readFileSync('public/images/night/share-'+(phase==='day'?'home':phase)+'.jpg')
+    assert.equal(bytes.readUInt16BE(0),0xffd8)
+  }
+})

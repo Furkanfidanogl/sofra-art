@@ -19,8 +19,8 @@ function allowedFile(file){
   if(file.startsWith('functions/'))return /\.(?:cjs|json)$/.test(file);
   if(file.startsWith('scripts/'))return /\.(?:cjs|py)$/.test(file);
   if(file.startsWith('checks/')||file.startsWith('integration/'))return /\.(?:js|cjs|json)$/.test(file);
-  if(['public/sofra.webmanifest','public/reading-index.js','public/night-clock.js','public/rooms.js','public/mixer.js','public/light.js','public/collection.js','public/play.js','public/metrics.js','public/clock-theme.js','netlify/summary.js','netlify/functions/pulse.js','netlify/functions/weekly.js','netlify/functions/episodes.js'].includes(file))return true;
-  if(file.startsWith('public/'))return /\.(?:html|css|svg|txt|xml|woff2|webp|jpg|png|wav|m4a)$/.test(file);
+  if(['public/sofra.webmanifest','public/reading-index.js','public/night-clock.js','public/rooms.js','public/mixer.js','public/light.js','public/collection.js','public/play.js','public/metrics.js','public/clock-theme.js','netlify/summary.js','netlify/admin.js','netlify/functions/cups.js','netlify/edge-functions/cover.js','netlify/functions/pulse.js','netlify/functions/weekly.js','netlify/functions/episodes.js'].includes(file))return true;
+  if(file.startsWith('public/'))return /\.(?:html|css|svg|txt|xml|woff2|webp|avif|jpg|png|wav|m4a)$/.test(file);
   return file==='netlify/functions/.gitkeep';
 }
 function checkPublication(){

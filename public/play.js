@@ -184,7 +184,7 @@ function cup(box, friend) {
     box.querySelector('output').innerHTML =
       `<h3>${sign}</h3><p>${reading}</p><strong>${color} · ${time}</strong><p>${special}</p><small>${tr('Eğlence içindir, kehanet değil.', 'Just for fun, not a prediction.')}</small>
  <button data-download>${tr('Kartı indir', 'Download card')}</button><button data-friend>${tr('Arkadaşına bak', 'A cup for a friend')}</button>
- <form id="subscribe"><label>${tr('Her sabah fincanını e-postana göndereyim mi?', 'Get your cup by email each morning?')}<input type="email" required aria-label="E-mail" name="email" placeholder="mail@example.com" autocomplete="email"></label><input name="website" hidden><button>${tr('Listeye katıl', 'Join the list')}</button><small role="status"></small></form>`
+ <form id="subscribe"><label>${tr('Her sabah fincanını e-postana göndereyim mi?', 'Get your cup by email each morning?')}<input type="email" required aria-label="E-mail" name="email" maxlength="254" placeholder="mail@example.com" autocomplete="email"></label><input name="website" hidden><small><a href="/gizlilik/" target="_blank" rel="noopener">${tr('Adresimi nasıl kullanıyorsunuz?', 'How is my address used?')}</a></small><button>${tr('Listeye katıl', 'Join the list')}</button><small role="status"></small></form>`
     const product = $('[data-product="memento-mori"]')
     if (product) box.querySelector('output').append(product.cloneNode(true))
     box.querySelector('[data-download]').onclick = async () => {
@@ -229,11 +229,11 @@ function cup(box, friend) {
       const submit = form.querySelector('button')
       if (submit.disabled) return
       submit.disabled = true
-      body.set('form-name', 'fincan')
+      body.set('consent', 'daily-cup-v1')
       try {
         if (location.hostname !== 'sofrart.tr') throw Error()
-        const r = await fetch('/', { method: 'POST', body })
-        if (!r.ok) throw Error()
+        const r = await fetch('/.netlify/functions/cups', { method: 'POST', body })
+        if (!r.ok || (await r.json()).saved !== true) throw Error()
         form.textContent = tr('Listeye katıldın.', 'You joined the list.')
       } catch {
         submit.disabled = false

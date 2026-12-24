@@ -109,3 +109,42 @@ export function adminHTML(s,ui) {
   }
   return `<div class="admin-body"><span class="eyebrow">SOFRA ART · YÖNETİM MASASI</span><h2>Bugün sofrada ne var?</h2><div class="notice">İçeriğini hazırla, taslağını sakla; hazır olduğunda yayınla.</div><div class="admin-tabs" role="group" aria-label="Yönetim bölümleri">${tabs.map(([id,label])=>`<button class="admin-tab ${ui.tab===id?'active':''}" data-action="admin-tab" data-id="${id}">${label}</button>`).join('')}</div>${body}</div>`;
 }
+
+export function cupList(panel, user) {
+  const box = document.createElement('details')
+  box.innerHTML = '<summary>Fincan e-posta listesi</summary><p role="status"></p><ul></ul>'
+  panel.prepend(box)
+  const status = box.querySelector('p'), list = box.querySelector('ul')
+  let version = 0
+  async function load(offset = 0) {
+    const turn = ++version
+    status.textContent = 'Liste yükleniyor…'
+    try {
+      const url = '/.netlify/functions/cups?offset=' + offset
+      const response = await fetch(url, {cache:'no-store', headers:{Authorization:'Bearer ' + await user.getIdToken()}})
+      if (!response.ok) throw Error()
+      const {rows,total} = await response.json()
+      if (version !== turn || !box.open || !panel.isConnected) return
+      status.textContent = total + ' kayıt'
+      list.replaceChildren()
+      for (const {email,joined} of rows) {
+        const item = document.createElement('li')
+        item.textContent = email + ' · ' + new Date(joined).toLocaleDateString('tr-TR')
+        list.append(item)
+      }
+      for (const [label,next] of [['Önceki',offset-25],['Sonraki',offset+25]]) {
+        if (next < 0 || next >= total) continue
+        const button=document.createElement('button')
+        button.type='button'
+        button.textContent=label
+        button.onclick=()=>load(next)
+        status.append(' ',button)
+      }
+    } catch { if (version === turn) status.textContent='Liste yüklenemedi. Kapatıp yeniden aç.' }
+  }
+  box.ontoggle=()=>{
+    version++
+    list.replaceChildren()
+    if (box.open) load()
+  }
+}

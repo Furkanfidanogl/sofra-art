@@ -86,6 +86,9 @@ test('reload resets section hashes to clean main URL and scrolls to top while pr
   vm.runInNewContext(fn+';resetInitialPosition()',s2);
   assert.deepEqual(replaced,[]);assert.deepEqual(scrolled,[]);
   replaced=[];scrolled=[];
+  const first=makeSandbox("", "navigate");
+  vm.runInNewContext(fn+";resetInitialPosition()",first);
+  assert.deepEqual(scrolled,[]);
   const s3=makeSandbox('#anasayfa','navigate');
   vm.runInNewContext(fn+';resetInitialPosition()',s3);
   assert.deepEqual(replaced,['/']);

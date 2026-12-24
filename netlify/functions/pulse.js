@@ -1,32 +1,9 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose'
+import { isAdmin } from '../admin.js'
 import { store, totals, report, events, dayAt } from '../summary.js'
-const keys = createRemoteJWKSet(
-  new URL(
-    'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com',
-  ),
-)
 export default async (req) => {
   const event = new URL(req.url).searchParams.get('event')
   if (req.method === 'GET' && event === 'report') {
-    try {
-      const { payload } = await jwtVerify(
-        (req.headers.get('Authorization') || '').replace(/^Bearer /, ''),
-        keys,
-        {
-          issuer: 'https://securetoken.google.com/sofra-512816',
-          audience: 'sofra-512816',
-          algorithms: ['RS256'],
-        },
-      )
-      if (
-        payload.admin !== true ||
-        !payload.email_verified ||
-        payload.firebase?.sign_in_provider !== 'google.com'
-      )
-        throw Error()
-    } catch {
-      return new Response(null, { status: 403 })
-    }
+    if (!await isAdmin(req)) return new Response(null, { status: 403 })
     return Response.json(report(await totals()), {
       headers: { 'Cache-Control': 'no-store' },
     })

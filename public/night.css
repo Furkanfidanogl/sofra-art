@@ -14,7 +14,7 @@
   --night-wine: #C97B6B;
   --night-moon: #C7D1DE;
   --night-display: 'Cormorant Garamond', Georgia, serif;
-  --night-reading: Lora, Georgia, serif;
+  --night-reading: SofraReading, Georgia, serif;
   --night-ui: Inter, system-ui, sans-serif;
   --night-radius: 14px;
   --night-glow: 0 0 24px color-mix(in srgb,var(--night-gold) 25%,transparent);

@@ -6,7 +6,7 @@ import {imageSource,imageAttributes,HERO_SIZES,GALLERY_SIZES} from './responsive
 import {createDialogFocus} from './dialog-focus.js';
 import {createFeedback,SOFRA_SHH} from './feedback.js';
 import {framedImage,createImageLoading} from './image-loading.js';
-let adminHTML;
+let adminHTML,cupList;
 import { spotifyTrackUrl, readSpotifyPreference, saveSpotifyPreference } from './spotify-track.js';
 import { artworks, daily, moods, readings, quizQuestions, quizResults } from './content.js';
 import { escapeHTML as esc, readDemo, saveDemo, checkComment } from './demo-store.js';
@@ -555,7 +555,7 @@ async function showAdmin(tab=currentAdminTab,refresh=true,options={}) {
   if(!document.querySelector('#admin-dialog[open]'))openDialog('#admin-dialog',`<div class="admin-body"><h2>Yönetim masası</h2><p role="status">Sofra hazırlanıyor…</p></div>`);
   const revision=viewRevision;
   if(!adminHTML){
-    try{({adminHTML}=await import('./admin-panel.js'))}
+    try{({adminHTML,cupList}=await import('./admin-panel.js'))}
     catch{
       if(ticket===dashboardRequest && sameView(revision,uid))renderDialog('#admin-dialog','<p role="alert">Yönetim paneli yüklenemedi.</p><button class="btn" data-action="admin">Tekrar dene</button>');
       return;
@@ -576,6 +576,7 @@ async function showAdmin(tab=currentAdminTab,refresh=true,options={}) {
   const stats=document.createElement('details');
   stats.innerHTML='<summary>Bugünün istatistikleri</summary><p role="status"></p>';
   panel.prepend(stats);
+  cupList(panel,user);
   stats.ontoggle=async()=>{
     if(!stats.open||!isAdmin())return;
     const out=stats.querySelector('p');out.textContent='Yükleniyor…';
@@ -1058,7 +1059,7 @@ function resetInitialPosition(){
   if(location.hash==='#anasayfa' || (navType==='reload' && location.hash && !isArtHash)){
     history.replaceState(null,'',location.pathname+location.search);
   }
-  if(!isArtHash && (navType==='reload' || !location.hash || location.hash==='#anasayfa'))window.scrollTo(0,0);
+  if(!isArtHash && (navType==='reload' || location.hash==='#anasayfa'))window.scrollTo(0,0);
 }
 function handleHash(){
   if(location.hash==='#anasayfa'){
@@ -1087,7 +1088,7 @@ document.addEventListener('input',event=>{
 });
 const mobileScreen=matchMedia('(max-width:760px)');
 mobileScreen.addEventListener('change',()=>document.body.classList.remove('header-away','header-scrolled'));
-let lastScroll=window.scrollY,scrollAt=-Infinity;
+let lastScroll=0,scrollAt=-Infinity;
 function afterScroll(){
   return new Promise(resolve=>{
     const check=()=>{

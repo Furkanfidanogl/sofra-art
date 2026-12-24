@@ -31,7 +31,20 @@ export default defineConfig(({mode})=>{
       this.emitFile({type:'asset',fileName:'night-card.js',source:fs.readFileSync('src/quote-card.js','utf8')});
       this.emitFile({type:'asset',fileName:'reading-room.js',source:fs.readFileSync(readingScriptPath,'utf8')});
     },
-    transformIndexHtml(html){
+    transformIndexHtml:{order:'post',handler(html,ctx){
+      if(ctx.bundle){
+        // Keep the first paint independent of stylesheet round trips.
+        const fonts=fs.readFileSync('public/fonts/night-fonts.css','utf8');
+        const light=fs.readFileSync('public/light.css','utf8');
+        const clock=fs.readFileSync('public/clock-theme.js','utf8');
+        html=html.replace('<script src="/clock-theme.js"></script>',()=>'<script>'+clock+'</script>')
+          .replace('<link href="/fonts/night-fonts.css?v=2" rel="stylesheet" />',()=>'<style data-fonts>'+fonts+'</style>')
+          .replace('<link rel="stylesheet" href="/light.css">',()=>'<style data-light-css>'+light+'</style>')
+          .replace(/<link [^>]*rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/g,(_,file)=>{
+            const css=String(ctx.bundle[file].source).replace(/@import[^;]*night-fonts\.css[^;]*;/g,'');
+            return '<style data-home-css>'+css+'</style>';
+          });
+      }
       // Static, public defaults only: never read Auth, Firestore, cookies or local storage.
       // Runtime uses the same template and replaces this shell with the current daily data.
       const backend=(process.env.VITE_SOFRA_BACKEND_ENABLED??env.VITE_SOFRA_BACKEND_ENABLED)==='true';
@@ -43,6 +56,6 @@ export default defineConfig(({mode})=>{
       // Anchors work immediately; application actions become available after JS initializes.
       const loadingShell=shell.replace(/<button(?![^>]*\bdisabled\b)([^>]*)>/g,'<button disabled data-shell-button$1>');
       return html.replace('<div id="app"></div>',`<div id="app">${loadingShell}</div>`);
-    }
+    }}
   }]};
 });

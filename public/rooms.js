@@ -14,7 +14,11 @@ function recommend(parent,index,page){
   link.href='https://fatihfidanogl.gumroad.com/l/'+code+'?utm_source=sofra&utm_medium='+page+'&utm_campaign=gece';
   link.target='_blank';link.rel='noopener noreferrer';
   const img=add(link,'img');img.alt='';img.src='/images/night/'+slug+'.webp';img.loading='lazy';
-  const copy=add(link,'span');add(copy,'strong',name+' ↗');add(copy,'small',description);
+  const copy=add(link,'span');add(copy,'strong',name+' ↗');add(copy,'small',roomText(description,[
+    'See the weeks you have lived on one poster.',
+    'Keep a reminder of what deserves your time.',
+    'Give your days together a place on the wall.'
+  ][index]));
 }
 const names = [
   "Mum Bekçisi",
