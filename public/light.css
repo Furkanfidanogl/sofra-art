@@ -990,7 +990,7 @@ html[data-light] #nl-badge-frame {
   html[data-light] body:has(.spotify-player) .dock {
     padding-left: 56px;
   }
-  html[data-light] body .spotify-player.minimized {
+  html[data-light] body #player-root .spotify-player.minimized {
     bottom: calc(7px + env(safe-area-inset-bottom));
     z-index: 37;
     visibility: visible;
@@ -1096,7 +1096,7 @@ html[data-light] .hero-buttons [data-hint]::after {
 html[data-light] .tones label {color:var(--night-cream)}
 html[data-light] .tones label::after {content:"";display:block;width:10px;height:10px;background:var(--tone);border-radius:50%}
 @media(max-width:760px) and (min-width:370px){
- html[data-light] .header-actions .streak{display:flex;flex-direction:column;gap:1px;font-size:11px}
+ html[data-light] .site-header .header-actions .streak{display:flex;flex-direction:column;gap:1px;font-size:11px}
  html[data-light] .header-actions .streak svg{display:none}
  html[data-light] .week{gap:2px}
  html[data-light] .week i{width:3px;height:7px}
