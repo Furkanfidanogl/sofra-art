@@ -35,7 +35,35 @@ export async function getArtworkUrl(id) {
   if(value.contentType!=='image/webp' || typeof value.dataBase64!=='string')throw new Error('INVALID_IMAGE_RESPONSE');
   return `data:image/webp;base64,${value.dataBase64}`;
 }
-export function backendErrorMessage(error) {
+export function backendErrorMessage(error,lang='tr') {
+  if(lang==='en'){
+    const reason=error?.details?.reason;
+    if(reason==='rate-limit'){
+      const n=Math.ceil(Number(error.details.retryAfterSeconds));
+      return Number.isFinite(n)&&n>0?`Try again in ${n} second${n===1?'':'s'}.`:'Wait a moment and try again.';
+    }
+    if(error?.details?.field==='spotifyUrl')return 'Enter a link to a single Spotify track.';
+    return ({
+      'duplicate-comment':'You already left this note in this conversation.',
+      'account-deleting':'Finish deleting your account under My account.',
+      'recent-login-required':'Verify your identity before deleting your account.',
+      'admin-account':'Transfer administration before deleting this account.',
+      'asset-in-use':'Replace this image in the artwork before deleting it.',
+      'editorial-length-exceeded':'The suggestion is too long. You can continue writing by hand.',
+    })[reason] || ({
+      'upload/file-too-large':'Choose an image up to 20 MB.',
+      'appCheck/recaptcha-error':'Refresh the page to verify your connection.',
+      'functions/unauthenticated':'Please sign in again.',
+      'functions/permission-denied':'Sign in as an administrator to continue.',
+      'functions/resource-exhausted':'Please wait a moment and try again.',
+      'functions/invalid-argument':'Check the fields and file type and try again.',
+      'functions/aborted':'The content changed in another session. Reopen the table and try again.',
+      'functions/already-exists':'This submission was already used. Reopen the window and try again.',
+      'functions/not-found':'This entry is unavailable. Refresh the list and try again.',
+      'functions/failed-precondition':'Publish the artwork to the gallery first.',
+      'functions/deadline-exceeded':'The connection timed out. Try again in a moment.',
+    })[error?.code] || 'Unable to reach Sofra. Try again in a moment.';
+  }
   if(error?.details?.reason==='duplicate-comment')return 'Bu yorumu bu sohbete zaten bıraktın.';
   if(error?.details?.reason==='rate-limit'){const seconds=Number(error.details.retryAfterSeconds);return Number.isFinite(seconds)&&seconds>0?`Biraz hızlı ilerliyoruz. ${Math.ceil(seconds)} saniye sonra yeniden dene.`:'Biraz bekleyip yeniden dene.';}
   if(error?.details?.reason==='account-deleting')return 'Hesabının silinmesi başlatılmış. Hesabım bölümünden işlemi tamamla.';

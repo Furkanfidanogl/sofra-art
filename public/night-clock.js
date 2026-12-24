@@ -67,6 +67,12 @@ function update(){
   for(const el of document.querySelectorAll('[data-streak]'))el.textContent=log.count;
 }
 if(typeof document!=='undefined'){
+  if(!document.querySelector('#app')){
+    try{if(localStorage.getItem('sofra-lang')==='en')document.documentElement.lang='en'}catch{}
+    if(document.documentElement.lang==='en'&&!document.querySelector('[data-reading-room]')){
+      import('./page-language.js').then(m=>m.applyEnglish());
+    }
+  }
   import('./light.js');
   update();
   // Align to the minute even when the page opens immediately before a boundary.
@@ -113,8 +119,22 @@ if(typeof document!=='undefined'){
     const image=room.querySelector('img');
     const works=[['starry','Yıldızlı Gece'],['moonrise','Deniz Üzerinde Ay Doğuşu'],['monk','Deniz Kenarında Keşiş']];
     const [id,title]=works[i%works.length];
-    image.src='/images/night/museum-'+id+'.webp';image.alt=title;
-    room.querySelector('p').textContent=midnightLines[i%midnightLines.length];
+    const english=document.documentElement.lang==='en';
+    if(english)room.querySelector('button').textContent='Close room ×';
+    image.src='/images/night/museum-'+id+'.webp';
+    image.alt=english?['The Starry Night','Moonrise over the Sea','The Monk by the Sea'][i%3]:title;
+    room.querySelector('p').textContent=english?[
+      'If you are awake now, you belong to the quietest club in the world.',
+      'A baker kneads dough, a nurse counts a pulse, a mother rocks a cradle. You are part of this night too.',
+      'Midnight makes thoughts grow. Morning brings them back to size.',
+      'The kind things you do unseen are the stars of the night.',
+      'Everyone who finds this room is a little tired and a little curious. Welcome.',
+      'Before you put the phone down, remember you did what you could today.',
+      'Leave tomorrow’s list on the table. I’ll keep watch.',
+      'Read your 2 am decisions again at 9 am.',
+      'The moon is looking in your window too. It says hello.',
+      'Close the door softly on your way out. We’ll be here tomorrow night.'
+    ][i%10]:midnightLines[i%midnightLines.length];
     room.addEventListener('close',()=>room.remove(),{once:true});
     document.body.append(room);room.showModal();
   });
@@ -152,6 +172,7 @@ if(typeof document!=='undefined'){
   });
   const essay=document.querySelector('[data-tea]');
   if(essay){
+    const english=document.documentElement.lang==='en';
     const message=essay.querySelector('output'),meter=essay.querySelector('progress');
     const glass=document.createElement('span');
     glass.className='glass';glass.setAttribute('aria-hidden','true');
@@ -159,20 +180,20 @@ if(typeof document!=='undefined'){
     const speech=window.speechSynthesis;
     if(speech && window.SpeechSynthesisUtterance){
       const button=document.createElement('button');
-      button.textContent='Sesli dinle · cihaz sesi';
+      button.textContent=english?'Listen on this device':'Sesli dinle · cihaz sesi';
       let playing=false;
-      const reset=()=>{playing=false;button.textContent='Sesli dinle · cihaz sesi'};
+      const reset=()=>{playing=false;button.textContent=english?'Listen on this device':'Sesli dinle · cihaz sesi'};
       button.onclick=()=>{
         if(playing){speech.cancel();reset();return}
-        const voice=speech.getVoices().find(v=>v.localService && /^tr([-_]|$)/i.test(v.lang));
-        if(!voice){button.textContent='Cihazda Türkçe ses bulunamadı';return}
+        const voice=speech.getVoices().find(v=>v.localService && (english?/^en([-_]|$)/i:/^tr([-_]|$)/i).test(v.lang));
+        if(!voice){button.textContent=english?'No English voice on this device':'Cihazda Türkçe ses bulunamadı';return}
         const parts=[...document.querySelectorAll('main h1,main article p,main > p')];
-        playing=true;button.textContent='Dinlemeyi durdur';
+        playing=true;button.textContent=english?'Stop listening':'Dinlemeyi durdur';
         function next(){
           if(!playing)return;
           if(!parts.length){reset();return}
           const utterance=new SpeechSynthesisUtterance(parts.shift().innerText);
-          utterance.voice=voice;utterance.lang='tr-TR';utterance.rate=.9;
+          utterance.voice=voice;utterance.lang=english?voice.lang:'tr-TR';utterance.rate=.9;
           utterance.onend=next;utterance.onerror=reset;speech.speak(utterance);
         }
         next();
@@ -192,7 +213,7 @@ if(typeof document!=='undefined'){
         const seconds=Math.max(0,Math.ceil((end-Date.now())/1000));
         meter.value=meter.max-seconds;
         glass.style.setProperty('--tea',100*meter.value/meter.max+'%');
-        message.value=seconds?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'Çayın hazır.';
+        message.value=seconds?Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):english?'Your tea is ready.':'Çayın hazır.';
         if(seconds)return;
         clearInterval(timer);
         if(ctx){

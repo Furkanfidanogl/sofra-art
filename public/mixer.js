@@ -21,7 +21,7 @@ function adjust(){
   channels.forEach((node,i)=>node.gain.setTargetAtTime(levels[i]/100,ctx.currentTime,.06));
   track.volume=levels[6]/100;
   if(!playing||!track.volume)track.pause();
-  else if(track.paused)track.play().catch(()=>{status.textContent='Müzik açılamadı. Ortam seslerini ayrı kullanabilirsin.'});
+  else if(track.paused)track.play().catch(()=>{status.textContent=english?'Music unavailable. You can still use the ambient sounds.':'Müzik açılamadı. Ortam seslerini ayrı kullanabilirsin.'});
 }
 for(const [label,levels] of Object.entries(presets))button(english?['Rainy library','Winter home','Marmaris at night','Just you'][Object.keys(presets).indexOf(label)]:label,()=>{
   sliders.forEach((s,i)=>s.value=levels[i]);adjust();
@@ -56,7 +56,7 @@ const toggle=button((english?'Start sound':'Sesleri başlat'),async()=>{
     if(!ctx){ctx=new AudioContext();for(let i=0;i<6;i++)layer(i)}
     if(playing)await ctx.suspend();else await ctx.resume();
     playing=!playing;adjust();toggle.textContent=playing?(english?'Pause':'Duraklat'):(english?'Start sound':'Sesleri başlat');
-  }catch{status.textContent='Sesler bu tarayıcıda başlatılamadı.'}
+  }catch{status.textContent=english?'Could not start sound on this device.':'Sesler bu tarayıcıda başlatılamadı.'}
   finally{toggle.disabled=false}
 });
 const status=document.createElement('p');status.role='status';root.append(status);

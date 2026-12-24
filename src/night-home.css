@@ -256,3 +256,20 @@ body:has(#nl-badge-frame):has(.spotify-player:not(.minimized)) .site-footer { pa
   .header-away .spotify-player.minimized:not(:focus-within){visibility:hidden}
   html{scroll-padding-bottom:144px}
 }
+
+/* A sticky close control must not float beside the painting and shrink its frame. */
+#detail-dialog:has(.dialog-art-image) > .dialog-close {
+  float:none;
+  display:flex;
+  width:44px;
+  height:44px;
+  margin:0 12px -44px auto;
+  top:12px;
+  background:#10182be6;
+  color:#fff;
+  border:1px solid #ffffff75;
+}
+#detail-dialog .sofra-image-frame:has(.dialog-art-image) { width:100%; }
+#detail-dialog .dialog-body p { color:var(--night-ash); }
+#detail-dialog .dialog-body .dialog-credit { color:var(--night-smoke)!important; font-size:12px!important; }
+#detail-dialog .dialog-actions { flex-wrap:wrap; }

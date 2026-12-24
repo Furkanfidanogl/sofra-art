@@ -329,6 +329,9 @@ function createRoomAudio() {
 export function initReadingRoom() {
   const root = document.querySelector('[data-reading-room]');
   if (!root) return;
+  const english=document.documentElement.lang==='en';
+  const textFor=(tr,en)=>english?en:tr;
+  const soundLabels=english?{silence:'SILENCE',rain:'RAIN',fireplace:'FIREPLACE',night:'NIGHT'}:SOUND_LABELS;
 
   let storage = null;
   try { storage = window.localStorage; } catch {}
@@ -394,11 +397,11 @@ export function initReadingRoom() {
       btn.setAttribute('aria-pressed', String(active));
     });
     if (soundLabelEl) {
-      soundLabelEl.textContent = SOUND_LABELS[selectedSound] || 'SESSİZLİK';
+      soundLabelEl.textContent = soundLabels[selectedSound] || soundLabels.silence;
     }
     if (soundToggleBtn) {
       const playing = audioStarted && selectedSound !== 'silence';
-      soundToggleBtn.textContent = playing ? `♪ ${SOUND_LABELS[selectedSound]} · Sustur` : (selectedSound === 'silence' ? '♪ Sessizlik' : `♪ ${SOUND_LABELS[selectedSound]} · Başlat`);
+      soundToggleBtn.textContent = playing ? `♪ ${soundLabels[selectedSound]} · ${textFor('Sustur','Mute')}` : (selectedSound === 'silence' ? textFor('♪ Sessizlik','♪ Silence') : `♪ ${soundLabels[selectedSound]} · ${textFor('Başlat','Play')}`);
     }
   }
 
@@ -437,7 +440,7 @@ export function initReadingRoom() {
       if(ritualProgress)ritualProgress.value=elapsed;
       if(elapsed===30){
         clearInterval(ritualInterval);
-        if(ritualStatus)ritualStatus.textContent='Hazırsın. Kapı açık.';
+        if(ritualStatus)ritualStatus.textContent=textFor('Hazırsın. Kapı açık.','Ready. The door is open.');
       }
     },250);
   });
@@ -453,7 +456,7 @@ export function initReadingRoom() {
       audioStarted = true;
       roomAudio.play(selectedSound);
       syncSoundUI();
-      showToast(`Odanın sesi açıldı: ${SOUND_LABELS[selectedSound]}.`);
+      showToast(`${textFor('Odanın sesi açıldı','Room sound')}: ${soundLabels[selectedSound]}.`);
     }
   });
   syncSoundUI();
@@ -474,7 +477,7 @@ export function initReadingRoom() {
       el.classList.toggle('saved', isSaved);
       if (el.tagName === 'BUTTON') {
         el.setAttribute('aria-pressed', String(isSaved));
-        el.textContent = isSaved ? '✓ Defterde' : '+ Gizli Deftere al';
+        el.textContent = isSaved ? textFor('✓ Defterde','✓ Saved') : textFor('+ Gizli Deftere al','+ Save to notebook');
       }
     });
   }
@@ -494,7 +497,7 @@ export function initReadingRoom() {
     if (!notebook.length) {
       const empty = document.createElement('p');
       empty.className = 'notebook-empty';
-      empty.textContent = 'Henüz bir cümle almadın. Yazıdaki altın çizgili cümlelere dokunduğunda burada yalnızca senin görebileceğin şekilde birikir.';
+      empty.textContent = textFor('Henüz bir cümle almadın. Yazıdaki altın çizgili cümlelere dokunduğunda burada yalnızca senin görebileceğin şekilde birikir.','Tap the gold underlined lines in an article to keep them here, just for you.');
       notebookListEl.append(empty);
       return;
     }
@@ -517,19 +520,19 @@ export function initReadingRoom() {
 
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
-      copyBtn.textContent = 'Kopyala';
+      copyBtn.textContent = textFor('Kopyala','Copy');
       copyBtn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(`“${entry.text}” — Sofra Art (sofrart.tr)`);
-          showToast('Cümle panoya kopyalandı.');
+          showToast(textFor('Cümle panoya kopyalandı.','Line copied.'));
         } catch {
-          showToast('Panoya kopyalanamadı.');
+          showToast(textFor('Panoya kopyalanamadı.','Could not copy.'));
         }
       });
 
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
-      removeBtn.textContent = 'Çıkar';
+      removeBtn.textContent = textFor('Çıkar','Remove');
       removeBtn.addEventListener('click', () => {
         notebook = notebook.filter(n => n.text !== entry.text);
         writeJson(storage, NOTEBOOK_KEY, notebook);
@@ -559,7 +562,7 @@ export function initReadingRoom() {
       notebook = res.entries;
       writeJson(storage, NOTEBOOK_KEY, notebook);
       syncNotebookAll();
-      showToast(res.saved ? 'Gizli Defterine alındı.' : 'Gizli Defterinden çıkarıldı.');
+      showToast(res.saved ? textFor('Gizli Defterine alındı.','Saved to your private notebook.') : textFor('Gizli Defterinden çıkarıldı.','Removed from your private notebook.'));
     });
   });
 
@@ -574,11 +577,11 @@ export function initReadingRoom() {
 
   document.querySelector('[data-action="export-notebook"]')?.addEventListener('click', () => {
     if (!notebook.length) {
-      showToast('Defterinde henüz indirilecek cümle yok.');
+      showToast(textFor('Defterinde henüz indirilecek cümle yok.','There are no saved lines to download yet.'));
       return;
     }
     const content = notebook.map((n, i) => `${i + 1}. “${n.text}”\n   — ${n.title} (sofrart.tr)`).join('\n\n');
-    const blob = new Blob([`SOFRA ART · GİZLİ DEFTERİM\n\n${content}\n`], { type: 'text/plain;charset=utf-8' });
+    const blob = new Blob([`SOFRA ART · ${textFor('GİZLİ DEFTERİM','PRIVATE NOTEBOOK')}\n\n${content}\n`], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -626,14 +629,14 @@ export function initReadingRoom() {
     if (remaining <= 0) {
       pauseCard.classList.remove('running');
       pauseCard.classList.add('done');
-      timerEl.textContent = '✳ · Buradasın.';
+      timerEl.textContent = textFor('✳ · Buradasın.','✳ · You’re here.');
       pauseBtn.textContent = 'Yeniden dene';
       if (resetBtn) resetBtn.hidden = true;
       return;
     }
     pauseCard.classList.remove('done');
     timerEl.textContent = String(remaining);
-    pauseBtn.textContent = intervalId ? 'Duraklat' : (remaining < 30 ? 'Devam et' : 'Başlat');
+    pauseBtn.textContent = intervalId ? textFor('Duraklat','Pause') : (remaining < 30 ? textFor('Devam et','Resume') : textFor('Başlat','Start'));
     if (resetBtn) resetBtn.hidden = remaining === 30;
   }
 
@@ -660,7 +663,7 @@ export function initReadingRoom() {
       if (remaining <= 0) {
         stopPauseTimer();
         remaining = 0;
-        showToast('Hazırsın. Kapı açık.');
+        showToast(textFor('Hazırsın. Kapı açık.','Ready. The door is open.'));
       }
       renderPause();
     }, 1000);
@@ -688,8 +691,8 @@ export function initReadingRoom() {
     });
     if (sealCaption) {
       sealCaption.textContent = activeSeal
-        ? `Mührün bu sayfada kaldı: ${activeSeal}.`
-        : 'Okuduktan sonra hangisi sana yakınsa ona bas.';
+        ? english?'Your seal is saved on this page.':`Mührün bu sayfada kaldı: ${activeSeal}.`
+        : textFor('Okuduktan sonra hangisi sana yakınsa ona bas.','Choose the feeling that stayed with you.');
     }
   }
 
@@ -705,7 +708,7 @@ export function initReadingRoom() {
           writeJson(storage,NOTEBOOK_KEY,notebook);
           syncNotebookAll();
         }
-        showToast('Mühürlendi. Gizli Defterine eklendi.');
+        showToast(textFor('Mühürlendi. Gizli Defterine eklendi.','Stamped and added to your private notebook.'));
       }
     });
   });
@@ -719,12 +722,17 @@ export function initReadingRoom() {
     try{
       sessionStorage.setItem('sofra-night-draft',text);
       location.href='/#gece-masasi';
-    }catch{showToast('Cümleyi taşımak için Gece Masası’nı açabilirsin.');}
+    }catch{showToast(textFor('Cümleyi taşımak için Gece Masası’nı açabilirsin.','Open the Night Table to share your line.'));}
   });
 
 }
 
 if (typeof document !== 'undefined' && document.querySelector('[data-reading-room]')) {
   import('/clock-theme.js').then(()=>import('/night-clock.js'));
-  initReadingRoom();
+  let english=false;
+  try { english = localStorage.getItem('sofra-lang') === 'en'; } catch {}
+  if(english){
+    document.documentElement.lang='en';
+    import('/page-language.js').then(m=>m.applyEnglish()).finally(initReadingRoom);
+  } else initReadingRoom();
 }

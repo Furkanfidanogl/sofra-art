@@ -497,7 +497,7 @@ function pages() {
     if (en()) {
       $('.info-kicker').textContent='Reading room'
       $('main h1').textContent='Stories to read while the tea brews'
-      $('.lede').textContent='Choose a short story or essay. The originals are in Turkish.'
+      $('.lede').textContent='Choose a short story or essay.'
       const filters=['All','Slow down','Art','Small things']
       all('[data-topic-filter]').forEach((el,i)=>el.textContent=filters[i])
       $('.info-filters').setAttribute('aria-label','Filter by topic')
@@ -513,7 +513,7 @@ function pages() {
         el.querySelector('p').textContent=texts[i][1]
         el.querySelector('span').textContent=(el.textContent.match(/\d+/)?.[0] || 2)+' min'
         const link=el.querySelector('.info-read-link')
-        if(link)link.textContent='Read in Turkish →'
+        if(link)link.textContent='Read →'
       })
     }
     all('.info-read').forEach(badge)

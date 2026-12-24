@@ -45,7 +45,25 @@ export function createSessionObserver({ subscribe, tokenResult, onChange, onErro
   return () => { active = false; revision++; stop(); };
 }
 
-export function authErrorMessage(error) {
+export function authErrorMessage(error,lang='tr') {
+  if(lang==='en')return ({
+    'auth/unauthorized-domain':'Google sign-in is unavailable at this address. You can browse as a guest.',
+    'auth/popup-blocked':'Allow pop-ups and try signing in again in your browser.',
+    'auth/popup-closed-by-user':'The sign-in window closed. You can try again.',
+    'auth/cancelled-popup-request':'Continue in the latest sign-in window.',
+    'auth/network-request-failed':'Check your internet connection and try again.',
+    'auth/operation-not-allowed':'Google sign-in is unavailable. You can continue as a guest.',
+    'auth/account-exists-with-different-credential':'Try another Google account or contact support.',
+    'auth/credential-already-in-use':'These credentials belong to another Sofra account.',
+    'auth/user-mismatch':'Verify your identity with the same account you used to sign in.',
+    'auth/requires-recent-login':'Please verify your identity again.',
+    'auth/user-token-expired':'Your session expired. Sign in again.',
+    'auth/invalid-credential':'Verification failed. Please try again.',
+    'auth/missing-or-invalid-nonce':'Sign-in timed out. Please try again.',
+    'auth/user-disabled':'This account is disabled. You can still browse as a guest.',
+    'auth/invalid-api-key':'Sign-in is temporarily unavailable. Please try again later.',
+    'auth/web-storage-unsupported':'Your browser blocks session storage. Try a regular browser tab.',
+  })[error?.code] || 'Please try again or continue as a guest.';
   return ({
     'auth/unauthorized-domain': 'Bu adres için Google ile giriş henüz açılmamış. Misafir olarak gezebilirsin.',
     'auth/popup-blocked': 'Tarayıcı giriş penceresini engelledi. Açılır pencerelere izin verip yeniden dene; uygulama içi tarayıcıdaysan sayfayı tarayıcında aç.',

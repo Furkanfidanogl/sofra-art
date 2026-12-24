@@ -26,10 +26,20 @@ let lang=readLang(browserStorage);
 document.documentElement.lang=lang;
 let spotifyAllowed=readSpotifyPreference(browserStorage);
 const demo = readDemo(browserStorage || {getItem:()=>null});
-let catalog=[...artworks],museum=[];
+import metUrl from './met.json?url';
+import sunlitUrl from './sunlit.json?url';
+let catalog=[...artworks],museum=[],museumRequest;
+async function fetchCollection(url){
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('Collection unavailable');
+  return response.json();
+}
 async function loadMuseum(){
   if(museum.length)return;
-  const data=(await import('./museum.js')).default;
+  museumRequest??=Promise.all([sunlitUrl,metUrl].map(fetchCollection))
+    .then(parts=>parts.flat())
+    .catch(error=>{museumRequest=null;throw error;});
+  const data=await museumRequest;
   await afterScroll();
   if(museum.length)return;
   museum=data;
@@ -108,7 +118,7 @@ function getDaily() {
   return value;
 }
 function getArt(id) { return catalog.find(a => a.id === id) || museum.find(a=>a.id===id) || catalog[0] || {id:'',title:'Bugünün seçkisi hazırlanıyor',image:'/images/moon-terrace.webp',alt:'Sofra için özgün ay terası',credit:'Sofra Art',question:defaultQuestion}; }
-function persist() { if (!saveDemo(browserStorage, demo)) toast('Tarayıcı kaydı kullanılamıyor; değişiklikler bu oturumda kalacak.'); }
+function persist() { if (!saveDemo(browserStorage, demo)) toast(ui('Tarayıcı kaydı kullanılamıyor; değişiklikler bu oturumda kalacak.','Browser storage is unavailable. Changes will last only for this session.')); }
 function commentList(id) { return backendEnabled()?(remoteComments.get(id)||[]):demo.comments.filter(c => c.artId === id && c.status === 'approved'); }
 async function refreshPublic(id,updateDaily=false,read=getPublicContent) {
   if(!backendEnabled())return;
@@ -186,10 +196,18 @@ document.addEventListener('keydown',event=>{
   }
 });
 
+const originalTitle=document.title;
+const siteTitle=()=>lang==='en'?'Sofra Art — Daily art, music and short reads':originalTitle;
 function render(keepHero=false) {
+  document.title=siteTitle();
+  const skip=document.querySelector('.skip-link');
+  if(skip)skip.textContent=lang==='en'?'Skip to content':'İçeriğe geç';
+  for(const [id,tr,en] of [['detail','İçerik ayrıntıları','Content details'],['account','Sofraya katıl','Join Sofra'],['admin','Yönetim masası','Administration']]){
+    document.querySelector('#'+id+'-dialog')?.setAttribute('aria-label',lang==='en'?en:tr);
+  }
   const d = getDaily();
   const art = getArt(d.artwork);
-  const account = accountPresentation(session);
+  const account = accountPresentation(session,lang);
   const clock=new Date(), hour=clock.getHours();
   const oldTone=document.querySelector('.tones input:checked')?.value;
   const oldDraft=document.querySelector('[data-form="night-note"] textarea');
@@ -399,7 +417,7 @@ async function showArt(id) {
   const art=localizeArtwork(getArt(id),lang); currentArtId=art.id; currentCommentId=art.id;
   openDialog('#detail-dialog', `${framedImage(art.image,art.alt,{className:'dialog-art-image'})}<div class="dialog-body"><span class="eyebrow">${esc(art.tag)}</span><h2>${esc(art.title)}</h2><p class="dialog-credit">${esc(art.credit)}${art.source?` · <a href="${esc(art.source)}" target="_blank" rel="noopener noreferrer">${lang==='en'?'Image source ↗':'Görsel kaynağı ↗'}</a>`:''}</p><p>${esc(art.description)}</p><div class="dialog-actions"><button class="btn ${demo.saved.includes(art.id)?'btn-primary':''}" data-action="save-detail" aria-pressed="${demo.saved.includes(art.id)}" data-id="${art.id}">${icon('bookmark')} ${bookmarkLabel(art.id)}</button><button class="text-link" data-action="share-art" data-id="${art.id}">${icon('share')} ${lang==='en'?'Copy link':'Bağlantıyı kopyala'}</button></div>${commentsHTML(art.id,art.question)}</div>`);
   syncCommentAction();
-  refreshPublic(art.id).catch(error=>toast(backendErrorMessage(error)));
+  refreshPublic(art.id).catch(error=>toast(backendErrorMessage(error,lang)));
 }
 function showTable() {
   const table=document.querySelector('#gece-masasi');
@@ -415,8 +433,10 @@ function toggleSave(id) {
   if(!catalog.concat(museum).some(a=>a.id===id)) return;
   const index=demo.saved.indexOf(id); if(index===-1)demo.saved.push(id);else demo.saved.splice(index,1);
   try{
-    if(index===-1)browserStorage?.setItem('sofra:art:'+id,JSON.stringify(getArt(id).title));
-    else browserStorage?.removeItem('sofra:art:'+id);
+    for(const [key,language] of [['sofra:art:','tr'],['sofra:art-en:','en']]){
+      if(index===-1)browserStorage?.setItem(key+id,JSON.stringify(localizeArtwork(getArt(id),language).title));
+      else browserStorage?.removeItem(key+id);
+    }
   }catch{}
   persist();renderGallery();toast(lang==='en'?(index===-1?'Added to your journal':'Removed from your collection.'):index===-1?'Defterine eklendi':'Seçkinden çıkarıldı.','save');
 }
@@ -477,7 +497,7 @@ async function togglePlay() {
 function syncPlay() {
   playing=!audio.paused;
   document.querySelector('.player')?.classList.toggle('playing',playing);
-  document.querySelectorAll('[data-action="play"]').forEach(b=>{const active=playing && (!getDaily().spotifyUrl || Boolean(b.closest('.player')));b.innerHTML=icon(active?'pause':'play');b.setAttribute('aria-label',active?'Şarkıyı duraklat':'Şarkıyı oynat');});
+  document.querySelectorAll('[data-action="play"]').forEach(b=>{const active=playing && (!getDaily().spotifyUrl || Boolean(b.closest('.player')));b.innerHTML=icon(active?'pause':'play');b.setAttribute('aria-label',active?ui('Şarkıyı duraklat','Pause song'):ui('Şarkıyı oynat','Play song'));});
 }
 audio.addEventListener('play',syncPlay);audio.addEventListener('pause',syncPlay);
 audio.addEventListener('timeupdate',()=>{
@@ -515,7 +535,7 @@ function isAdmin() {
   }));
 }
 function syncAccountUI() {
-  const account = accountPresentation(session);
+  const account = accountPresentation(session,lang);
   const displayLabel = !account.loading && lang==='en' && account.label==='İçeri buyur' ? t('en').accountEnter : account.label;
   const button = document.querySelector('.login-button');
   const label = button?.querySelector('.account-label');
@@ -530,18 +550,19 @@ function syncAccountUI() {
   syncCommentAction();
   if (document.querySelector('#admin-dialog[open]') && !isAdmin()) document.querySelector('#admin-dialog').close();
 }
+function ui(tr,en){return lang==='en'?en:tr}
 function showAccount() {
   warmAuth();
   const pending = session.loading || authBusy;
-  const identityNote = accountIdentityNote(user);
-  const buttons = accountButtonsHTML({ user, pending, authConfigured: authConfigured(), isAdmin: isAdmin(), googleBusy });
-  openDialog('#account-dialog',`<div class="account-body"><div class="brand">${brand}</div><h2>${user?'İyi ki geldin.':'Bir sandalye de sana.'}</h2><p>${esc(accountGreeting(user))}</p>${identityNote?`<p class="account-identity">${esc(identityNote)}</p>`:''}<div class="account-buttons">${buttons}</div><div class="notice">Bir sandalye hep sana ayrılmış. Müziğini aç, odaları keşfet ve biraz kendine kal.</div><button class="guest-button" data-action="close">${user?'Sofraya dön':'Şimdilik misafir olayım'}</button></div>`,'account');
-  if(user && backendEnabled())document.querySelector('#account-dialog .account-buttons').insertAdjacentHTML('beforeend',`<button class="text-link" data-action="data-export" ${dataBusy?'disabled':''}>Yorumlarımı indir</button>${!isAdmin()?`<button class="text-link" data-action="data-delete-confirm" ${dataBusy?'disabled':''}>Hesabımı ve yorumlarımı sil</button>`:''}`);
-  document.querySelector('#account-dialog .notice').insertAdjacentHTML('beforeend','<p><a class="text-link" href="/gizlilik/">Gizlilik ve verilerin</a></p>');
+  const identityNote = accountIdentityNote(user,lang);
+  const buttons = accountButtonsHTML({ user, pending, authConfigured: authConfigured(), isAdmin: isAdmin(), googleBusy, lang });
+  openDialog('#account-dialog',`<div class="account-body"><div class="brand">${brand}</div><h2>${user?ui('İyi ki geldin.','Welcome back.'):ui('Bir sandalye de sana.','A seat for you.')}</h2><p>${esc(accountGreeting(user,lang))}</p>${identityNote?`<p class="account-identity">${esc(identityNote)}</p>`:''}<div class="account-buttons">${buttons}</div><div class="notice">${ui('Bir sandalye hep sana ayrılmış. Müziğini aç, odaları keşfet ve biraz kendine kal.','There’s always a seat for you. Put on some music and explore the rooms.')}</div><button class="guest-button" data-action="close">${user?ui('Sofraya dön','Back to the table'):ui('Şimdilik misafir olayım','Continue as a guest')}</button></div>`,'account');
+  if(user && backendEnabled())document.querySelector('#account-dialog .account-buttons').insertAdjacentHTML('beforeend',`<button class="text-link" data-action="data-export" ${dataBusy?'disabled':''}>${ui('Yorumlarımı indir','Download my comments')}</button>${!isAdmin()?`<button class="text-link" data-action="data-delete-confirm" ${dataBusy?'disabled':''}>${ui('Hesabımı ve yorumlarımı sil','Delete my account and comments')}</button>`:''}`);
+  document.querySelector('#account-dialog .notice').insertAdjacentHTML('beforeend',`<p><a class="text-link" href="/gizlilik/">${ui('Gizlilik ve verilerin','Privacy and your data')}</a></p>`);
 }
 
 function showMusicSettings(){
-  renderDialog('#account-dialog',`<div class="account-body"><h2>Müzik tercihlerin</h2><p>Spotify oynatıcısı isteğe bağlıdır. İzin vermediğinde bu site Spotify iframe’i yüklemez; günün şarkısını doğrudan Spotify’da açabilirsin. Günün Spotify seçkisi olmayan günlerde Sofra’nın özgün kaydı çalar.</p><p>Şu an Spotify oynatıcısı: <strong>${spotifyAllowed?'izinli':'kapalı'}</strong>. İzin vermek otomatik müzik başlatmaz.</p><div class="account-buttons"><button class="btn" data-action="spotify-allow">Spotify’a izin ver</button><button class="btn" data-action="spotify-deny">Spotify iznini kaldır</button><a class="text-link" href="/gizlilik/">Gizlilik ve verilerin</a></div></div>`,'music-settings',true);
+  renderDialog('#account-dialog',`<div class="account-body"><h2>${ui('Müzik tercihlerin','Music preferences')}</h2><p>${ui('Spotify oynatıcısı isteğe bağlıdır. İzin vermediğinde bu site Spotify iframe’i yüklemez; günün şarkısını doğrudan Spotify’da açabilirsin. Günün Spotify seçkisi olmayan günlerde Sofra’nın özgün kaydı çalar.','The Spotify player is optional. Without permission, the player stays off and you can open the song directly in Spotify. On days without a Spotify selection, Sofra’s own recording is available.')}</p><p>${ui('Şu an Spotify oynatıcısı: ','Spotify player is ')}<strong>${spotifyAllowed?ui('izinli','allowed'):ui('kapalı','off')}</strong>${ui('. İzin vermek otomatik müzik başlatmaz.','. Permission does not start playback.')}</p><div class="account-buttons"><button class="btn" data-action="spotify-allow">${ui('Spotify’a izin ver','Allow Spotify')}</button><button class="btn" data-action="spotify-deny">${ui('Spotify iznini kaldır','Revoke permission')}</button><a class="text-link" href="/gizlilik/">${ui('Gizlilik ve verilerin','Privacy and your data')}</a></div></div>`,'music-settings',true);
 }
 
 function returnAfterSignIn() {
@@ -579,7 +600,7 @@ async function showAdmin(tab=currentAdminTab,refresh=true,options={}) {
       const value=await getAdminDashboard({commentStatus,...(adminDate?{date:adminDate}:{}),...(artworkId?{selectedArtwork:artworkId}:{}),...(selectedAsset?{selectedAsset}:{}),...options});
       if(ticket!==dashboardRequest || !sameView(revision,uid) || !isAdmin())return;
       adminSnapshot=value;
-    }catch(error){if(ticket===dashboardRequest && sameView(revision,uid))renderDialog('#admin-dialog',`<div class="admin-body"><h2>Bağlantı kurulamadı</h2><p>${esc(backendErrorMessage(error))}</p><button class="btn admin-retry" data-action="admin">Yeniden dene</button></div>`,'',true);return;}
+    }catch(error){if(ticket===dashboardRequest && sameView(revision,uid))renderDialog('#admin-dialog',`<div class="admin-body"><h2>Bağlantı kurulamadı</h2><p>${esc(backendErrorMessage(error,lang))}</p><button class="btn admin-retry" data-action="admin">Yeniden dene</button></div>`,'',true);return;}
   }
   const visibleAiBusy = (aiBusyContext && (aiBusyContext.tab !== tab || (aiBusyContext.tab === 'daily' && (aiBusyContext.date || null) !== (adminDate || null)) || (aiBusyContext.tab === 'gallery' && (aiBusyContext.artworkId || null) !== (artworkId || null)))) ? null : aiBusy;
   renderDialog('#admin-dialog',adminHTML(adminSnapshot||{},{tab, date:adminDate, dailyEditor:adminEditor, artworkId, artworkEditor, selectedAsset, commentStatus, uploadBusy, lastDeletedAsset, aiBusy:visibleAiBusy, aiDraft, daily:{...getDaily(),question:getDaily().question||defaultQuestion}}),'',true);
@@ -711,10 +732,10 @@ document.addEventListener('click',async e=>{
       const note=commentList('table').find(comment=>comment.id===id);
       if(note)note.reactions=result.reactions;
       renderTable();
-    }catch(error){if(b.isConnected)b.disabled=false;toast(backendErrorMessage(error));}
+    }catch(error){if(b.isConnected)b.disabled=false;toast(backendErrorMessage(error,lang));}
   }
-  if(action==='restart'){audio.currentTime=0;toast('Acele yok, baştan dinleyelim.');}
-  if(action==='mute'){audio.muted=!audio.muted;b.innerHTML=icon(audio.muted?'mute':'sound');b.setAttribute('aria-label',audio.muted?'Sesi aç':'Sesi kapat');}
+  if(action==='restart'){audio.currentTime=0;toast(ui('Acele yok, baştan dinleyelim.','Let’s listen from the beginning.'));}
+  if(action==='mute'){audio.muted=!audio.muted;b.innerHTML=icon(audio.muted?'mute':'sound');b.setAttribute('aria-label',audio.muted?ui('Sesi aç','Unmute'):ui('Sesi kapat','Mute'));}
   if(action==='quiz')showQuiz();
   if(action==='quiz-answer'){quizAnswers.push(id);renderQuiz();}
   if(action==='quiz-back'){quizAnswers.pop();renderQuiz();}
@@ -722,43 +743,43 @@ document.addEventListener('click',async e=>{
   if(action==='account')showAccount();
   if(action==='google'){
     if(authBusy || session.loading)return;
-    if(!authConfigured()){toast('Giriş bağlantısı henüz yapılandırılmamış.');return;}
+    if(!authConfigured()){toast(ui('Giriş bağlantısı henüz yapılandırılmamış.','Sign-in is not configured yet.'));return;}
     authBusy=true; googleBusy=true;
     document.querySelectorAll('#account-dialog .account-buttons button').forEach(btn=>{btn.disabled=true;});
     b.setAttribute('aria-busy','true');
     b.textContent=lang==='en'?'Continue in the Google window…':'Google penceresinde devam et…';
     try { await googleSignIn(); returnAfterSignIn(); toast(lang==='en'?'Welcome to Sofra.':'Sofraya hoş geldin.'); }
-    catch(error) { toast(authErrorMessage(error)); }
+    catch(error) { toast(authErrorMessage(error,lang)); }
     finally { authBusy=false; googleBusy=false; b.removeAttribute('aria-busy'); syncCommentAction(); if(document.querySelector('#account-dialog[open]')?.dataset.view==='account')showAccount(); }
   }
   if(action==='signout'){
     if(authBusy)return;
     authBusy=true; b.disabled=true;
-    try { await signOutCurrent(); toast('Oturumun kapandı. Bir sandalye hep var.'); }
-    catch(error) { toast(authErrorMessage(error)); }
+    try { await signOutCurrent(); toast(ui('Oturumun kapandı. Bir sandalye hep var.','You’re signed out. Your seat is always here.')); }
+    catch(error) { toast(authErrorMessage(error,lang)); }
     finally { authBusy=false; if(document.querySelector('#account-dialog[open]')?.dataset.view==='account')showAccount(); }
   }
   if(action==='data-export' && user && backendEnabled()){
     if(dataBusy)return;
-    const owner=user,uid=owner.uid,provider=session.providerId;dataBusy=true;b.disabled=true;b.textContent='Verilerin hazırlanıyor…';
+    const owner=user,uid=owner.uid,provider=session.providerId;dataBusy=true;b.disabled=true;b.textContent=ui('Verilerin hazırlanıyor…','Preparing your data…');
     try{
       const comments=await exportMyComments({uid,request:manageMyData,isCurrent:()=>user?.uid===uid});
       if(user?.uid!==uid)throw new Error('ACCOUNT_CHANGED');
       const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),account:{uid,provider,name:owner.displayName||null,email:owner.email||null},comments},null,2)],{type:'application/json'});
       const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='sofra-verilerim.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
-      toast('Yorumların indirmeye hazır. Cihazındaki kaydettiklerin bu hesaba bağlı değil.');
-    }catch(error){if(user?.uid===uid)toast(backendErrorMessage(error));}
-    finally{dataBusy=false;if(b.isConnected){b.disabled=false;b.textContent='Yorumlarımı indir';}}
+      toast(ui('Yorumların indirmeye hazır. Cihazındaki kaydettiklerin bu hesaba bağlı değil.','Your comments are ready to download. Items saved on this device are separate.'));
+    }catch(error){if(user?.uid===uid)toast(backendErrorMessage(error,lang));}
+    finally{dataBusy=false;if(b.isConnected){b.disabled=false;b.textContent=ui('Yorumlarımı indir','Download my comments');}}
     return;
   }
   if(action==='data-delete-confirm' && user && !isAdmin() && !dataBusy){
     warmAuth();
-    openDialog('#account-dialog',`<div class="account-body"><h2>Sofra hesabını sil</h2><p>Bu sitedeki hesabın ve bekleyen, onaylı, gizlenmiş tüm yorumların silinecek. Google hesabın silinmez. Bu işlem geri alınamaz.</p><p>Devam etmeden Google ile kimliğini yeniden doğrulayacağız. İşlem yarıda kalırsa aynı hesaptan tekrar deneyebilirsin.</p><p>Yedekler ve servis güvenlik kayıtları kendi saklama süreleri sonunda kaldırılır. <a href="/gizlilik/">Ayrıntılar</a></p><div class="account-buttons"><button class="btn btn-primary" data-action="data-delete">${DELETE_ACCOUNT_LABEL}</button><button class="btn" data-action="account">Vazgeç</button></div></div>`,'delete-account');return;
+    openDialog('#account-dialog',`<div class="account-body"><h2>${ui('Sofra hesabını sil','Delete your Sofra account')}</h2><p>${ui('Bu sitedeki hesabın ve bekleyen, onaylı, gizlenmiş tüm yorumların silinecek. Google hesabın silinmez. Bu işlem geri alınamaz.','Your Sofra account and all pending, approved and hidden comments will be deleted permanently. Your Google account will remain intact.')}</p><p>${ui('Devam etmeden Google ile kimliğini yeniden doğrulayacağız. İşlem yarıda kalırsa aynı hesaptan tekrar deneyebilirsin.','Confirm your identity with Google before continuing. If interrupted, retry with the same account.')}</p><p>${ui('Yedekler ve servis güvenlik kayıtları kendi saklama süreleri sonunda kaldırılır. ','Backups and security logs are removed at the end of their retention periods. ')}<a href="/gizlilik/">${ui('Ayrıntılar','Details')}</a></p><div class="account-buttons"><button class="btn btn-primary" data-action="data-delete">${ui(DELETE_ACCOUNT_LABEL,'Verify with Google and delete my account')}</button><button class="btn" data-action="account">${ui('Vazgeç','Cancel')}</button></div></div>`,'delete-account');return;
   }
   if(action==='data-delete' && user && !isAdmin() && backendEnabled()){
     if(dataBusy)return;
     const uid=user.uid;
-    dataBusy=true;authBusy=true;b.disabled=true;b.textContent='İşlemin sürüyor…';
+    dataBusy=true;authBusy=true;b.disabled=true;b.textContent=ui('İşlemin sürüyor…','Working…');
     try{
       await eraseAccountWorkflow({
         uid,
@@ -771,10 +792,10 @@ document.addEventListener('click',async e=>{
       try{browserStorage?.removeItem('sofra-art-demo-v1');sessionStorage.removeItem('sofra-nickname');}catch{}
       remotePending=[];remoteComments.clear();render();renderPlayer();
       if(document.querySelector('#account-dialog[open]')?.dataset.view==='delete-account')closeDialog(document.querySelector('#account-dialog'));
-      toast('Sofra hesabın ve yorumların silindi. Google hesabın değişmedi.');
+      toast(ui('Sofra hesabın ve yorumların silindi. Google hesabın değişmedi.','Your Sofra account and comments were deleted. Your Google account is unchanged.'));
       refreshPublic('table',true).catch(()=>{});
-    }catch(error){if(user?.uid===uid)toast(error?.code?.startsWith('auth/')?authErrorMessage(error):backendErrorMessage(error));}
-    finally{dataBusy=false;authBusy=false;if(b.isConnected){b.disabled=false;b.textContent=DELETE_ACCOUNT_LABEL;}}
+    }catch(error){if(user?.uid===uid)toast(error?.code?.startsWith('auth/')?authErrorMessage(error,lang):backendErrorMessage(error,lang));}
+    finally{dataBusy=false;authBusy=false;if(b.isConnected){b.disabled=false;b.textContent=ui(DELETE_ACCOUNT_LABEL,'Verify with Google and delete my account');}}
     return;
   }
   if(action==='ai-dismiss'){editorialCtrl.onDismissClick();return;}
@@ -782,8 +803,8 @@ document.addEventListener('click',async e=>{
   if(action==='ai-draft'){await editorialCtrl.onDraftClick(b.dataset);return;}
   if(action==='admin')showAdmin();
   if(action==='admin-tab'){viewRevision++;rememberEditor();showAdmin(id,backendEnabled()&&!adminSnapshot);}
-  if(action==='spotify-allow'){spotifyAllowed=true;playerMinimized=false;saveSpotifyPreference(browserStorage,true);renderPlayer();if(document.querySelector('#account-dialog[open]')?.dataset.view==='music-settings')showMusicSettings();toast('Spotify iznin kaydedildi. Tercihini sayfanın altından değiştirebilirsin.');}
-  if(action==='spotify-deny'){spotifyAllowed=false;saveSpotifyPreference(browserStorage,false);renderPlayer();if(document.querySelector('#account-dialog[open]')?.dataset.view==='music-settings')showMusicSettings();toast('Spotify oynatıcısı kapatıldı. Günün şarkısını istersen Spotify’da açabilirsin.');}
+  if(action==='spotify-allow'){spotifyAllowed=true;playerMinimized=false;saveSpotifyPreference(browserStorage,true);renderPlayer();if(document.querySelector('#account-dialog[open]')?.dataset.view==='music-settings')showMusicSettings();toast(ui('Spotify iznin kaydedildi. Tercihini sayfanın altından değiştirebilirsin.','Spotify permission saved. Change it in the footer.'));}
+  if(action==='spotify-deny'){spotifyAllowed=false;saveSpotifyPreference(browserStorage,false);renderPlayer();if(document.querySelector('#account-dialog[open]')?.dataset.view==='music-settings')showMusicSettings();toast(ui('Spotify oynatıcısı kapatıldı. Günün şarkısını istersen Spotify’da açabilirsin.','The player is off. You can still open today’s song in Spotify.'));}
   if(action==='spotify-settings')showMusicSettings();
   if(action==='player-toggle'){
     setPlayerMinimized(!playerMinimized,true);
@@ -791,7 +812,7 @@ document.addEventListener('click',async e=>{
   }
   if(action==='gallery-more'){
     if(!catalogCursor)return;b.disabled=true;
-    try{const value=await getPublicContent('table',catalogCursor);catalog=[...new Map([...catalog,...value.artworks].map(a=>[a.id,a])).values()];catalogCursor=value.catalogCursor;renderGallery();}catch(error){toast(backendErrorMessage(error));b.disabled=false;}
+    try{const value=await getPublicContent('table',catalogCursor);catalog=[...new Map([...catalog,...value.artworks].map(a=>[a.id,a])).values()];catalogCursor=value.catalogCursor;renderGallery();}catch(error){toast(backendErrorMessage(error,lang));b.disabled=false;}
   }
   if(action==='daily-now'){viewRevision++;adminDate=null;adminEditor=null;showAdmin('daily',false);}
   if(action==='package-edit'){viewRevision++;adminDate=id;adminEditor=null;showAdmin('daily',true);}
@@ -800,7 +821,7 @@ document.addEventListener('click',async e=>{
   if(action==='asset-use'){viewRevision++;artworkId=null;artworkEditor=null;selectedAsset=id;showAdmin('gallery',false);}
   if(action==='artwork-hide' && isAdmin()){
     const revision=viewRevision,uid=user.uid;b.disabled=true;
-    try{await manageContent({operation:'unpublishArtwork',id,version:Number(b.dataset.version)});await refreshOpenAdmin(revision,uid);await refreshPublic('table',true);toast('Eser yayından kaldırıldı; taslağı korunuyor.');}catch(error){toast(backendErrorMessage(error));b.disabled=false;}
+    try{await manageContent({operation:'unpublishArtwork',id,version:Number(b.dataset.version)});await refreshOpenAdmin(revision,uid);await refreshPublic('table',true);toast('Eser yayından kaldırıldı; taslağı korunuyor.');}catch(error){toast(backendErrorMessage(error,lang));b.disabled=false;}
   }
   if(action==='admin-more' && isAdmin()){
     rememberEditor();const kind=id, cursor=b.dataset.cursor,revision=viewRevision,uid=user.uid;
@@ -810,7 +831,7 @@ document.addEventListener('click',async e=>{
       if(!sameView(revision,uid) || !isAdmin())return;
       adminSnapshot={...adminSnapshot,[config[1]]:[...new Map([...(adminSnapshot[config[1]]||[]),...(value[config[1]]||[])].map(a=>[a.id||a.date,a])).values()],[config[0]]:value[config[0]]};
       showAdmin(currentAdminTab,false);
-    }catch(error){toast(backendErrorMessage(error));b.disabled=false;}
+    }catch(error){toast(backendErrorMessage(error,lang));b.disabled=false;}
   }
   if(['asset-delete','asset-restore'].includes(action) && isAdmin() && backendEnabled()) {
     const revision=viewRevision,uid=user.uid;
@@ -830,7 +851,7 @@ document.addEventListener('click',async e=>{
         lastDeletedAsset=null;
       }
       if(sameView(revision,uid))showAdmin(currentAdminTab,false);
-    }catch(error){if(sameView(revision,uid))toast(backendErrorMessage(error));b.disabled=false;}
+    }catch(error){if(sameView(revision,uid))toast(backendErrorMessage(error,lang));b.disabled=false;}
   }
   if(action==='asset-preview' && isAdmin() && backendEnabled()) {
     const ticket=++dashboardRequest,uid=user.uid;
@@ -841,7 +862,7 @@ document.addEventListener('click',async e=>{
       if(ticket!==dashboardRequest || user?.uid!==uid || !isAdmin() || !document.querySelector('#admin-dialog[open]'))return;
       openDialog('#admin-dialog',`<div class="admin-body asset-preview-body"><span class="eyebrow">GÖRSEL ÖNİZLEMESİ</span><h2>${esc(asset.name)}</h2><p class="asset-preview-meta">${asset.width} × ${asset.height} px · WebP</p><div class="asset-preview-stage"><img class="asset-preview-image" src="${esc(url)}" alt="${esc(asset.name)}" width="${asset.width}" height="${asset.height}" /></div><button class="btn" data-action="close">${icon('back')} Görsellere dön</button></div>`,'asset-preview');
     }
-    catch(error){toast(backendErrorMessage(error));b.disabled=false;}
+    catch(error){toast(backendErrorMessage(error,lang));b.disabled=false;}
   }
   if(action==='moderate'){if(!isAdmin()){showAccount();return;}
     if(backendEnabled()) {
@@ -856,7 +877,7 @@ document.addEventListener('click',async e=>{
           toast('Yorum onaylandı ve masada yerini aldı.');
         }
       }
-      catch(error){toast(backendErrorMessage(error));b.disabled=false;}
+      catch(error){toast(backendErrorMessage(error,lang));b.disabled=false;}
       return;
     }
     const c=demo.comments.find(c=>c.id===id);
@@ -924,7 +945,7 @@ document.addEventListener('submit',async e=>{
       nightSubmission=null;
       document.dispatchEvent(new Event('noted'));
       nightStatus=lang==='en'?'Your note is at the table. It will appear after review.':'Notun masada. Kontrol edildikten sonra herkes görecek.';
-    }catch(error){failed=true;nightSubmission.busy=false;nightStatus=backendErrorMessage(error);}
+    }catch(error){failed=true;nightSubmission.busy=false;nightStatus=backendErrorMessage(error,lang);}
     const status=document.querySelector('.night-form-status');
     if(status){status.textContent=nightStatus;status.classList.toggle('has-error',failed);}
     const currentButton=document.querySelector('[data-form="night-note"] [type="submit"]');
@@ -959,7 +980,7 @@ document.addEventListener('submit',async e=>{
           if(sameView(revision,uid)){form.dataset.id==='table'?showTable():showArt(form.dataset.id);toast(lang==='en'?'Your note will appear here once approved.':'Sözün masaya ulaştı. Onaydan sonra burada görünecek.');}
         }
       } catch(error){
-        if(sameView(revision,uid))toast(backendErrorMessage(error));
+        if(sameView(revision,uid))toast(backendErrorMessage(error,lang));
       } finally {
         if(button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=(lang==='en'?'Leave at the table':'Sofraya bırak')+' '+icon('send');}
       }
@@ -1006,7 +1027,7 @@ document.addEventListener('submit',async e=>{
       }
       if(sameView(revision,uid) && isAdmin() && document.querySelector('#admin-dialog[open]')){await showAdmin('gallery',true);toast('Görselin güvenle yüklendi ve seçildi. Bilgileri doldurup hemen paylaşabilirsin.');}
     }
-    catch(error){if(user?.uid===uid)toast(backendErrorMessage(error));}
+    catch(error){if(user?.uid===uid)toast(backendErrorMessage(error,lang));}
     finally {uploadBusy=false;setBusy(false);}
   }
   if(form.dataset.form==='artwork'){
@@ -1036,7 +1057,7 @@ document.addEventListener('submit',async e=>{
         }
       }
       await refreshOpenAdmin(revision,uid);await refreshPublic('table',true);toast(dailyNotice);
-    }catch(error){toast(backendErrorMessage(error));buttons.forEach(b=>b.disabled=false);}
+    }catch(error){toast(backendErrorMessage(error,lang));buttons.forEach(b=>b.disabled=false);}
   }
   if(form.dataset.form==='daily'){
     if(!isAdmin())return;
@@ -1058,7 +1079,7 @@ document.addEventListener('submit',async e=>{
       if(sameView(revision,uid))adminEditor=null;
       await refreshOpenAdmin(revision,uid);await refreshPublic('table',true);
       toast(operation==='schedulePackage'?'Günün sofrası için yayın planlandı.':operation==='unschedulePackage'?'Yayın planı kaldırıldı.':operation==='publishDaily'?'Günün sofrası yayınlandı.':'Taslağın kaydedildi.');
-    }catch(error){toast(backendErrorMessage(error));buttons.forEach(b=>b.disabled=false);}
+    }catch(error){toast(backendErrorMessage(error,lang));buttons.forEach(b=>b.disabled=false);}
   }
 
 });
@@ -1089,9 +1110,9 @@ function handleHash(){
 window.addEventListener('hashchange',handleHash);
 // Request-time server resolution also works when the site was closed at midnight.
 setInterval(()=>{if(dayKey()!==displayedDay){if(backendEnabled())refreshPublic('table',true,publishedTable).catch(()=>{});else{displayedDay=dayKey();render();}}},60000);
-const siteTitle=document.title;
+
 document.addEventListener('visibilitychange',()=>{
-  document.title=document.hidden?(lang==='en'?'A candle is burning…':'Mum yanıyor…'):siteTitle;
+  document.title=document.hidden?(lang==='en'?'A candle is burning…':'Mum yanıyor…'):siteTitle();
   if(!document.hidden && publicRequest)refreshPublic('table',true,publishedTable).catch(()=>{});
 });
 document.addEventListener('input',event=>{
@@ -1153,7 +1174,7 @@ async function loadFirstDaily(){
 const galleryObserver=new IntersectionObserver(entries=>{
   if(!entries.some(e=>e.isIntersecting))return;
   galleryObserver.disconnect();
-  loadMuseum().catch(()=>toast('Müze seçkisi yüklenemedi.'));
+  loadMuseum().catch(()=>toast(ui('Müze seçkisi yüklenemedi.','Could not load the museum collection.')));
 },{rootMargin:'1500px 0px'});
 function watchGallery(){
   galleryObserver.disconnect();
@@ -1181,7 +1202,7 @@ observeSession(next => {
     session = { user: null, admin: false, providerId: null, loading: false, error: 'AUTH_UNAVAILABLE' };
     user = null; syncAccountUI();
     if(document.querySelector('#account-dialog[open]')?.dataset.view==='account')showAccount();
-    toast('Oturum bilgileri yüklenemedi. Siteyi misafir olarak gezebilirsin.');
+    toast(ui('Oturum bilgileri yüklenemedi. Siteyi misafir olarak gezebilirsin.','Could not load your session. You can browse as a guest.'));
   });
 
  document.addEventListener('change',e=>{

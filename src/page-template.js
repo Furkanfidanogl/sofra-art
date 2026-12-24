@@ -23,7 +23,7 @@ export function pageTemplate({d,art,account,dateLabel,night='001',greeting='',re
       </nav>
       <div class="header-actions"><span class="light-slot" aria-hidden="true"></span>
         <button class="ambience-toggle" data-action="ambience" aria-pressed="false">${copy('Sessiz','Quiet')}</button>
-        <button class="lang-toggle" data-action="lang" aria-label="TR / EN · ${en?'Türkçe sürüme geç':'Switch to English'}"><span class="${!en?'active':''}">TR</span><span aria-hidden="true">/</span><span class="${en?'active':''}">EN</span></button>
+        <button class="lang-toggle" data-action="lang" aria-label="TR / EN · ${en?'Switch to Turkish':'İngilizceye geç'}"><span class="${!en?'active':''}">TR</span><span aria-hidden="true">/</span><span class="${en?'active':''}">EN</span></button>
         <a class="streak" href="/defter/" aria-label="${copy('Gece Defterim','Night journal')}"><svg viewBox="0 0 24 24" width="18" height="22" aria-hidden="true"><path fill="currentColor" d="M12 1q-7 9 0 10 6-1 0-10M8 12h8v9H8zM5 22h14v1H5z"/></svg><span data-streak></span></a>
         <button class="btn login-button" data-action="account" aria-busy="${account.loading}" ${account.loading?`disabled aria-label="${esc(tx.accountLoadingAria)}"`:''}>${icon('user')}<span class="account-label ${account.loading?'account-label-loading':''}">${esc(acctLabel)}</span></button>
         <button class="icon-button mobile-menu" data-action="menu" aria-controls="primary-nav" aria-label="${esc(tx.menuOpenAria)}" aria-expanded="false">${icon('menu')} <span>${copy('Menü','Menu')}</span></button>

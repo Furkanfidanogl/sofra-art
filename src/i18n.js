@@ -24,6 +24,87 @@ const EN_MOODS = {
 };
 
 const EN_ARTWORKS = {
+  "museum-starry": {
+    "title": "The Starry Night",
+    "tag": "ART SELECTION",
+    "alt": "The Starry Night · Vincent van Gogh",
+    "credit": "Vincent van Gogh · 1889 · Public domain",
+    "description": "Start with the dark cypress, then follow the curves in the sky.",
+    "question": "Where does your eye come to rest?"
+  },
+  "museum-wave": {
+    "title": "The Great Wave off Kanagawa",
+    "tag": "ART SELECTION",
+    "alt": "The Great Wave off Kanagawa · Katsushika Hokusai",
+    "credit": "Katsushika Hokusai · c. 1831 · Public domain",
+    "description": "The wave seems ready to spill out of the frame. Mount Fuji stays small and still in the distance.",
+    "question": "What feels still beneath the wave?"
+  },
+  "museum-temeraire": {
+    "title": "The Fighting Temeraire",
+    "tag": "ART SELECTION",
+    "alt": "The Fighting Temeraire · J. M. W. Turner",
+    "credit": "J. M. W. Turner · 1839 · Public domain",
+    "description": "Compare the warm sunset with the pale hull of the ship.",
+    "question": "What is worth keeping as you move on?"
+  },
+  "museum-hay": {
+    "title": "The Hay Wain",
+    "tag": "ART SELECTION",
+    "alt": "The Hay Wain · John Constable",
+    "credit": "John Constable · 1821 · Public domain",
+    "description": "The reflections in the shallow water almost let you hear the cart moving.",
+    "question": "What sound can you almost hear?"
+  },
+  "museum-lark": {
+    "title": "The Song of the Lark",
+    "tag": "ART SELECTION",
+    "alt": "The Song of the Lark · Jules Breton",
+    "credit": "Jules Breton · 1884 · Public domain",
+    "description": "Look at the sun just above the fields and the figure listening in the foreground.",
+    "question": "What makes you stop and listen?"
+  },
+  "museum-bath": {
+    "title": "The Child’s Bath",
+    "tag": "ART SELECTION",
+    "alt": "The Child’s Bath · Mary Cassatt",
+    "credit": "Mary Cassatt · 1893 · Public domain",
+    "description": "Follow the hands down to the basin of water.",
+    "question": "Which everyday gesture feels like care?"
+  },
+  "museum-sisters": {
+    "title": "Two Sisters",
+    "tag": "ART SELECTION",
+    "alt": "Two Sisters · Pierre-Auguste Renoir",
+    "credit": "Pierre-Auguste Renoir · 1881 · Public domain",
+    "description": "Notice the ribbons against the trees and the river beyond.",
+    "question": "Which colour draws you closer?"
+  },
+  "museum-monk": {
+    "title": "The Monk by the Sea",
+    "tag": "ART SELECTION",
+    "alt": "The Monk by the Sea · Caspar David Friedrich",
+    "credit": "Caspar David Friedrich · 1808–1810 · Public domain",
+    "description": "How much of the painting does the solitary figure occupy?",
+    "question": "What do you hear in this much space?"
+  },
+  "museum-moonrise": {
+    "title": "Moonrise over the Sea",
+    "tag": "ART SELECTION",
+    "alt": "Moonrise over the Sea · Caspar David Friedrich",
+    "credit": "Caspar David Friedrich · 1822 · Public domain",
+    "description": "Watch the moon rise beyond the three figures on the shore.",
+    "question": "Who would you share this view with?"
+  },
+  "museum-sunday": {
+    "title": "A Sunday Afternoon on the Island of La Grande Jatte",
+    "tag": "ART SELECTION",
+    "alt": "A Sunday Afternoon on the Island of La Grande Jatte · Georges Seurat",
+    "credit": "Georges Seurat · 1884–1886 · Public domain",
+    "description": "Step back and watch the dots of colour come together.",
+    "question": "Where would you sit on the grass?"
+  }
+,
   moon: {
     title: 'A chair beneath the moon',
     tag: 'A SURREAL PAUSE',
@@ -377,7 +458,10 @@ export function localizeMood(mood, lang) {
 
 export function localizeArtwork(art, lang) {
   if (lang !== 'en' || !art) return art;
-  if(art.bright)return {...art,title:art.titleEn,alt:art.titleEn+' · '+art.credit.split(' · ')[0],description:'Which colour caught your eye first?'};
+  if(art.titleEn)return {...art,title:art.titleEn,
+    tag:art.tag==='Metropolitan Sanat Müzesi'?'The Metropolitan Museum of Art':art.tag,
+    credit:art.credit.replace('katalog aralığı','catalogue range'),
+    alt:art.titleEn+' · '+art.credit.split(' · ')[0],description:art.descriptionEn || 'Which colour caught your eye first?'};
   const override = EN_ARTWORKS[art.id];
   return override ? { ...art, ...override } : art;
 }
