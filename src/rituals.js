@@ -6,30 +6,12 @@ export function startRituals(visitorId){
   started=true;
   installRooms(visitorId);document.addEventListener("sofra-render",()=>installRooms(visitorId));
   const request=operation=>nightTable({operation,visitorId});
-  let active=Date.now(),last=0;
-  let label='';
-  const show=()=>{
-    const display=document.querySelector('[data-awake]');
-    if(display)display.textContent=label?(document.documentElement.lang==='en'?'Here now':'Şu an burada')+' · '+label:'';
-    document.dispatchEvent(new CustomEvent('awake',{detail:Number(label)||0}));
-  };
-  const touch=()=>{active=Date.now()};
-  for(const event of ['scroll','keydown','pointerdown'])window.addEventListener(event,touch,{passive:true});
-  const refresh=async()=>{
+  const refresh=()=>{
     const now=Date.now();
     const local=new Date(now+10800000);
     const sunday=document.querySelector('[data-ritual="sunday"]');
     if(sunday)sunday.hidden=!(local.getUTCDay()===0 && local.getUTCHours()===22 && local.getUTCMinutes()<10);
-    show();
-    if(document.hidden||now-active>240000||now-last<240000)return;
-    last=now;
-    try{
-      const {awake}=await request('awake');
-      label=awake?String(awake):'';
-    }catch{label=''}
-    show();
   };
-  window.addEventListener('online',()=>{last=0;refresh()});
   refresh();setInterval(refresh,30000);
   document.addEventListener('sofra-render',refresh);
   document.addEventListener('click',async event=>{

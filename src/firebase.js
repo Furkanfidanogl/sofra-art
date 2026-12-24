@@ -7,7 +7,7 @@ const readEnv = (viteVal, processVal) => viteVal ?? processVal;
 let authPromise;
 let loadedAuth = null;
 let backendPromise;
-let recaptchaPromise;
+let verification;
 const config = {
   apiKey: readEnv(import.meta.env?.VITE_FIREBASE_API_KEY, nodeEnv.VITE_FIREBASE_API_KEY),
   authDomain: readEnv(import.meta.env?.VITE_FIREBASE_AUTH_DOMAIN, nodeEnv.VITE_FIREBASE_AUTH_DOMAIN),
@@ -22,9 +22,12 @@ async function loadAuth() {
   if (!authPromise) {
     authPromise = Promise.all([import('firebase/app'), import('firebase/auth')]).then(async ([app, sdk]) => {
       const instance = app.getApps().length ? app.getApp() : app.initializeApp(config);
-      const auth = sdk.getAuth(instance);
+      // Restoring a session does not need Google's popup iframe on mobile.
+      const auth = sdk.initializeAuth(instance, {
+        persistence: [sdk.browserLocalPersistence, sdk.indexedDBLocalPersistence, sdk.inMemoryPersistence],
+      });
       auth.languageCode = 'tr';
-      await sdk.setPersistence(auth, sdk.browserLocalPersistence);
+
       loadedAuth = { sdk, auth };
       return loadedAuth;
     }).catch(error => { loadedAuth = null; authPromise = undefined; throw error; });
@@ -75,7 +78,7 @@ export function createAuthActions({
 
   async function googleSignIn() {
     const { sdk, auth } = await resolveContext();
-    return (await sdk.signInWithPopup(auth, createGoogleProvider(sdk))).user;
+    return (await sdk.signInWithPopup(auth, createGoogleProvider(sdk), sdk.browserPopupRedirectResolver)).user;
   }
 
   async function signOutCurrent() {
@@ -90,7 +93,7 @@ export function createAuthActions({
     if (!user) throw Object.assign(new Error('NO_USER'), { code: 'auth/user-token-expired' });
     if (!expectedUid || user.uid !== expectedUid) throw new Error('ACCOUNT_CHANGED');
 
-    const result = await sdk.reauthenticateWithPopup(user, createGoogleProvider(sdk));
+    const result = await sdk.reauthenticateWithPopup(user, createGoogleProvider(sdk), sdk.browserPopupRedirectResolver);
     if (result?.user?.uid !== expectedUid || auth.currentUser?.uid !== expectedUid) {
       throw new Error('ACCOUNT_CHANGED');
     }
@@ -128,23 +131,6 @@ export const {
 
 export const backendEnabled = () => readEnv(import.meta.env?.VITE_SOFRA_BACKEND_ENABLED, nodeEnv.VITE_SOFRA_BACKEND_ENABLED) === 'true';
 
-function loadRecaptcha() {
-  // Google's documented global domain; same Enterprise attestation and score.
-  // Load before Firebase so its provider reuses the existing Enterprise runtime.
-  if (window.grecaptcha?.enterprise) return Promise.resolve();
-  if (!recaptchaPromise) recaptchaPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    const fail = () => { script.remove(); reject(Object.assign(new Error('RECAPTCHA_UNAVAILABLE'), { code: 'appCheck/recaptcha-error' })); };
-    const timeout = setTimeout(fail, 15000);
-    script.src = 'https://www.recaptcha.net/recaptcha/enterprise.js?render=explicit';
-    script.async = true;
-    script.onload = () => { clearTimeout(timeout); window.grecaptcha?.enterprise ? resolve() : fail(); };
-    script.onerror = () => { clearTimeout(timeout); fail(); };
-    document.head.append(script);
-  }).catch(error => { recaptchaPromise = undefined; throw error; });
-  return recaptchaPromise;
-}
-
 export const ALLOWED_CALLABLE_FUNCTIONS = Object.freeze([
   'getPublicContent',
   'submitComment',
@@ -157,21 +143,26 @@ export const ALLOWED_CALLABLE_FUNCTIONS = Object.freeze([
   'manageMyData'
 ]);
 
-export async function callFunction(name, data) {
+function initializeBackend() {
   if (!backendEnabled()) throw Object.assign(new Error('BACKEND_DISABLED'), { code: 'functions/unavailable' });
-  if (!ALLOWED_CALLABLE_FUNCTIONS.includes(name)) throw new Error('UNKNOWN_OPERATION');
   const siteKey = readEnv(import.meta.env?.VITE_FIREBASE_APPCHECK_SITE_KEY, nodeEnv.VITE_FIREBASE_APPCHECK_SITE_KEY);
   if (!siteKey) throw Object.assign(new Error('APPCHECK_NOT_CONFIGURED'), { code: 'functions/unavailable' });
   if (!backendPromise) {
     backendPromise = Promise.all([loadAuth(), import('firebase/app-check'), import('firebase/functions')])
-      .then(async ([{ auth }, check, functions]) => {
-        await loadRecaptcha();
+      .then(([{ auth }, check, functions]) => {
         const appCheck = check.initializeAppCheck(auth.app, { provider: new check.ReCaptchaEnterpriseProvider(siteKey), isTokenAutoRefreshEnabled: true });
         return { appCheck, check, functions, instance: functions.getFunctions(auth.app, 'europe-west1') };
       }).catch(error => { backendPromise = undefined; throw error; });
   }
-  const { appCheck, check, functions, instance } = await backendPromise;
-  await check.getToken(appCheck);
+  return backendPromise;
+}
+
+// Let the SDK load Enterprise once. An attestation failure must stop the callable.
+export async function callFunction(name, data) {
+  if (!ALLOWED_CALLABLE_FUNCTIONS.includes(name)) throw new Error('UNKNOWN_OPERATION');
+  const { appCheck, check, functions, instance } = await initializeBackend();
+  verification ??= check.getToken(appCheck).finally(() => { verification = undefined; });
+  await verification;
   const timeout = name === 'uploadArtwork' ? 120000 : 30000;
   return (await functions.httpsCallable(instance, name, { timeout })(data)).data;
 }

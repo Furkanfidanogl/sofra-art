@@ -14,6 +14,20 @@
     "bright": true
   },
   {
+    "id": "cma-111654",
+    "title": "Güney Rüzgârı, Açık Hava",
+    "titleEn": "South Wind, Clear Sky, from Thirty-Six Views of Mount Fuji",
+    "mood": "calm",
+    "image": "/images/met/cma-111654.webp",
+    "portrait": false,
+    "credit": "Katsushika Hokusai · 1830–1834",
+    "source": "https://clevelandart.org/art/1930.189",
+    "alt": "Güney Rüzgârı, Açık Hava · Katsushika Hokusai",
+    "tag": "Cleveland Museum of Art",
+    "description": "Fuji’nin doruğundaki beyaz çizgiyi izle. Dağın kızıllığı sence kaç dakika daha sürecek?",
+    "bright": true
+  },
+  {
     "id": "nga-74796",
     "title": "Japon Köprüsü",
     "titleEn": "The Japanese Footbridge",
@@ -28,6 +42,20 @@
     "bright": true
   },
   {
+    "id": "cma-123249",
+    "title": "Şakayık Sepeti",
+    "titleEn": "Basket of Peonies",
+    "mood": "calm",
+    "image": "/images/met/cma-123249.webp",
+    "portrait": false,
+    "credit": "Katsushika Hokusai · 1810 / 1814",
+    "source": "https://clevelandart.org/art/1943.5",
+    "alt": "Şakayık Sepeti · Katsushika Hokusai",
+    "tag": "Cleveland Museum of Art",
+    "description": "Sepetin kenarını aşan yapraklar arasında gözün önce hangi çiçeğe gitti?",
+    "bright": true
+  },
+  {
     "id": "nga-52189",
     "title": "Vétheuil’de Bahçe",
     "titleEn": "The Artist's Garden at Vétheuil",
@@ -39,6 +67,20 @@
     "alt": "Vétheuil’de Bahçe · Claude Monet",
     "tag": "National Gallery of Art",
     "description": "“Vétheuil’de Bahçe” tablosunda ilk hangi renk gözüne çarpıyor?",
+    "bright": true
+  },
+  {
+    "id": "cma-118800",
+    "title": "Dağın Eteklerinde Yağmur",
+    "titleEn": "Rain Below the Mountain (from the series Thirty-six Views of Mt. Fuji)",
+    "mood": "calm",
+    "image": "/images/met/cma-118800.webp",
+    "portrait": false,
+    "credit": "Katsushika Hokusai · 1830–1834",
+    "source": "https://clevelandart.org/art/1940.1002",
+    "alt": "Dağın Eteklerinde Yağmur · Katsushika Hokusai",
+    "tag": "Cleveland Museum of Art",
+    "description": "Dağın tepesinde güneş varken aşağıdaki ilk gök gürültüsünü nerede duyardın?",
     "bright": true
   },
   {

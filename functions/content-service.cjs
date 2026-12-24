@@ -64,13 +64,27 @@ function createContentService({db,now=Date.now,moderationService=null,editorialS
     return {artworks:[...base,...extra],catalogCursor:custom.next};
   }
   const manuallyVisible = note => note.status==='approved' && (!note.autoApproved || Boolean(note.moderatedBy));
+  async function previousWinner(query) {
+    const today=new Date(d.istanbulDay(now())+'T00:00:00Z');
+    const end=today.getTime()-((today.getUTCDay()+6)%7)*86400000-10800000;
+    const week=await query.where('createdAt','>=',end-7*86400000).where('createdAt','<',end).orderBy('createdAt','desc').select('text','status','room','tableKey','reactions','moderatedBy','autoApproved').get();
+    let winner=null;
+    for(const doc of week.docs){
+      const note=doc.data();
+      if(!manuallyVisible(note)||note.room||note.tableKey?.startsWith('room-'))continue;
+      if(Number.isSafeInteger(note.reactions)&&note.reactions>(winner?.reactions||0))
+        winner={text:note.text,reactions:note.reactions};
+    }
+    return winner;
+  }
   async function getPublicContent(input) {
     d.object(input,['artId','catalogCursor']);const artId=d.artId(input.artId);
     const [current,catalog]=await Promise.all([currentDaily(),publicCatalog(pageCursor(input.catalogCursor))]);
     if(artId!=='table' && !await publishedArt(artId))d.fail('not-found','Bu eser artık yayında değil.');
     let query=comments.where('artId','==',artId).where('status','==','approved');
+    const allTables=query;
     if(artId==='table' && current.tableKey!=='legacy')query=query.where('tableKey','==',current.tableKey);
-    const result=await query.orderBy('createdAt','desc').limit(30).get();
+    const [result,weeklyNote]=await Promise.all([query.orderBy('createdAt','desc').limit(30).get(),artId==='table'?previousWinner(allTables):null]);
     const visible=result.docs.filter(doc=>artId!=='table' || (manuallyVisible(doc.data()) && (current.tableKey!=='legacy' || !doc.data().tableKey || doc.data().tableKey==='legacy')));
     // Include the featured work even if it is on a later gallery page.
     if(current.daily && !catalog.artworks.some(a=>a.id===current.daily.artwork)) {
@@ -83,7 +97,7 @@ function createContentService({db,now=Date.now,moderationService=null,editorialS
       const requested=await publishedArt(artId);
       if(requested)catalog.artworks.push(requested);
     }
-    return {...current,...catalog,serverDate:d.istanbulDay(now()),serverTime:now(),comments:visible.map(doc=>{
+    return {...current,...catalog,weeklyNote,serverDate:d.istanbulDay(now()),serverTime:now(),comments:visible.map(doc=>{
       const record=doc.data();
       return d.publicComment({id:doc.id,...record,...(artId==='table'?{name:'bir gece kuşu',reactions:record.reactions || 0}:{})});
     }).reverse()};

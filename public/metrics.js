@@ -58,15 +58,19 @@ export function start() {
   if (document.querySelector('#app')) {
     count('home')
     let step = 25
+    let height = document.documentElement.scrollHeight
+    const observer = new ResizeObserver(() => { height = document.documentElement.scrollHeight })
+    observer.observe(document.body)
     addEventListener(
       'scroll',
       () => {
         const depth =
           (100 * scrollY) /
-          Math.max(1, document.documentElement.scrollHeight - innerHeight - 2)
+          Math.max(1, height - innerHeight - 2)
         while (step <= 100 && depth >= step) {
           count(String(step))
           step += 25
+          if (step > 100) observer.disconnect()
         }
       },
       { passive: true },

@@ -1,12 +1,12 @@
 import './style.css';
 import './night-home.css';
 import {icon,brand} from './icons.js';
-import {pageTemplate} from './page-template.js';
+import {pageTemplate,dailyCards} from './page-template.js';
 import {imageSource,imageAttributes,HERO_SIZES,GALLERY_SIZES} from './responsive-image.js';
 import {createDialogFocus} from './dialog-focus.js';
 import {createFeedback,SOFRA_SHH} from './feedback.js';
 import {framedImage,createImageLoading} from './image-loading.js';
-import { adminHTML } from './admin-panel.js';
+let adminHTML;
 import { spotifyTrackUrl, readSpotifyPreference, saveSpotifyPreference } from './spotify-track.js';
 import { artworks, daily, moods, readings, quizQuestions, quizResults } from './content.js';
 import { escapeHTML as esc, readDemo, saveDemo, checkComment } from './demo-store.js';
@@ -29,7 +29,10 @@ const demo = readDemo(browserStorage || {getItem:()=>null});
 let catalog=[...artworks],museum=[];
 async function loadMuseum(){
   if(museum.length)return;
-  museum=(await import('./museum.js')).default;
+  const data=(await import('./museum.js')).default;
+  await afterScroll();
+  if(museum.length)return;
+  museum=data;
   renderGallery();
 }
 let catalogCursor=null;
@@ -74,6 +77,7 @@ let pendingUpload=null;
 let lastDeletedAsset=null;
 let dashboardRequest=0;
 const remoteComments=new Map();
+let weeklyNote=null;
 let remotePending=[];
 let aiBusy=null;
 let aiBusyContext=null;
@@ -110,18 +114,40 @@ async function refreshPublic(id,updateDaily=false) {
   if(!backendEnabled())return;
   const ticket=updateDaily?++publicRequest:null;
   const value=await getPublicContent(id);
+  if(updateDaily)await afterScroll();
   if(updateDaily && ticket!==publicRequest)return;
   if(!updateDaily && id==='table' && (value.tableKey || 'legacy')!==tableKey)return;
+  if(id==='table')weeklyNote=value.weeklyNote||null;
   remoteComments.set(id,value.comments);
   remotePending=remotePending.filter(c=>c.artId!==id || !value.comments.some(approved=>approved.id===c.id));
   if(updateDaily){
     const dayChanged=tableKey!==(value.tableKey || 'legacy');
-    const contentChanged=dayChanged || displayedDay!==(value.serverDate || dayKey()) || JSON.stringify(remoteDaily)!==JSON.stringify(value.daily) || JSON.stringify(catalog)!==JSON.stringify(value.artworks || [...artworks]);
+    const dateChanged=displayedDay!==(value.serverDate || dayKey());
+    const catalogChanged=JSON.stringify(catalog)!==JSON.stringify(value.artworks || artworks);
+    const dailyChanged=dayChanged || JSON.stringify(remoteDaily)!==JSON.stringify(value.daily);
     tableKey=value.tableKey || 'legacy';remoteDaily=value.daily;catalog=value.artworks || [...artworks];catalogCursor=value.catalogCursor;
     if(dayChanged){remotePending=remotePending.filter(c=>c.artId!=='table');remoteComments.set('table',id==='table'?value.comments:[]);}
     displayedDay=value.serverDate || dayKey();
-    if(contentChanged){const y=window.scrollY;render(true);window.scrollTo(0,y);renderPlayer();}
-    else if(id==='table')renderTable();
+    if(dateChanged){render(true);renderPlayer();}
+    else {
+      if(dailyChanged || catalogChanged){
+        const d=getDaily(),cards=document.createElement('template');
+        cards.innerHTML=dailyCards(d,getArt(d.artwork),lang);
+        for(const card of [...cards.content.children]){
+          const old=document.querySelector('.daily-strip .'+card.classList[1]);
+          const breakfast=old?.querySelector('[data-breakfast]');
+          if(breakfast)card.append(breakfast);
+          old?.replaceWith(card);
+        }
+        document.querySelector('.night-question h3').textContent=localizeDaily(d,lang).question || defaultQuestion;
+        const form=document.querySelector('[data-form="night-note"]');
+        if(form)form.dataset.tableKey=tableKey;
+        document.dispatchEvent(new Event('daily-updated'));
+        renderPlayer();
+      }
+      if(catalogChanged)renderGallery();
+      if(id==='table')renderTable();
+    }
     clearTimeout(midnightTimer);
     if(value.serverTime){const next=Date.parse(value.serverDate+'T00:00:00+03:00')+86400000;midnightTimer=setTimeout(()=>refreshPublic('table',true).catch(()=>{}),Math.max(1000,next-value.serverTime+100));}
   } else if(id==='table')renderTable();
@@ -221,7 +247,7 @@ function renderTable() {
   const start=new Date();
   start.setHours(0,0,0,0);
   start.setDate(start.getDate()-(start.getDay()+6)%7);
-  const best=approved.filter(n=>n.createdAt>=start.getTime()-7*86400000&&n.createdAt<start).sort((a,b)=>b.reactions-a.reactions)[0];
+  const best=backendEnabled()?weeklyNote:approved.filter(n=>n.createdAt>=start.getTime()-7*86400000&&n.createdAt<start).sort((a,b)=>b.reactions-a.reactions)[0];
   if(best?.reactions)document.querySelector('#table-preview').insertAdjacentHTML('afterbegin',`<article class="night-note winner"><strong>${lang==='en'?'Note of the week':'Haftanın notu'}</strong><p>${esc(best.text)}</p></article>`);
 }
 function previewComment(c, i=0) { return `<div class="comment-preview"><span class="avatar ${i%2?'amber':''}" aria-hidden="true">${esc(c.name[0])}</span><div><span class="comment-name">${esc(c.name)}</span><p>${esc(c.text)}</p></div></div>`; }
@@ -236,7 +262,7 @@ function renderGallery() {
   document.querySelector('#gallery').innerHTML = list.length ? list.map(a => {
     const artUrl=`https://sofrart.tr/#eser-${encodeURIComponent(a.id)}`;
     const pin=pinterestPin(a.image,a.title,artUrl);
-    return `<article class="art-card" data-tone="${esc(a.mood)}"><button class="art-image-button" data-action="art" data-id="${a.id}" aria-label="${esc(a.title)} — ${lang==='en'?'inspect':'incele'}">${framedImage(a.image,a.alt,{sizes:GALLERY_SIZES,loading:'lazy',compact:true})}<span class="art-open">${icon('arrow')}</span></button><div class="art-meta"><div><span class="eyebrow">${esc(a.tag)}</span><h3><button data-action="art" data-id="${a.id}" style="padding:0;text-align:left">${esc(a.title)}</button></h3><p class="art-credit">${esc(a.credit.split(' · ').slice(0,2).join(' · '))}</p>${a.description?`<p class="art-note">${esc(a.description)}</p>`:''}</div><button class="icon-button save-art ${demo.saved.includes(a.id)?'saved':''}" data-action="save" data-id="${a.id}" aria-label="${esc(a.title)} — ${demo.saved.includes(a.id)?(lang==='en'?'remove bookmark':'kaydı kaldır'):(lang==='en'?'bookmark':'kaydet')}" aria-pressed="${demo.saved.includes(a.id)}">${icon('bookmark')}</button></div>${pin?`<a class="art-pin" href="${esc(pin)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(a.title)} · ${lang==='en'?'Save to Pinterest':'Panoya kaydet'}">${lang==='en'?'Save to Pinterest':'Panoya kaydet'}${icon('arrow')}</a>`:''}</article>`;
+    return `<article class="art-card" data-tone="${esc(a.mood)}"><button class="art-image-button" data-action="art" data-id="${a.id}" aria-label="${esc(a.title)} — ${lang==='en'?'inspect':'incele'}">${framedImage(a.image.startsWith('/images/met/')?a.image.replace('/met/','/thumb/'):a.image,a.alt,{sizes:GALLERY_SIZES,loading:'lazy',compact:true})}<span class="art-open">${icon('arrow')}</span></button><div class="art-meta"><div><span class="eyebrow">${esc(a.tag)}</span><h3><button data-action="art" data-id="${a.id}" style="padding:0;text-align:left">${esc(a.title)}</button></h3><p class="art-credit">${esc(a.credit.split(' · ').slice(0,2).join(' · '))}</p>${a.description?`<p class="art-note">${esc(a.description)}</p>`:''}</div><button class="icon-button save-art ${demo.saved.includes(a.id)?'saved':''}" data-action="save" data-id="${a.id}" aria-label="${esc(a.title)} — ${demo.saved.includes(a.id)?(lang==='en'?'remove bookmark':'kaydı kaldır'):(lang==='en'?'bookmark':'kaydet')}" aria-pressed="${demo.saved.includes(a.id)}">${icon('bookmark')}</button></div>${pin?`<a class="art-pin" href="${esc(pin)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(a.title)} · ${lang==='en'?'Save to Pinterest':'Panoya kaydet'}">${lang==='en'?'Save to Pinterest':'Panoya kaydet'}${icon('arrow')}</a>`:''}</article>`;
   }).join('') : `<div class="empty-state">${savedOnly?esc(tx.savedEmpty):esc(tx.roomEmpty)}</div>`;
   imageLoading.refresh(document.querySelector('#gallery'));
   document.querySelectorAll('.room-button').forEach(b=>{b.classList.toggle('selected',b.dataset.id===currentMood);b.setAttribute('aria-pressed',b.dataset.id===currentMood);});
@@ -335,13 +361,13 @@ function commentsHTML(id, question) {
 async function showArt(id) {
   warmAuth();
   const revision=++viewRevision;
-  if(id.startsWith('met-')||id.startsWith('nga-')){
+  if(id.startsWith('met-')||id.startsWith('nga-')||id.startsWith('cma-')){
     await loadMuseum();
     if(revision!==viewRevision)return;
     const work=localizeArtwork(museum.find(a=>a.id===id),lang);
     if(!work)return;
     currentArtId=id;currentCommentId=null;
-    openDialog('#detail-dialog',`${framedImage(work.image,work.alt,{className:'dialog-art-image'})}<div class="dialog-body"><h2>${esc(work.title)}</h2><p>${esc(work.credit)}</p><p>${esc(work.description)}</p><a class="text-link" href="${esc(work.source)}" target="_blank" rel="noopener noreferrer">${work.bright?'National Gallery of Art':lang==='en'?'The Metropolitan Museum of Art':'Metropolitan Sanat Müzesi'} ↗</a> <button class="btn" data-action="save-detail" aria-pressed="${demo.saved.includes(id)}" data-id="${id}">${bookmarkLabel(id)}</button></div>`);
+    openDialog('#detail-dialog',`${framedImage(work.image,work.alt,{className:'dialog-art-image'})}<div class="dialog-body"><h2>${esc(work.title)}</h2><p>${esc(work.credit)}</p><p>${esc(work.description)}</p><a class="text-link" href="${esc(work.source)}" target="_blank" rel="noopener noreferrer">${work.bright?esc(work.tag):lang==='en'?'The Metropolitan Museum of Art':'Metropolitan Sanat Müzesi'} ↗</a> <button class="btn" data-action="save-detail" aria-pressed="${demo.saved.includes(id)}" data-id="${id}">${bookmarkLabel(id)}</button></div>`);
     return;
   }
   if(!catalog.some(a=>a.id===id)){
@@ -528,6 +554,14 @@ async function showAdmin(tab=currentAdminTab,refresh=true,options={}) {
   const ticket=++dashboardRequest,uid=user.uid;
   if(!document.querySelector('#admin-dialog[open]'))openDialog('#admin-dialog',`<div class="admin-body"><h2>Yönetim masası</h2><p role="status">Sofra hazırlanıyor…</p></div>`);
   const revision=viewRevision;
+  if(!adminHTML){
+    try{({adminHTML}=await import('./admin-panel.js'))}
+    catch{
+      if(ticket===dashboardRequest && sameView(revision,uid))renderDialog('#admin-dialog','<p role="alert">Yönetim paneli yüklenemedi.</p><button class="btn" data-action="admin">Tekrar dene</button>');
+      return;
+    }
+    if(ticket!==dashboardRequest || !sameView(revision,uid) || !isAdmin())return;
+  }
   if(backendEnabled() && refresh) {
     try {
       const value=await getAdminDashboard({commentStatus,...(adminDate?{date:adminDate}:{}),...(artworkId?{selectedArtwork:artworkId}:{}),...(selectedAsset?{selectedAsset}:{}),...options});
@@ -1051,8 +1085,22 @@ document.addEventListener('input',event=>{
   if(!event.target.matches('[data-form="night-note"] textarea'))return;
   document.querySelector('#night-count').textContent=`${event.target.value.length} / 160`;
 });
-let lastScroll=window.scrollY;
+const mobileScreen=matchMedia('(max-width:760px)');
+mobileScreen.addEventListener('change',()=>document.body.classList.remove('header-away','header-scrolled'));
+let lastScroll=window.scrollY,scrollAt=-Infinity;
+function afterScroll(){
+  return new Promise(resolve=>{
+    const check=()=>{
+      const left=200-(performance.now()-scrollAt);
+      if(left>0)setTimeout(check,left);
+      else resolve();
+    };
+    check();
+  });
+}
 window.addEventListener('scroll',()=>{
+  scrollAt=performance.now();
+  if(mobileScreen.matches)return;
   const y=window.scrollY;
   if(Math.abs(y-lastScroll)<8 && y>24)return;
   document.body.classList.toggle('header-away',y>140 && y>lastScroll);
@@ -1062,14 +1110,37 @@ window.addEventListener('scroll',()=>{
 resetInitialPosition();
 render(lang==='tr');renderPlayer();handleHash();
 // The first screen is static. Fetch live material when the visitor approaches it.
-function loadFirstDaily(){
+async function loadFirstDaily(){
+  await afterScroll();
   if(backendEnabled())import('./rituals.js').then(m=>m.startRituals(visitorId)).catch(()=>{});
-  loadMuseum().catch(()=>toast('Müze seçkisi yüklenemedi.'));
+
   refreshPublic('table',true).then(()=>{
 
     if(!document.querySelector('dialog[open]'))handleHash();
-  }).catch(()=>window.addEventListener('online',loadFirstDaily,{once:true}));
+  }).catch(()=>{
+    window.addEventListener('online',loadFirstDaily,{once:true});
+    const preview=document.querySelector('#table-preview');
+    if(!preview || remoteComments.has('table'))return;
+    const message=document.createElement('p'),retry=document.createElement('button');
+    message.role='status';
+    message.textContent=lang==='en'?'Live notes could not be loaded.':'Canlı notlar şu an yüklenemedi.';
+    retry.textContent=lang==='en'?'Try again':'Tekrar dene';
+    retry.onclick=()=>{retry.disabled=true;loadFirstDaily()};
+    preview.replaceChildren(message,retry);
+  });
 }
+// The museum is far below the first screen. Avoid competing with the hero or Auth.
+const galleryObserver=new IntersectionObserver(entries=>{
+  if(!entries.some(e=>e.isIntersecting))return;
+  galleryObserver.disconnect();
+  loadMuseum().catch(()=>toast('Müze seçkisi yüklenemedi.'));
+},{rootMargin:'1500px 0px'});
+function watchGallery(){
+  galleryObserver.disconnect();
+  if(!museum.length)galleryObserver.observe(document.querySelector('#kutuphane'));
+}
+watchGallery();
+document.addEventListener('sofra-render',watchGallery);
 if(location.hash || window.scrollY>0)loadFirstDaily();
 else window.addEventListener('scroll',loadFirstDaily,{passive:true,once:true});
 

@@ -52,3 +52,5 @@ The 48 WebP reproductions in `public/images/met/` come from [The Metropolitan Mu
 Marmaris penceresinin üç ışık sürümü, kapak ve mobil boyutlar bu site için hazırlandı. Dükkân kartlarında ürün sahibinin [Gumroad mağazasındaki](https://fatihfidanogl.gumroad.com) önizlemeler yer alır.
 
 Claude Monet'nin 20 eseri [National Gallery of Art açık erişim kataloğundan](https://github.com/NationalGalleryOfArt/opendata) alınmıştır. Kaynak kayıtları ve eser numaraları src/sunlit.json dosyasındadır. Yazı tiplerinin Türkçe ek karakterleri mevcut lisanslarıyla korunmuştur.
+
+Katsushika Hokusai'nin üç baskısı Cleveland Museum of Art'ın CC0 koleksiyonundan alındı. [Güney Rüzgârı, Açık Hava](https://www.clevelandart.org/art/1930.189), [Şakayık Sepeti](https://www.clevelandart.org/art/1943.5) ve [Dağın Eteklerinde Yağmur](https://www.clevelandart.org/art/1940.1002) eserlerinin kaynakları seçkide de yer alıyor. Galeri küçük WebP önizlemelerini, eser penceresi büyük kopyaları kullanır.

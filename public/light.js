@@ -61,6 +61,8 @@ let people = 0,
   lit = false,
   lastHour = -1
 function greet() {
+  const awake = $('[data-awake]')
+  if (awake) awake.textContent = people ? tr('Şu an burada', 'Here now') + ' · ' + people : ''
   if (!home) return
   const date = new Date(),
     hour = date.getHours()
@@ -113,10 +115,12 @@ function theme() {
       .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 2000 })
       .finished.then(() => fade.remove())
   }
+  if (!previous || previous !== key) {
   pic.querySelector('source').srcset =
     '/images/night/hero' + suffix + '-mobile.webp'
   pic.querySelector('img').src = '/images/night/hero' + suffix + '.webp'
   pic.style.backgroundImage = 'url(/images/night/hero' + suffix + '-tiny.webp)'
+  }
   $('#sofra-title').innerHTML = daytime
     ? tr(
         'Günaydın. <em>Pencereyi aç.</em>',
@@ -156,6 +160,11 @@ function theme() {
   pin.href = url
   greet()
 }
+const heroVisibility = new IntersectionObserver(entries => {
+  for (const entry of entries)
+    entry.target.classList.toggle('offscreen', !entry.isIntersecting)
+})
+let galleryObserver, arrivalObserver
 function shell() {
   $('.dock')?.remove()
   document.body.insertAdjacentHTML(
@@ -181,6 +190,8 @@ function shell() {
     return
   }
   const hero = $('.hero')
+  heroVisibility.disconnect()
+  heroVisibility.observe(hero)
   hero.querySelectorAll('button').forEach((button) => (button.disabled = false))
   hero.classList.toggle('lit', lit)
   $('[data-light-candle]').setAttribute('aria-pressed', lit)
@@ -256,6 +267,7 @@ function shell() {
       music.preload = 'none'
       music.volume = 0.25
       const listen = document.createElement('button')
+      listen.dataset.breakfast = ''
       listen.className = 'btn btn-ghost'
       listen.textContent = tr('Kahvaltı müziğini aç', 'Breakfast music')
       listen.onclick = () => {
@@ -319,21 +331,10 @@ function shell() {
   }
   theme()
   count('toy', true).then(showCount)
-  const art = $('.daily-artwork')
-  const tint = () => {
-    try {
-      const canvas = document.createElement('canvas'),
-        ctx = canvas.getContext('2d')
-      ctx.drawImage(art, 0, 0, 1, 1)
-      art.parentElement.style.boxShadow =
-        '0 0 48px 4px rgba(' +
-        Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)).join(',') +
-        ',.42)'
-    } catch {}
-  }
-  if (art.complete) tint()
-  else art.addEventListener('load', tint, { once: true })
-  const observer = new IntersectionObserver((entries) =>
+  tintArtwork()
+  galleryObserver?.disconnect()
+  arrivalObserver?.disconnect()
+  const observer = arrivalObserver = new IntersectionObserver((entries) =>
     entries.forEach(({ target, isIntersecting }) => {
       if (isIntersecting) {
         target.classList.add('arrive')
@@ -341,9 +342,51 @@ function shell() {
       }
     }),
   )
+  const gallery = $('#gallery')
+  if (gallery) {
+    galleryObserver = new MutationObserver(() => {
+      all('#gallery .art-card:not(.arrive)').forEach(el => observer.observe(el))
+    })
+    galleryObserver.observe(gallery, {childList: true})
+  }
   all('.daily-item,.reading-card,.shop-card,.toy,.art-card').forEach((el) =>
     observer.observe(el),
   )
+}
+document.addEventListener('daily-updated', () => {
+  theme()
+  tintArtwork()
+})
+function tintArtwork() {
+  const art = $('.daily-artwork')
+  const tint = () => {
+    try {
+      const canvas = document.createElement('canvas'),
+        ctx = canvas.getContext('2d')
+      canvas.width = canvas.height = 32
+      ctx.drawImage(art, 0, 0, 32, 32)
+      const pixels = ctx.getImageData(0, 0, 32, 32).data
+      const bins = new Map()
+      let dominant
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] < 128) continue
+        const rgb = pixels.subarray(i, i + 3)
+        const key = rgb.reduce((k, c) => k * 8 + (c >> 5), 0)
+        const bin = bins.get(key) || { n: 0, sum: [0, 0, 0] }
+        bin.n++
+        rgb.forEach((c, j) => bin.sum[j] += c)
+        bins.set(key, bin)
+        if (!dominant || bin.n > dominant.n) dominant = bin
+      }
+      if (!dominant) return
+      art.parentElement.style.boxShadow =
+        '0 0 48px 4px rgba(' +
+        dominant.sum.map(c => Math.round(c / dominant.n)).join(',') +
+        ',.42)'
+    } catch {}
+  }
+  if (art.complete) tint()
+  art.onload = tint
 }
 function badge(node) {
   const text = node.textContent.match(/(\d+)\s*(?:dk|min)/)
@@ -369,7 +412,7 @@ function pages() {
     all('.info-read').forEach(badge)
     $('main').insertAdjacentHTML(
       'beforeend',
-      `<section class="sips"><h2>Bir çaylık alıntılar</h2>${collection.long.map(([title, quote, note]) => `<article><span class="tea-label">1 çay</span><h3>${title}</h3><blockquote>${quote}</blockquote><p>Sofra notu · ${note}</p></article>`).join('')}</section>`,
+      `<section class="sips"><h2>${tr('Bir çaylık alıntılar','Tea break reads')}</h2>${collection.long.map(([title, quote, note]) => `<article><span class="tea-label">${tr('1 çay','1 tea')}</span><h3>${title}</h3><blockquote>${quote}</blockquote><p>Sofra notu · ${note}</p></article>`).join('')}</section>`,
     )
   }
   const slugs = [
@@ -384,7 +427,7 @@ function pages() {
     badge($('main'))
     $('main').insertAdjacentHTML(
       'beforeend',
-      `<div class="after-read"><a href="/#eser-nga-61379">Şemsiyeli Kadın ↗</a><a href="/oku/${slugs[(pos + 1) % slugs.length]}/">Sıradaki yazı →</a>${toy(pos % 4)}</div>`,
+      `<div class="after-read"><a href="/#eser-nga-61379">${tr('Şemsiyeli Kadın','Woman with a Parasol')} ↗</a><a href="/oku/${slugs[(pos + 1) % slugs.length]}/">${tr('Sıradaki yazı','Next essay')} →</a>${toy(pos % 4)}</div>`,
     )
     if ($('main').textContent.includes('Dönüşüm'))
       $('main').insertAdjacentHTML('beforeend', film('x6VEIjZvoA8'))
@@ -449,7 +492,7 @@ else {
           tr('☝ Dokun', '☝ Tap'),
         )
     }, 3000)
-  if (read('visits', {}).count === 7 && !read('seventh', false)) {
+  if (!location.hash && read('visits', {}).count === 7 && !read('seventh', false)) {
     buzz()
     write('seventh', true)
     pop(
@@ -492,6 +535,9 @@ else {
         }),
       )
       .catch(() => {})
+  }
+}
+if (location.hostname === 'sofrart.tr') {
     const visitor = read('presence', {})
     if (visitor.day !== day) {
       visitor.id = crypto.randomUUID()
@@ -505,7 +551,8 @@ else {
           method: 'POST',
           body: visitor.id,
         })
-        people = await r.json()
+        const n = r.ok && await r.json()
+        people = Number.isSafeInteger(n) && n > 0 ? n : 0
       } catch {
         people = 0
       }
@@ -517,7 +564,6 @@ else {
       people = 0
       greet()
     })
-  }
 }
 document.addEventListener('lightchange', theme)
 document.addEventListener('click', (e) => {
@@ -564,10 +610,14 @@ if (
   const glow = document.createElement('i')
   glow.className = 'pointer-glow'
   document.body.append(glow)
-  addEventListener(
-    'pointermove',
-    (e) =>
-      (glow.style.transform =
-        'translate(' + e.clientX + 'px,' + e.clientY + 'px)'),
-  )
+  let frame = 0, x, y
+  addEventListener('pointermove', e => {
+    if (root.dataset.light === 'day') return
+    x = e.clientX
+    y = e.clientY
+    if (!frame) frame = requestAnimationFrame(() => {
+      glow.style.transform = 'translate(' + x + 'px,' + y + 'px)'
+      frame = 0
+    })
+  }, {passive: true})
 }

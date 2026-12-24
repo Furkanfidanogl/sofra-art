@@ -11,6 +11,7 @@ import {
 import { events, report } from '../netlify/summary.js'
 import { readFileSync, statSync } from 'node:fs'
 import vm from 'node:vm'
+import museum from '../src/museum.js'
 import sunlit from '../src/sunlit.json' with { type: 'json' }
 test('Local time and manual light selection cover every hour', () => {
   const script = readFileSync('public/clock-theme.js', 'utf8')
@@ -67,7 +68,8 @@ test('Published collections and available covers', () => {
   )
   assert.equal(new Set(collection.cups.map((row) => row[1])).size, 60)
   assert.equal(paths.length, 8)
-  assert.equal(sunlit.length, 20)
+  assert.ok(sunlit.length >= 23)
+  assert.equal(sunlit.filter(a=>a.credit.startsWith('Katsushika Hokusai')).length,3)
   for (const item of sunlit)
     assert.ok(statSync('public' + item.image).size > 1000)
   for (const phase of ['', '-dusk', '-midnight'])
@@ -92,4 +94,12 @@ test('Scroll percentages use homepage views and time is per visit', () => {
     Object.values(report(c)).slice(0, 8),
     [30, 3.5, 0, 2, 0, 0, 75, 0],
   )
+})
+
+test('Gallery thumbnails stay small and originals remain available', () => {
+  for(const item of museum) {
+    const file='public'+item.image
+    assert.ok(statSync(file).size > 1000)
+    assert.ok(statSync(file.replace('/met/','/thumb/')).size < 110000)
+  }
 })

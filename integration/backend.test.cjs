@@ -952,3 +952,15 @@ test('room notes stay separate, require review and never return the candle autho
     assert.deepEqual((await read(room)).notes,[]);
   }
 });
+
+test('weekly note spans Istanbul tables but excludes rooms, unreviewed and withdrawn notes',async()=>{
+  const end=Date.parse('2026-12-21T00:00:00+03:00');
+  const api=createContentService({db,now:()=>end+1000});
+  const winner={artId:'table',status:'approved',tableKey:'old',createdAt:end-604800000,text:'Bir mum',reactions:4};
+  const rows=[{}, {room:'lost'}, {tableKey:'room-candle'}, {autoApproved:true}, {createdAt:end}, {createdAt:winner.createdAt-1}, {status:'pending'}];
+  for(const [i,fields] of rows.entries())await db.doc('comments/week'+i).set({...winner,reactions:i+4,...fields});
+  const read=async()=> (await api.getPublicContent({artId:'table'})).weeklyNote;
+  assert.deepEqual(await read(),{text:'Bir mum',reactions:4});
+  await db.doc('comments/week0').update({status:'rejected'});
+  assert.equal(await read(),null);
+});

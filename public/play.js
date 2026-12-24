@@ -167,10 +167,18 @@ function cup(box, friend) {
     const date = new Date(),
       [sign, text, color, time] = fortune(date, friend)
     const special = occasion(date)
+    const seasonal = [
+      ['Yeni yıl', 'New Year', 'Fincanın ağzında açık bir defter var. İlk satır için bir dilek tut.', 'An open notebook rests on the rim. Make a wish for its first line.'],
+      ['Sevgililer', 'Valentine', 'İki yol aynı masada buluşuyor. Karşı sandalyeyi kime ayırdın?', 'Two paths lead to the same table. Who is the other chair for?'],
+      ['Anneler', 'Mother', 'Kulpun yanında tanıdık bir çiçek açmış. Sana ilk kim adını öğretmişti?', 'A familiar flower opens by the handle. Who first taught you its name?'],
+      ['Ramazan', 'Ramadan', 'Bir ince hilal, altında yan yana üç tabak. Bu akşam kapını bir dost çalabilir.', 'A crescent above three plates. A friend may knock this evening.'],
+      ['Kurban', 'Eid al-Adha', 'Telvede bir köprü belirdi. Bayramda uzaktaki bir ses yakına gelecek.', 'A bridge appears in the grounds. A distant voice will feel close this holiday.'],
+    ].find(row => special.startsWith(row[en()?1:0]))
+    const reading = seasonal ? tr(seasonal[2], seasonal[3]) + ' ' + text : text
     turn.remove()
     box.querySelector('.coffee').classList.add('turned')
     box.querySelector('output').innerHTML =
-      `<h3>${sign}</h3><p>${text}</p><strong>${color} · ${time}</strong><p>${special}</p><small>${tr('Eğlence içindir, kehanet değil.', 'Just for fun, not a prediction.')}</small>
+      `<h3>${sign}</h3><p>${reading}</p><strong>${color} · ${time}</strong><p>${special}</p><small>${tr('Eğlence içindir, kehanet değil.', 'Just for fun, not a prediction.')}</small>
  <button data-download>${tr('Kartı indir', 'Download card')}</button><button data-friend>${tr('Arkadaşına bak', 'A cup for a friend')}</button>
  <form id="subscribe"><label>${tr('Her sabah fincanını e-postana göndereyim mi?', 'Get your cup by email each morning?')}<input type="email" required aria-label="E-mail" name="email" placeholder="mail@example.com" autocomplete="email"></label><input name="website" hidden><button>${tr('Listeye katıl', 'Join the list')}</button><small role="status"></small></form>`
     const product = $('[data-product="memento-mori"]')
@@ -178,7 +186,7 @@ function cup(box, friend) {
     box.querySelector('[data-download]').onclick = async () => {
       const api = await import('/night-card.js')
       await api.downloadNightCard({
-        quote: text,
+        quote: reading,
         heading: '☕ ' + sign,
         credit: color + ' · ' + time,
         color: colors[cupIndex(date) % 8],
@@ -214,6 +222,9 @@ function cup(box, friend) {
       const form = ev.currentTarget,
         status = form.querySelector('[role=status]'),
         body = new URLSearchParams(new FormData(form))
+      const submit = form.querySelector('button')
+      if (submit.disabled) return
+      submit.disabled = true
       body.set('form-name', 'fincan')
       try {
         if (location.hostname !== 'sofrart.tr') throw Error()
@@ -221,6 +232,7 @@ function cup(box, friend) {
         if (!r.ok) throw Error()
         form.textContent = tr('Listeye katıldın.', 'You joined the list.')
       } catch {
+        submit.disabled = false
         status.textContent = tr('Kayıt tamamlanamadı.', 'Could not sign up.')
       }
     }
