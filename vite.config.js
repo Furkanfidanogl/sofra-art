@@ -7,18 +7,32 @@ import {pageTemplate} from './src/page-template.js';
 import {daily,artworks} from './src/content.js';
 import {nightGreeting,nightNumber} from './src/night-design.js';
 
-// Keep every rule that can match the static document, including all themes,
-// breakpoints, pseudo-classes and complex selectors. Restore the full cascade
-// in source order for controls created by the application.
-function firstPaint(css,classes){
+// Send the header and cover before rules used only farther down the page.
+// Keep complex selectors intact when their applicability is ambiguous.
+function shellTokens(markup){
+  const tokens=new Set();
+  for(const [,attr,value] of markup.matchAll(/\b(class|id)="([^"]*)"/g)){
+    for(const name of value.split(/\s+/))tokens.add((attr==='id'?'#':'.')+name);
+  }
+  return tokens;
+}
+
+function splitStyles(css,shell,cover){
+  const absent=(selector,tokens)=>!/[\\(]/.test(selector) &&
+    (selector.match(/[.#][a-zA-Z_-][\w-]*/g)||[]).some(name=>!tokens.has(name));
   const root=postcss.parse(css);
   root.walkRules(rule=>{
-    const absent=selector=>!selector.includes('(') && !selector.includes('\\') &&
-      [...selector.matchAll(/\.([a-zA-Z_-][\w-]*)/g)].some(([,name])=>!classes.has(name));
-    if(rule.selectors.every(absent))rule.remove();
+    if(rule.selectors.every(sel=>absent(sel,shell)))rule.remove();
   });
-  root.walkAtRules('media',rule=>{if(!rule.nodes?.length)rule.remove()});
-  return root.toString();
+  const later=root.clone();
+  for(const sheet of [root,later]){
+    sheet.walkRules(rule=>{
+      const below=rule.selectors.every(sel=>absent(sel,cover));
+      if(below!==(sheet===later))rule.remove();
+    });
+    sheet.walkAtRules(rule=>{if(rule.nodes?.length===0)rule.remove()});
+  }
+  return [root.toString(),later.toString()];
 }
 
 export default defineConfig(({mode})=>{
@@ -94,13 +108,20 @@ export default defineConfig(({mode})=>{
         `<template>${picture}</template><script>${scene}</script><noscript>${picture}</noscript>`);
       const page=html.replace('<div id="app"></div>',()=>`<div id="app">${ready}</div>`);
       if(!ctx.bundle)return page;
-      const classes=new Set([...page.slice(page.indexOf('<body')).matchAll(/class="([^"]*)"/g)]
-        .flatMap(match=>match[1].split(/\s+/)));
+      const body=page.slice(page.indexOf('<body'));
+      const shellTokensAll=shellTokens(body);
+      const cover=shellTokens(body.slice(0,body.indexOf('</section>')));
+      const later=[];
       if(!home)throw new Error('Missing home stylesheet');
       const links=['/light.css','/'+home].map(href=>
         `<link rel="stylesheet" media="print" data-full-style href="${href}">`).join('');
       return page.replace(/<style data-(light|home)-css>([\s\S]*?)<\/style>/g,
-        (_,name,css)=>`<style data-${name}-css>${firstPaint(css,classes)}</style>`)
+        (_,name,css)=>{
+          const [first,rest]=splitStyles(css,shellTokensAll,cover);
+          later.push(rest);
+          return `<style data-${name}-css>${first}</style>`;
+        })
+        .replace('</section>',()=>`<style data-sections-css>${later.join('')}</style></section>`)
         .replace('</head>',links+'</head>');
     }}
   }]};

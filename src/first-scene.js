@@ -17,7 +17,12 @@
   function applyStyles() {
     if (!styles.every(link => link.sheet)) return
     for (const link of styles) link.media = 'all'
-    document.querySelectorAll('style[data-light-css],style[data-home-css]').forEach(el => el.remove())
+    const clearInline = () => document.querySelectorAll(
+      'style[data-light-css],style[data-home-css],style[data-sections-css]'
+    ).forEach(el => el.remove())
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', clearInline, { once: true })
+    } else clearInline()
   }
   if (styles.length) {
     for (const link of styles) {
