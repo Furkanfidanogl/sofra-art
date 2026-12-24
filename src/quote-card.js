@@ -18,7 +18,7 @@ function wrapLines(ctx, text, maxWidth) {
   return lines;
 }
 
-export function renderQuoteCardCanvas(doc, { quote, credit = '', lang = 'tr', heading = '' }) {
+export function renderQuoteCardCanvas(doc, { quote, credit = '', lang = 'tr', heading = '', color }) {
   const width = 1080;
   const height = 1920;
   const canvas = doc.createElement('canvas');
@@ -28,10 +28,10 @@ export function renderQuoteCardCanvas(doc, { quote, credit = '', lang = 'tr', he
 
   // Deep obsidian-olive radial background
   const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, '#0F1210');
-  bg.addColorStop(0.55, '#161A17');
-  bg.addColorStop(1, '#0F1210');
-  ctx.fillStyle = bg;
+  bg.addColorStop(0, '#24305C');
+  bg.addColorStop(0.55, '#413776');
+  bg.addColorStop(1, '#24305C');
+  ctx.fillStyle = color || bg;
   ctx.fillRect(0, 0, width, height);
 
   // Subtle warm gold ambient glow behind quote
@@ -52,11 +52,11 @@ export function renderQuoteCardCanvas(doc, { quote, credit = '', lang = 'tr', he
 
   // Top emblem + kicker
   ctx.textAlign = 'center';
-  ctx.fillStyle = (doc.defaultView?.getComputedStyle(doc.documentElement).getPropertyValue('--night-gold').trim() || '#D8A657');
+  ctx.fillStyle = color ? '#1A2244' : (doc.defaultView?.getComputedStyle(doc.documentElement).getPropertyValue('--night-gold').trim() || '#D8A657');
   ctx.font = '400 64px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('✳', width / 2, 270);
+  ctx.fillText(heading.includes('☕')?'☕':'✳', width / 2, 270);
 
-  ctx.fillStyle = 'rgba(216, 166, 87, 0.72)';
+  ctx.fillStyle = color ? '#1A2244' : 'rgba(216, 166, 87, 0.72)';
   ctx.font = '600 22px "Inter", -apple-system, sans-serif';
   const kicker = heading || (lang === 'en' ? 'QUOTE OF THE DAY  ·  SOFRA ART' : 'BU GECENİN SÖZÜ  ·  SOFRA ART');
   ctx.fillText(kicker, width / 2, 345);
@@ -66,7 +66,7 @@ export function renderQuoteCardCanvas(doc, { quote, credit = '', lang = 'tr', he
   const fontSize = cleanQuote.length > 125 ? 54 : cleanQuote.length > 85 ? 62 : 70;
   const lineHeight = Math.round(fontSize * 1.42);
   ctx.font = `400 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
-  ctx.fillStyle = '#EDE5D4';
+  ctx.fillStyle = color ? '#1A2244' : '#EDE5D4';
   const lines = wrapLines(ctx, cleanQuote, width - 260);
   const blockHeight = lines.length * lineHeight;
   let y = Math.round(height * 0.48 - blockHeight / 2 + fontSize * 0.4);
@@ -85,28 +85,28 @@ export function renderQuoteCardCanvas(doc, { quote, credit = '', lang = 'tr', he
   ctx.stroke();
 
   if (credit) {
-    ctx.fillStyle = 'rgba(205, 212, 188, 0.72)';
+    ctx.fillStyle = color ? '#1A2244' : 'rgba(205, 212, 188, 0.72)';
     ctx.font = '400 26px "Inter", -apple-system, sans-serif';
     ctx.fillText(String(credit).trim(), width / 2, dividerY + 64);
   }
 
   // Bottom brand + sofrart.tr signature
-  ctx.fillStyle = 'rgba(233, 231, 222, 0.55)';
+  ctx.fillStyle = color ? '#1A2244' : 'rgba(233, 231, 222, 0.55)';
   ctx.font = '400 24px "Inter", -apple-system, sans-serif';
   ctx.fillText(lang === 'en' ? 'Art. Music. A little room for yourself.' : 'Sanat. Müzik. Biraz da kendin.', width / 2, height - 230);
 
-  ctx.fillStyle = (doc.defaultView?.getComputedStyle(doc.documentElement).getPropertyValue('--night-gold').trim() || '#D8A657');
+  ctx.fillStyle = color ? '#1A2244' : (doc.defaultView?.getComputedStyle(doc.documentElement).getPropertyValue('--night-gold').trim() || '#D8A657');
   ctx.font = '600 32px "Inter", -apple-system, sans-serif';
   ctx.fillText('sofrart.tr', width / 2, height - 165);
 
   return canvas;
 }
 
-export async function shareQuoteCard({ quote, credit, heading, lang = 'tr', doc = document, nav = navigator }) {
+export async function shareQuoteCard({ quote, credit, heading, color, lang = 'tr', doc = document, nav = navigator }) {
   try {
     await doc.fonts?.ready;
   } catch {}
-  const canvas = renderQuoteCardCanvas(doc, { quote, credit, heading, lang });
+  const canvas = renderQuoteCardCanvas(doc, { quote, credit, heading, color, lang });
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1));
   if (!blob) throw new Error('CANVAS_BLOB_FAILED');
   const filename = lang === 'en' ? 'sofrart-quote-of-the-day.png' : 'sofrart-gunun-sozu.png';

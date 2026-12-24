@@ -10,7 +10,8 @@ export function startRituals(visitorId){
   let label='';
   const show=()=>{
     const display=document.querySelector('[data-awake]');
-    if(display)display.textContent=(document.documentElement.lang==='en'?'Awake now':'Şu an uyanık')+' · '+(label||'—');
+    if(display)display.textContent=label?(document.documentElement.lang==='en'?'Here now':'Şu an burada')+' · '+label:'';
+    document.dispatchEvent(new CustomEvent('awake',{detail:Number(label)||0}));
   };
   const touch=()=>{active=Date.now()};
   for(const event of ['scroll','keydown','pointerdown'])window.addEventListener(event,touch,{passive:true});
@@ -24,7 +25,7 @@ export function startRituals(visitorId){
     last=now;
     try{
       const {awake}=await request('awake');
-      label=awake?String(awake):(document.documentElement.lang==='en'?'A quiet night':'Sessiz bir gece');
+      label=awake?String(awake):'';
     }catch{label=''}
     show();
   };

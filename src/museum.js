@@ -1,4 +1,5 @@
-export default [
+import sunlit from './sunlit.json' with {type:'json'};
+export default [...sunlit,
   {
     "id": "met-437979",
     "title": "Ay Işığında Gemi",

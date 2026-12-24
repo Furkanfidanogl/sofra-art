@@ -1,0 +1,573 @@
+import { read, write } from './night-clock.js'
+import { count, start } from './metrics.js'
+import { collection } from './collection.js'
+import {
+  tr,
+  en,
+  dayNumber,
+  fortune,
+  colors,
+  paths,
+  toy,
+  pop,
+  route,
+  effect,
+  buzz,
+  occasion,
+  showCount,
+} from './play.js'
+const $ = (q) => document.querySelector(q),
+  all = (q) => [...document.querySelectorAll(q)]
+const root = document.documentElement,
+  home = !!$('#app')
+if (!home)
+  try {
+    if (localStorage.getItem('sofra-lang') === 'en') root.lang = 'en'
+  } catch {}
+const day = dayNumber(),
+  now = new Date()
+const special = () => occasion(now)
+const previous = read('visits-home', 0)
+let visits = previous
+if (home) {
+  try {
+    if (!sessionStorage.getItem('first-home')) {
+      write('visits-home', ++visits)
+      sessionStorage.setItem('first-home', 1)
+    }
+  } catch {}
+}
+const book = collection.books[day % 50]
+const videos = ['lH-FrixuBRQ', 'hm9hKXlFZG4']
+const channels = ['TheObsoleteHome', 'ShelfFlicks']
+function channel(i) {
+  return `<a href="https://www.youtube.com/@${channels[i]}" target="_blank" rel="noopener noreferrer">▶ ${i ? 'ShelfFlicks' : 'The Obsolete Home'} ↗</a>`
+}
+function film(id) {
+  return `<button class="episode" data-video="${id}" aria-label="${tr('Bölümü oynat', 'Play episode')}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><b>▶</b></button>`
+}
+function bookCard() {
+  return `<blockquote>${en() ? booksEn[day % 50] : book[0]}</blockquote><small>${book[1]}</small>${day % 50 === 0 ? '<a href="https://www.youtube.com/shorts/x6VEIjZvoA8">' + tr('Bu kitabı 60 saniyede izle', 'Watch this book in 60 seconds') + ' ↗</a>' : ''}`
+}
+const booksEn =
+  `Gregor Samsa woke from uneasy dreams one morning to find himself transformed into a gigantic insect.|Someone must have slandered Josef K., for one morning he was arrested without having done anything wrong.|It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.|I declare after all there is no enjoyment like reading!|You pierce my soul. I am half agony, half hope.|I wish, as well as everybody else, to be perfectly happy; but, like everybody else, it must be in my own way.|It was the best of times, it was the worst of times.|I will honour Christmas in my heart, and try to keep it all the year.|All happy families are alike; each unhappy family is unhappy in its own way.|Ivan Ilyich’s life had been most simple and most ordinary and therefore most terrible.|Above all, don’t lie to yourself.|Pain and suffering are always inevitable for a large intelligence and a deep heart.|Beauty will save the world.|I am a sick man… I am a spiteful man.|The only way to get rid of a temptation is to yield to it.|To define is to limit.|I never travel without my diary. One should always have something sensational to read in the train.|Beware; for I am fearless, and therefore powerful.|Nothing is so painful to the human mind as a great and sudden change.|All that we see or seem is but a dream within a dream.|Quoth the Raven, “Nevermore.”|True! Nervous, very, very dreadfully nervous I had been and am; but why will you say that I am mad?|Welcome to my house! Enter freely and of your own will!|Man is not truly one, but truly two.|Fifteen men on the dead man’s chest — Yo-ho-ho, and a bottle of rum!|Curiouser and curiouser!|Begin at the beginning, and go on till you come to the end: then stop.|Sometimes I’ve believed as many as six impossible things before breakfast.|To be, or not to be, that is the question.|There is nothing either good or bad, but thinking makes it so.|All the world’s a stage.|Parting is such sweet sorrow.|The course of true love never did run smooth.|Some are born great, some achieve greatness, and some have greatness thrust upon ’em.|We are such stuff as dreams are made on.|I am no bird; and no net ensnares me.|Whatever our souls are made of, his and mine are the same.|Call me Ishmael.|The sea is everything.|All human wisdom is contained in these two words: wait and hope.|All for one, one for all.|Until death all is life.|Midway through our life’s journey I found myself in a dark wood.|Tell me, Muse, of that resourceful man.|When you have eliminated the impossible, whatever remains, however improbable, must be the truth.|You see, but you do not observe.|You have plenty of courage, I am sure. All you need is confidence in yourself.|So we beat on, boats against the current, borne back ceaselessly into the past.|Mrs Dalloway said she would buy the flowers herself.|I went to the woods because I wished to live deliberately.`.split(
+    '|',
+  )
+const daylight =
+  `Isn’t it nice to think that tomorrow is a new day with no mistakes in it yet?|I’m so glad I live in a world where there are Octobers.|If you look the right way, you can see that the whole world is a garden.|Where you tend a rose, a thistle cannot grow.|I’m not afraid of storms, for I’m learning how to sail my ship.|The moment you doubt whether you can fly, you cease forever to be able to do it.|Write it on your heart that every day is the best day in the year.|It’s no use going back to yesterday, because I was a different person then.|We are all in the gutter, but some of us are looking at the stars.|Think only of the past as its remembrance gives you pleasure.|Anyone who has no pleasure in a good novel must be intolerably stupid.|Shall I compare thee to a summer’s day?|To thine own self be true.|The two most powerful warriors are patience and time.|To love or to have loved, that is enough.|There is no place like home.|God bless us, every one!|Kindred spirits are not so scarce as I used to think.|After all, tomorrow is another day!|There’s no place like home.|Carpe diem. Seize the day, boys.|Just keep swimming.|To infinity and beyond!|Life is like a box of chocolates.|Get busy living or get busy dying.|Adventure is out there!|Keep moving forward.|May the Force be with you.|Ohana means family.|Hakuna matata.`.split(
+    '|',
+  )
+let people = 0,
+  lit = false,
+  lastHour = -1
+function greet() {
+  if (!home) return
+  const date = new Date(),
+    hour = date.getHours()
+  const part =
+    hour < 6
+      ? tr('gecesi', 'night')
+      : hour < 12
+        ? tr('sabahı', 'morning')
+        : hour < 19
+          ? tr('öğleden sonra', 'afternoon')
+          : tr('akşamı', 'evening')
+  $('.salute').textContent =
+    date.toLocaleDateString(en() ? 'en' : 'tr', { weekday: 'long' }) +
+    ' ' +
+    part +
+    tr(' · Marmaris’ten selam', ' · Hello from Marmaris') +
+    (people ? ' · ' + people + tr(' kişi burada', ' here') : '')
+  $('.flies').innerHTML = Array.from(
+    { length: Math.min(40, people || (lit ? 7 : 0)) },
+    (_, i) =>
+      `<i style="left:${(i * 43 + 18) % 96}%;top:${(i * 37 + 24) % 90}%;animation-delay:-${i * 0.7}s"></i>`,
+  ).join('')
+  lastHour = hour
+}
+function theme() {
+  const key = root.dataset.light || 'day',
+    daytime = key === 'day',
+    dusk = key === 'dusk'
+  const select = $('.light-picker select')
+  if (select)
+    try {
+      select.value = localStorage.getItem('sofra-light') || 'auto'
+    } catch {}
+  if (!home) return
+  const suffix = daytime ? '' : '-' + key
+  const pic = $('.hero picture')
+  const previous = pic.dataset.imageTheme
+  pic.dataset.imageTheme = key
+  if (
+    previous &&
+    previous !== key &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    const fade = pic.querySelector('img').cloneNode()
+    fade.removeAttribute('srcset')
+    fade.src = pic.querySelector('img').currentSrc
+    fade.alt = ''
+    pic.append(fade)
+    fade
+      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 2000 })
+      .finished.then(() => fade.remove())
+  }
+  pic.querySelector('source').srcset =
+    '/images/night/hero' + suffix + '-mobile.webp'
+  pic.querySelector('img').src = '/images/night/hero' + suffix + '.webp'
+  pic.style.backgroundImage = 'url(/images/night/hero' + suffix + '-tiny.webp)'
+  $('#sofra-title').innerHTML = daytime
+    ? tr(
+        'Günaydın. <em>Pencereyi aç.</em>',
+        'Good morning. <em>Open the window.</em>',
+      )
+    : dusk
+      ? tr(
+          'Biraz dur. <em>Mumu yak.</em>',
+          'Pause a little. <em>Light the candle.</em>',
+        )
+      : tr(
+          'Uyuyamadın mı? <em>Gel otur.</em>',
+          'Can’t sleep? <em>Come sit down.</em>',
+        )
+  const sky = $('[data-sky]')
+  delete sky.dataset.question
+  sky.textContent = daytime ? '☁' : '✦'
+  sky.setAttribute(
+    'aria-label',
+    daytime
+      ? tr('Bulut seyret', 'Watch the cloud')
+      : tr('Yıldızı yakala', 'Catch a star'),
+  )
+  const quote = $('.daily-quote'),
+    credit = $('.daily-thought .daily-credit')
+  quote.dataset.night ??= quote.textContent
+  credit.dataset.night ??= credit.textContent
+  quote.textContent = daytime
+    ? '“' + (en() ? daylight[day % 30] : collection.day[day % 30][0]) + '”'
+    : quote.dataset.night
+  credit.textContent = daytime
+    ? collection.day[day % 30][1]
+    : credit.dataset.night
+  const pin = $('.daily-thought a')
+  const url = new URL(pin.href)
+  url.searchParams.set('description', quote.textContent)
+  pin.href = url
+  greet()
+}
+function shell() {
+  $('.dock')?.remove()
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    `<nav class="dock" aria-label="${tr('Hızlı erişim', 'Quick links')}">${['/#bu-gece', '/#fincan', '/#oyuncaklar', '/defter/'].map((path, i) => `<a href="${path}"><span aria-hidden="true">${['☀', '☕', '✧', '▤'][i]}</span>${tr(['Bu Gün', 'Fincan', 'Oyuncaklar', 'Defter'], ['Today', 'Cup', 'Toys', 'Journal'])[i]}</a>`).join('')}</nav>`,
+  )
+  const header =
+    $('.header-actions') || $('.rr-header-actions') || $('header') || $('main')
+  if (!header) return
+  $('.light-picker')?.remove()
+  header.insertAdjacentHTML(
+    'afterbegin',
+    `<label class="light-picker"><span aria-hidden="true">☼</span><select aria-label="${tr('Tema seç', 'Theme')}">${['auto', 'day', 'dusk', 'midnight'].map((key, i) => `<option value="${key}">${tr(['Otomatik', 'Gündüz', 'Alacakaranlık', 'Gece yarısı'], ['Automatic', 'Day', 'Dusk', 'Midnight'])[i]}</option>`).join('')}</select></label>`,
+  )
+  $('.light-picker select').onchange = (e) => {
+    try {
+      localStorage.setItem('sofra-light', e.target.value)
+    } catch {}
+    document.dispatchEvent(new Event('lightchoice'))
+  }
+  if (!home) {
+    theme()
+    return
+  }
+  const hero = $('.hero')
+  hero.querySelectorAll('button').forEach((button) => (button.disabled = false))
+  hero.classList.toggle('lit', lit)
+  $('[data-light-candle]').setAttribute('aria-pressed', lit)
+  if (lit)
+    $('[data-light-candle]').textContent = tr(
+      'Oda ısındı.',
+      'The room is warm.',
+    )
+  if (!$('#oyuncaklar')) {
+    all('.hero .season,.hero .thanks').forEach(el=>el.remove())
+    $('#bu-gece').insertAdjacentHTML(
+      'afterend',
+      `<section class="night-block" id="oyuncaklar"><h2>${tr('Oyuncak Rafı', 'Toy shelf')}</h2><p id="played"></p><div class="shelf">${paths.map((_, i) => toy(i)).join('')}</div></section>`,
+    )
+    $('.daily-thought').insertAdjacentHTML(
+      'afterend',
+      `<article class="daily-item book"><span class="eyebrow">${tr('Günün kitap alıntısı', 'Book of the day')}</span>${bookCard()}</article>`,
+    )
+    $('#dukkan').insertAdjacentHTML(
+      'beforebegin',
+      `<section class="night-block" id="izleme"><h2>${tr('İzleme Odası', 'Screening room')}</h2><div class="cinemas">${videos.map((id, i) => `<article style="--paint:${colors[3 - i]}">${film(id)}${channel(i)}</article>`).join('')}</div></section>`,
+    )
+    $('.site-footer').insertAdjacentHTML('beforeend', channel(0) + channel(1))
+    const tomorrow = fortune(
+      new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12),
+    )
+    $('#dukkan').insertAdjacentHTML(
+      'afterend',
+      `<div class="sunrise"><small>${tr('Yarın fincanında bir işaret var', 'A sign in tomorrow’s cup')} · ${tomorrow[0]}</small><h2>${tr('Yarın yeni bir fincan seni bekliyor.', 'A fresh cup awaits you tomorrow.')}</h2></div>`,
+    )
+    const cards = all('.reading-card,.shop-card,.daily-item,.shelf .toy')
+    const cat = document.createElement('button')
+    cat.className = 'hidden-cat'
+    cat.textContent = '🐈'
+    cat.setAttribute('aria-label', tr('Gizli kedi', 'Hidden cat'))
+    const place = cards[day % cards.length]
+    const holder = place.parentElement
+    holder.style.position = 'relative'
+    const positionCat=()=>{
+      cat.style.top = place.offsetTop + 8 + 'px'
+      cat.style.left = place.offsetLeft + place.offsetWidth - 45 + 'px'
+    }
+    const resize=new ResizeObserver(()=>{if(!place.isConnected)resize.disconnect();else positionCat()})
+    resize.observe(holder)
+    cat.style.right = 'auto'
+    holder.append(cat)
+    cat.onclick = () => {
+      write('cat', day)
+      pop(
+        tr('Bugünün kedisini buldun', 'You found today’s cat'),
+        '<a href="/defter/">🐈 ' + tr('Defter', 'Journal') + '</a>',
+        colors[1],
+      )
+    }
+    const dates = [...new Set([...read('calendar-visits',[]),day])].slice(-14),
+      monday = day - ((now.getDay() + 6) % 7)
+    write('calendar-visits',dates)
+    $('.streak').insertAdjacentHTML(
+      'beforeend',
+      `<span class="week">${Array.from({ length: 7 }, (_, i) => `<i class="${dates.includes(monday + i) || monday + i === day ? 'on' : ''}"></i>`).join('')}</span>`,
+    )
+    $('.night-question').style.setProperty('--paint', colors[day % 8])
+    all('.night-block').forEach((node, i) => {
+      node.style.setProperty(
+        '--symbol',
+        `"${['☀', '✧', '☕', '☾', '✿', '▤', '▶', '♡'][i % 8]}"`,
+      )
+      node.style.setProperty('--ink', colors[i % 8])
+    })
+    all('.reading-card').forEach(badge)
+    if (!now.getDay()) {
+      const music = new Audio('/audio/breakfast.m4a')
+      music.preload = 'none'
+      music.volume = 0.25
+      const listen = document.createElement('button')
+      listen.className = 'btn btn-ghost'
+      listen.textContent = tr('Kahvaltı müziğini aç', 'Breakfast music')
+      listen.onclick = () => {
+        if (music.paused) {
+          music.play().catch(() => {})
+          listen.textContent = tr('Durdur', 'Pause')
+        } else {
+          music.pause()
+          listen.textContent = tr('Kahvaltı müziğini aç', 'Breakfast music')
+        }
+      }
+      music.onended = () =>
+        (listen.textContent = tr('Kahvaltı müziğini aç', 'Breakfast music'))
+      $('.daily-music').append(listen)
+    }
+    if (special()) {
+      hero.classList.add('holiday')
+      $('.hero-buttons').insertAdjacentHTML(
+        'afterend',
+        '<p class="season">' + special() + '</p>',
+      )
+    }
+    if (location.hash === '#tesekkur' || location.pathname === '/tesekkur/')
+      $('.hero-buttons').insertAdjacentHTML(
+        'afterend',
+        `<p class="thanks">🕯 ${tr('Sofra’yı ayakta tuttuğun için teşekkürler', 'Thank you for keeping Sofra alive')}</p>`,
+      )
+  }
+  if (visits > 1) {
+    let line = $('.hero-quiet-note')
+    if (!line) {
+      $('.hero-buttons').insertAdjacentHTML(
+        'afterend',
+        '<p class="hero-quiet-note"></p>',
+      )
+      line = $('.hero-quiet-note')
+    }
+    const candles = read('candles', {})
+    line.textContent =
+      tr('Tekrar hoş geldin.', 'Welcome back.') +
+      (candles.day === day - 1
+        ? tr(
+            ' Dün ' + candles.n + ' mum yakmıştın.',
+            ' Yesterday you lit ' + candles.n + ' candles.',
+          )
+        : '')
+  }
+  if (
+    visits === 3 &&
+    !read('dismissed', false) &&
+    matchMedia('(max-width:760px)').matches
+  ) {
+    $('#oyuncaklar').insertAdjacentHTML(
+      'beforeend',
+      `<aside id="install">${tr('Sofra’yı ana ekranına ekle, her sabah bir fincan.', 'Add Sofra to your home screen for a daily cup.')} <small>${tr('Tarayıcı menüsü → Ana ekrana ekle', 'Browser menu → Add to Home Screen')}</small><button aria-label="${tr('Kapat', 'Close')}">×</button></aside>`,
+    )
+    $('#install button').onclick = () => {
+      write('dismissed', true)
+      $('#install').remove()
+    }
+  }
+  theme()
+  count('toy', true).then(showCount)
+  const art = $('.daily-artwork')
+  const tint = () => {
+    try {
+      const canvas = document.createElement('canvas'),
+        ctx = canvas.getContext('2d')
+      ctx.drawImage(art, 0, 0, 1, 1)
+      art.parentElement.style.boxShadow =
+        '0 0 48px 4px rgba(' +
+        Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)).join(',') +
+        ',.42)'
+    } catch {}
+  }
+  if (art.complete) tint()
+  else art.addEventListener('load', tint, { once: true })
+  const observer = new IntersectionObserver((entries) =>
+    entries.forEach(({ target, isIntersecting }) => {
+      if (isIntersecting) {
+        target.classList.add('arrive')
+        observer.unobserve(target)
+      }
+    }),
+  )
+  all('.daily-item,.reading-card,.shop-card,.toy,.art-card').forEach((el) =>
+    observer.observe(el),
+  )
+}
+function badge(node) {
+  const text = node.textContent.match(/(\d+)\s*(?:dk|min)/)
+  node.insertAdjacentHTML(
+    'afterbegin',
+    `<span class="tea-label">${Number(text?.[1] || 2) > 2 ? 2 : 1} ${tr('çay', 'tea')}</span>`,
+  )
+}
+function pages() {
+  if (location.pathname === '/defter/' && read('cat', 0) === day)
+    $('main').insertAdjacentHTML(
+      'afterbegin',
+      '<p>🐈 ' +
+        tr('Bugünün kedisini buldun', 'You found today’s cat') +
+        '</p>',
+    )
+  const i = paths.indexOf(location.pathname)
+  if (i >= 4) {
+    count('toy')
+    $('main').insertAdjacentHTML('beforeend', toy((i + 1) % 8, true))
+  }
+  if (location.pathname === '/oku/') {
+    all('.info-read').forEach(badge)
+    $('main').insertAdjacentHTML(
+      'beforeend',
+      `<section class="sips"><h2>Bir çaylık alıntılar</h2>${collection.long.map(([title, quote, note]) => `<article><span class="tea-label">1 çay</span><h3>${title}</h3><blockquote>${quote}</blockquote><p>Sofra notu · ${note}</p></article>`).join('')}</section>`,
+    )
+  }
+  const slugs = [
+    'gece-treni',
+    'kucuk-seylerin-tarafini-tutmak',
+    'bir-resmi-anlamak-zorunda-miyiz',
+    'yavaslamak-da-bir-yere-varmaktir',
+    'gece-uc',
+  ]
+  const pos = slugs.indexOf(location.pathname.split('/')[2])
+  if (pos >= 0) {
+    badge($('main'))
+    $('main').insertAdjacentHTML(
+      'beforeend',
+      `<div class="after-read"><a href="/#eser-nga-61379">Şemsiyeli Kadın ↗</a><a href="/oku/${slugs[(pos + 1) % slugs.length]}/">Sıradaki yazı →</a>${toy(pos % 4)}</div>`,
+    )
+    if ($('main').textContent.includes('Dönüşüm'))
+      $('main').insertAdjacentHTML('beforeend', film('x6VEIjZvoA8'))
+  }
+}
+let balloon = read('balloon', Math.floor(Math.random() * 6))
+function surprise(fixed) {
+  const i = fixed ?? balloon
+  if (fixed == null) {
+    balloon = (balloon + 1) % 6
+    write('balloon', balloon)
+    effect(1)
+    count('balloon')
+  }
+  const pick = (a) => a[Math.floor(Math.random() * a.length)]
+  const id = pick([
+    'hm9hKXlFZG4',
+    'x6VEIjZvoA8',
+    'lH-FrixuBRQ',
+    'M_GjJf34VZQ',
+    'Y_BTlRtbXZ0',
+    '61Gkb-b2IkI',
+  ])
+  const art = pick(all('.art-image-button'))
+  const content = [
+    `<a href="/#eser-${art?.dataset.id || 'moon'}"><img src="${art?.querySelector('img')?.src || '/images/night/museum-wave.webp'}" alt="">${tr('Yakından bak', 'Look closer')} →</a>`,
+    bookCard(),
+    toy(7),
+    `<a href="/gece/${String(1 + Math.floor(Math.random() * 16)).padStart(3, '0')}/">${tr('Arşivden bir gece', 'Open the archive')} →</a>`,
+    toy(Math.floor(Math.random() * 7)),
+    film(id),
+  ][i]
+  pop(
+    tr(
+      [
+        'Bir eser',
+        'Kitap alıntısı',
+        'Bir ses',
+        'Eski bir gece',
+        'Bir oyuncak',
+        'Kısa film',
+      ],
+      ['Art', 'Book', 'Sound', 'Archive', 'Toy', 'Short film'],
+    )[i],
+    content,
+    colors[i],
+  )
+}
+start()
+shell()
+if (!home) pages()
+else {
+  route()
+  if (['#izleme','#oyuncaklar'].includes(location.hash)) $(location.hash)?.scrollIntoView()
+  addEventListener('hashchange', route)
+  document.addEventListener('sofra-render', shell)
+  if (visits === 1 && !previous && !read('candles', null))
+    setTimeout(() => {
+      if (!read('candles', null))
+        $('[data-light-candle]')?.setAttribute(
+          'data-hint',
+          tr('☝ Dokun', '☝ Tap'),
+        )
+    }, 3000)
+  if (read('visits', {}).count === 7 && !read('seventh', false)) {
+    buzz()
+    write('seventh', true)
+    pop(
+      tr('7 gece oldu!', 'Seven nights!'),
+      '<div class="rise">' + '🕯 '.repeat(7) + '</div>',
+      colors[1],
+    )
+  }
+  setInterval(() => {
+    if (new Date().getHours() !== lastHour) {
+      if (
+        new Date().getHours() === 7 &&
+        ['#fincan', '#arkadas'].includes(location.hash)
+      )
+        route()
+      greet()
+    }
+  }, 10000)
+  document.addEventListener('noted', () => {
+    $('.night-question').style.setProperty('--paint', colors[(day + 1) % 8])
+    const plane = document.createElement('span')
+    plane.className = 'plane'
+    plane.textContent = '✈'
+    $('.night-question').append(plane)
+    setTimeout(() => plane.remove(), 1600)
+  })
+  if (location.hostname === 'sofrart.tr') {
+    fetch('/.netlify/functions/episodes')
+      .then((r) => r.json())
+      .then((ids) =>
+        ids.forEach((id, i) => {
+          if (/^[\w-]{11}$/.test(id)) {
+            videos[i] = id
+            all('.cinemas article')
+              [i]?.querySelector('button')
+              ?.replaceWith(
+                document.createRange().createContextualFragment(film(id)),
+              )
+          }
+        }),
+      )
+      .catch(() => {})
+    const visitor = read('presence', {})
+    if (visitor.day !== day) {
+      visitor.id = crypto.randomUUID()
+      visitor.day = day
+      write('presence', visitor)
+    }
+    async function pulse() {
+      if (document.hidden) return
+      try {
+        const r = await fetch('/.netlify/functions/pulse?event=here', {
+          method: 'POST',
+          body: visitor.id,
+        })
+        people = await r.json()
+      } catch {
+        people = 0
+      }
+      greet()
+    }
+    pulse()
+    setInterval(pulse, 60000)
+    addEventListener('offline', () => {
+      people = 0
+      greet()
+    })
+  }
+}
+document.addEventListener('lightchange', theme)
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('button')
+  if (!button) return
+  if (button.matches('[data-light-candle]')) {
+    lit = !lit
+    delete button.dataset.hint
+    $('.hero').classList.toggle('lit', lit)
+    button.setAttribute('aria-pressed', lit)
+    button.textContent = lit
+      ? tr('Oda ısındı.', 'The room is warm.')
+      : tr('Mumu yak', 'Light the candle')
+    if (lit) {
+      effect(0)
+      count('candle')
+      const old = read('candles', {})
+      write('candles', { day, n: old.day === day ? old.n + 1 : 1 })
+    }
+    greet()
+  }
+  if (button.matches('[data-balloon]')) surprise()
+  if (button.matches('[data-sky]')) {
+    if (root.dataset.light === 'day') {
+      button.textContent = ['🐈', '🐟', '☕'][Math.floor(Math.random() * 3)]
+      button.dataset.question = tr('Sen ne görüyorsun?', 'What do you see?')
+    } else surprise(1)
+  }
+  if (button.dataset.video) {
+    const iframe = document.createElement('iframe')
+    iframe.title = tr('Kısa film', 'Short film')
+    iframe.allow = 'autoplay; fullscreen'
+    iframe.src =
+      'https://www.youtube-nocookie.com/embed/' +
+      button.dataset.video +
+      '?autoplay=1'
+    button.replaceWith(iframe)
+  }
+})
+if (
+  matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)')
+    .matches
+) {
+  const glow = document.createElement('i')
+  glow.className = 'pointer-glow'
+  document.body.append(glow)
+  addEventListener(
+    'pointermove',
+    (e) =>
+      (glow.style.transform =
+        'translate(' + e.clientX + 'px,' + e.clientY + 'px)'),
+  )
+}

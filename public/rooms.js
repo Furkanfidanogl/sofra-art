@@ -1,4 +1,7 @@
 import {start,skyPoint,cityInstant,eventAt,read,write,nightDay} from './night-clock.js';
+let english=false
+try{english=localStorage.getItem('sofra-lang')==='en'}catch{}
+const roomText=(tr,en)=>english?en:tr
 const posterURL=''; // Only fill when the Gumroad listing is approved.
 const shopItems=[
   ['Life in Weeks','life-in-weeks','ggxult','Yaşadığın haftaları tek bir posterde gör.'],
@@ -211,10 +214,10 @@ function add(root,tag,text,click){
   root.append(el);
   return el;
 }
-async function card(title,text){
+async function card(title,text,color='#FFD45C'){
   const {downloadNightCard}=await import('/night-card.js');
   await document.fonts.ready;
-  await downloadNightCard({quote:text,heading:title,credit:'Sofra Art · sofrart.tr'});
+  await downloadNightCard({quote:text,heading:title,color,credit:'Sofra Art · sofrart.tr'});
 }
 $('[data-card]')?.addEventListener('click',()=>card($('h1').textContent,$('blockquote').textContent));
 const book=$('#book');
@@ -272,21 +275,29 @@ if(book){
 }
 const quiz=$('#character');
 if(quiz){
+ if(english){
+ $('h1').textContent='Night personality'
+ const lines=`It is 2 am. You cannot sleep.|Open the window|Write something|Pick up a book|Make tea|What do you hear most at night?|A distant dog|My thoughts|People breathing at home|The sea|Who would you write a letter to?|My past self|My future self|Someone I could never send it to|A stranger|A friend calls at 1 am.|Pick up immediately|Ask by text|Go to their place|Make tea and listen|A star shoots across the sky.|Make a wish|Wonder which constellation it came from|Show my companion|Write a sentence|What lights your room at night?|A candle|A reading light|Just the moon|The flame under the kettle|Your first thought in the morning?|What will happen today?|Tonight’s book|Is everyone okay?|The plan for today|Which sounds like you?|I am here.|Wait, look at this.|I will tell you later.|Tomorrow will be better.`.split('|')
+ for(const q of questions){q[0]=lines.shift();for(const answer of q[1])answer[0]=lines.shift()}
+ names.splice(0,8,...'Candle keeper|Window seat|Letter writer|Star mapper|Tea maker|Lighthouse|Bookworm|Dawn watcher'.split('|'))
+ profiles.splice(0,8,...'You keep the light on for others. Tonight let someone light your candle.|You see the details everyone else misses. Write one down tonight.|You trust paper with what you cannot say aloud. Send one letter tonight.|You see a map in the dark and know how to connect the dots.|People slow down around you. Pour yourself a cup too.|You guide others through storms. Even a lighthouse needs a keeper.|One more page, always. You know how to find yourself in other lives.|Even at the darkest hour you think of morning. Your hope is quiet and persistent.'.split('|'))
+ }
+
   const answers=[];
   function step(){
-    quiz.replaceChildren();
+    quiz.replaceChildren();quiz.classList.remove('character-result');quiz.style.background='';
     if(answers.length===8){
       const scores=names.map(()=>0);
       for(const value of answers){scores[value]+=2;scores[(value+1)%8]++}
       const winner=answers.slice().reverse().find(v=>scores[v]===Math.max(...scores))??scores.indexOf(Math.max(...scores));
       write('character',winner);
-      document.documentElement.style.setProperty('--night-gold',['#d8a657','#7fa6e0','#e08a9a','#a99be0','#e0855a','#7fc1b2','#b5c27a','#f3c2b0'][winner]);
-      add(quiz,'h2',names[winner]);add(quiz,'p',profiles[winner]);
+      const color=(['#d8a657','#7fa6e0','#e08a9a','#a99be0','#e0855a','#7fc1b2','#b5c27a','#f3c2b0'][winner]);
+      quiz.classList.add('character-result');quiz.style.background=color;add(quiz,'h2',names[winner]);add(quiz,'p',profiles[winner]);
       const visual=add(quiz,'div');
-      const options={quote:profiles[winner],heading:names[winner],credit:'Gece Karakterin · Sofra Art'};
-      const download=add(quiz,'button','Kartını indir',()=>card(names[winner],profiles[winner]));
+      const options={color,quote:profiles[winner],heading:names[winner],credit:roomText('Gece Karakterin · Sofra Art','Night personality · Sofra Art')};
+      const download=add(quiz,'button',roomText('Kartını indir','Download card'),()=>card(names[winner],profiles[winner],color));
       download.className='card-action';
-      const share=add(quiz,'button','Paylaş');share.disabled=true;share.className='card-action';
+      const share=add(quiz,'button',roomText('Paylaş','Share'));share.disabled=true;share.className='card-action';
       import('/night-card.js').then(async api=>{
         await document.fonts.ready;
         const canvas=api.renderQuoteCardCanvas(document,options);
@@ -299,19 +310,25 @@ if(quiz){
         };
       }).catch(()=>visual.textContent='Kart yüklenemedi.');
       recommend(quiz,[2,1,2,0,2,1,1,0][winner],'karakter-'+(winner+1));
-      add(quiz,'button','Yeniden başla',()=>{answers.length=0;step()});
+      add(quiz,'button',roomText('Yeniden başla','Start again'),()=>{answers.length=0;step()});
     }else{
       const [title,options]=questions[answers.length];
       add(quiz,'small',(answers.length+1)+' / 8');
       add(quiz,'h2',title);
       for(const [label,value] of options)add(quiz,'button',label,()=>{answers.push(value);step()});
-      if(answers.length)add(quiz,'button','← Önceki soru',()=>{answers.pop();step()}).className='back';
+      if(answers.length)add(quiz,'button',roomText('← Önceki soru','← Previous'),()=>{answers.pop();step()}).className='back';
     }
     const heading=quiz.querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true});
   }
   step();
 }
 if($('#life')){
+  if(english){
+   $('h1').textContent='How many nights have you lived?'
+   $('#life label').firstChild.textContent='Date of birth '
+   $('#life button').textContent='Count my nights'
+   $('#life').previousElementSibling.textContent='Your date stays on this device.'
+  }
   const input=$('#life input'),today=new Date();
   const day=Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
   input.max=new Date(day).toISOString().slice(0,10);
@@ -319,10 +336,10 @@ if($('#life')){
     e.preventDefault();
     const result=$('#result'),nights=1+(day-input.valueAsNumber)/86400000;
     result.replaceChildren();
-    const line='Bu gece senin '+nights.toLocaleString('tr-TR')+'. gecen.';
+    const line=english?'Night '+nights.toLocaleString('en-US'): 'Bu gece senin '+nights.toLocaleString('tr-TR')+'. gecen.';
     add(result,'h2',line);
-    add(result,'p','Bu süre yaklaşık '+Math.round(nights/29.53)+' ay döngüsüne denk geliyor.');
-    add(result,'button','Kartımı indir',()=>card('Hayatın kaç gece?',line));
+    add(result,'p',english?'About '+Math.round(nights/29.53)+' lunar cycles.':'Bu süre yaklaşık '+Math.round(nights/29.53)+' ay döngüsüne denk geliyor.');
+    add(result,'button',roomText('Kartımı indir','Download card'),()=>card(roomText('Hayatın kaç gece?','How many nights?'),line));
     recommend(result,0,'hayat');
   };
 }
@@ -475,7 +492,16 @@ if($('#sky')){
     ['Tokyo',35.68,139.69,'Asia/Tokyo'],['Sydney',-33.87,151.21,'Australia/Sydney']
   ];
   for(const [name] of cities)add($('#city'),'option',name);
-  const [day,time,person]=$('#sky').querySelectorAll('input');
+  if(english){
+  $('h1').textContent='Your sky that night'
+  $('.lead').textContent='Choose a date and a city to look up at the sky.'
+  document.querySelectorAll('#sky label').forEach((label,i)=>label.firstChild.textContent=['Date ','Local time ','City ','Title ','Name (optional) '][i])
+  document.querySelectorAll('#occasion option').forEach((option,i)=>option.textContent=['The night you were born','The night we met','The night you arrived'][i])
+  $('#sky button').textContent='Show my sky'
+  $('#sky + p').textContent='Your choices stay on this device.'
+  $('#print-offer h2').textContent='Your night together'
+ }
+ const [day,time,person]=$('#sky').querySelectorAll('input');
   day.value=localDate(new Date());
   const chart=$('#chart'),msg=$('#sky-message');
   let catalog,revision=0;
@@ -495,7 +521,7 @@ if($('#sky')){
       const sidereal=(280.46061837+360.98564736629*((instant-Date.UTC(2000,0,1,12))/86400000)+lon)%360;
       const pos=([a,d])=>skyPoint(a,d,lat,sidereal);
       const ctx=chart.getContext('2d');
-      ctx.fillStyle='#0d1220';ctx.fillRect(0,0,1080,1350);
+      ctx.fillStyle='#1a2244';ctx.fillRect(0,0,1080,1350);
       ctx.save();ctx.translate(540,534);
       ctx.beginPath();ctx.arc(0,0,446,0,Math.PI*2);ctx.strokeStyle='#c7d1de';ctx.stroke();
       ctx.strokeStyle='rgba(169,155,224,.3)';ctx.lineWidth=1.5;
@@ -521,7 +547,7 @@ if($('#sky')){
       ctx.font='30px sans-serif';ctx.fillText(city+'  ·  '+day.value.split('-').reverse().join('.')+'  ·  '+time.value,540,1190);
       ctx.fillStyle='#a99be0';ctx.font='24px sans-serif';ctx.fillText('SOFRA ART   /   ÖNİZLEME',540,1286);
       const offer=$('#print-offer');
-      offer.hidden=false;
+      offer.hidden=false;if(!posterURL&&!offer.querySelector('.pairing'))recommend(offer,2,'gokyuzu');
       if(posterURL && offer.querySelector('button')){
         offer.querySelector('button').remove();
         add(offer,'a','Posteri incele ↗').href=posterURL;
@@ -533,6 +559,12 @@ if($('#sky')){
 
 // The clocks describe local time, never a visitor's location or inferred activity.
 if($('#life')){
+  if(english){
+   $('h1').textContent='How many nights have you lived?'
+   $('#life label').firstChild.textContent='Date of birth '
+   $('#life button').textContent='Count my nights'
+   $('#life').previousElementSibling.textContent='Your date stays on this device.'
+  }
   const main=$('main');
   add(main,'h2','Hangi şehirde gece?');
   add(main,'p','Saatler şehirlerin yerel saatini gösterir. Bu liste ziyaretçi verisi kullanmaz.');

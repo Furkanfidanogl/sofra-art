@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..'),dist=path.join(root,'dist');
 // Count the two first-paint font families, including their Turkish subsets.
 const budgets={entryGzip:50*1024,totalJsGzip:120*1024,cssGzip:15*1024,fontTotal:220*1024,hero:120*1024,gallery320Total:100*1024};
 const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
-const entry=html.match(/<script[^>]+src="([^"]+)"/)[1];
+const entry=html.match(/<script[^>]+type="module"[^>]+src="([^"]+)"/)[1];
 const files=fs.readdirSync(path.join(dist,'assets')).map(name=>{const bytes=fs.readFileSync(path.join(dist,'assets',name));return{file:`assets/${name}`,bytes:bytes.length,gzip:gzipSync(bytes).length};}).sort((a,b)=>b.bytes-a.bytes);
 const imageManifest=require('../src/image-manifest.json');
 const hero=html.match(/<link rel="preload" as="image" href="([^"]+)"/)[1];

@@ -22,7 +22,7 @@ export function createFeedback({document,viewport,window,setTimer=setTimeout,cle
     position();
     if(popover&&!el.matches(':popover-open'))el.showPopover();
     clearTimer(timer);
-    timer=setTimer(()=>{el.className='';if(popover&&el.matches(':popover-open'))el.hidePopover();},type==='sofra-shh'?5000:4200);
+    timer=setTimer(()=>{el.className='';if(popover&&el.matches(':popover-open'))el.hidePopover();},type==='sofra-shh'?5000:type==='save'?2000:4200);
   }
   return {show};
 }

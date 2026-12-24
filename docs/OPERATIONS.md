@@ -61,3 +61,9 @@ README ve GitHub About URL’siyle birlikte Firebase yetkili domain, App Check, 
 Start locally with the backend disabled; CI uses isolated emulators without production credentials. Production requires verified Firebase configuration, App Check, server-held model secrets, deployed deny-all rules/indexes, restricted runtime IAM and explicit administrator assignment. Deploy the frontend to Netlify and backend Functions separately, then verify the live assets and access boundaries. GitHub publication alone does not enable continuous deployment.
 
 Keep reports, credentials and recovery state private. Inspect monitoring and backup settings before changing them; restore only to a separate scratch database and verify data integrity, TTL, IAM and deletion requests before any real recovery. Update all authentication, origin and metadata settings together when moving domains.
+
+## Günlük sofra
+
+Netlify, netlify/functions altındaki sayaç, video ve haftalık rapor işlevlerini çalıştırır. Sayaçlar İstanbul gününe göre tutulur. Yönetim masasında Bugünün istatistikleri açıldığında sonuç yenilenir. Yedi günlük dönüş sayısı aynı tarayıcıda 30 dakika ile 7 gün arasındaki aradan sonra başlayan ziyaretleri sayar. Cihazlar arası tekil kişi sayımı yapılmaz. Bir dakika boyunca etkileşim olmazsa süre sayımı durur.
+
+Pazartesi 09.00 özeti için Netlify Functions ortamında RESEND_API_KEY, doğrulanmış REPORT_FROM ve yetkili REPORT_TO gerekir. Eksik ayar varsa gönderim yapılmaz. Fincan listesi Netlify Forms içinde fincan adıyla saklanır. Günlük e-posta gönderimi ayrı bir işlemdir. Ödeme sonrası teşekkür sayfasının dönüş adresi https://sofrart.tr/tesekkur/ olup ödeme kanıtı değildir. Kişisel fincan posteri satış bağlantısı onay bekler.

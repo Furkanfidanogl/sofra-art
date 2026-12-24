@@ -725,6 +725,6 @@ export function initReadingRoom() {
 }
 
 if (typeof document !== 'undefined' && document.querySelector('[data-reading-room]')) {
-  import('/night-clock.js');
+  import('/clock-theme.js').then(()=>import('/night-clock.js'));
   initReadingRoom();
 }

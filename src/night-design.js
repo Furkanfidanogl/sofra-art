@@ -3,9 +3,9 @@ import {icon} from './icons.js';
 
 export const shop = 'https://fatihfidanogl.gumroad.com';
 export const products = [
-  {id:'life-in-weeks',name:'Life in Weeks',price:10,url:`${shop}/l/ggxult`,description:'Hayatını haftalarla gösteren, kişiye özel basılabilir poster.'},
-  {id:'memento-mori',name:'Memento Mori',price:8,url:`${shop}/l/bjtnhk`,description:'Her sabah küçük bir hatırlatma: zaman değerli.'},
-  {id:'love-story',name:'Love Story',price:10,url:`${shop}/l/fytkay`,description:'İkinizin hikâyesi tek sayfada. Yıldönümü için basılabilir hediye.'},
+  {id:'life-in-weeks',name:'Life in Weeks',price:10,url:`${shop}/l/ggxult`,description:'Her hafta bir kare, bütün bir ömür tek bakışta.'},
+  {id:'memento-mori',name:'Memento Mori',price:8,url:`${shop}/l/bjtnhk`,description:'Duvarında her sabah küçük bir hatırlatma.'},
+  {id:'love-story',name:'Love Story',price:10,url:`${shop}/l/fytkay`,description:'Birlikte geçen günleriniz duvarınızda yer bulsun.'},
 ];
 
 const moodPairings = {
@@ -32,7 +32,7 @@ export function productCards(lang) {
   const english=lang==='en';
   return products.map(product=>`<article class="shop-card" data-product="${product.id}">
     <a href="${product.url}" target="_blank" rel="noopener noreferrer"><img src="/images/night/${product.id}.webp" alt="${esc(product.name)} ${english?'poster preview':'poster önizlemesi'}" width="640" height="480" decoding="async" loading="lazy"></a>
-    <div><h3>${esc(product.name)}</h3>${english?'':`<p>${esc(product.description)}</p>`}
+    <div><h3>${esc(product.name)}</h3><p>${english?['A lifetime in a single glance.','A little reminder each morning.','Give your days together a place on your wall.'][products.indexOf(product)]:esc(product.description)}</p>
     <a class="btn btn-ghost" href="${product.url}" target="_blank" rel="noopener noreferrer">${english?'Explore':'İncele'} · $${product.price} ${icon('arrow')}</a>
     <small>${english?'Instant download':'Anında indirme'}</small></div>
   </article>`).join('');

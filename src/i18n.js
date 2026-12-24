@@ -377,6 +377,7 @@ export function localizeMood(mood, lang) {
 
 export function localizeArtwork(art, lang) {
   if (lang !== 'en' || !art) return art;
+  if(art.bright)return {...art,title:art.titleEn,alt:art.titleEn+' · Claude Monet',description:'Which colour caught your eye first?'};
   const override = EN_ARTWORKS[art.id];
   return override ? { ...art, ...override } : art;
 }

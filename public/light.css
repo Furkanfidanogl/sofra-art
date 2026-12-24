@@ -1,0 +1,1105 @@
+html[data-light] {
+  --night: #fff7ea;
+  --night-card: #fff;
+  --night-raised: var(--night-card);
+  --night-cream: #2b2a26;
+  --night-ash: #56524b;
+  --night-smoke: #625c52;
+  --night-gold: #276e93;
+  --button-text: white;
+  --night-line: #276e9344;
+  --sky: #c8e9f9;
+  --sky-end: #fff7ea;
+  --night-sage: #426341;
+  --night-wine: #964031;
+  --night-moon: #245576;
+  color-scheme: light;
+  --bg: var(--night);
+  --surface: var(--night-card);
+  --surface-elevated: var(--night-card);
+  --text: var(--night-cream);
+  --text-soft: var(--night-ash);
+  --gold: var(--night-gold);
+  --gold-bright: var(--night-gold);
+  --ink: var(--button-text);
+  --cream: var(--night-cream);
+  --muted: var(--night-ash);
+  --line: var(--night-line);
+  --lime: var(--night-gold);
+}
+html[data-light='dusk'],
+html[data-light='midnight'] {
+  color-scheme: dark;
+  --night: #24305c;
+  --night-card: #313d70;
+  --night-cream: #fff8ec;
+  --night-ash: #f1e6dc;
+  --night-smoke: #e1dbec;
+  --night-gold: #ffd45c;
+  --button-text: #2a2205;
+  --night-line: #fff8ec55;
+  --sky: #343262;
+  --sky-end: #794564;
+  --night-sage: #bfebc1;
+  --night-wine: #ffb59a;
+  --night-moon: #cfdbff;
+}
+html[data-light='midnight'] {
+  --night: #1a2244;
+  --night-card: #263063;
+  --night-gold: #e9e3c9;
+  --button-text: #1a2244;
+  --sky: #1a2244;
+  --sky-end: #403065;
+}
+html[data-light] body {
+  background: var(--night);
+  color: var(--night-cream);
+}
+html[data-light]
+  :is(
+    button,
+    select,
+    .btn,
+    .room-button,
+    .reaction,
+    .quote-share,
+    .spotify-expand
+  ) {
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+html[data-light] .btn-primary {
+  color: var(--button-text);
+  background: var(--night-gold);
+}
+html[data-light] :is(button, .btn, .toy):active {
+  scale: 0.96;
+  filter: brightness(1.12);
+}
+html[data-light] :focus-visible {
+  outline: 3px solid var(--night-gold);
+  outline-offset: 3px;
+}
+html[data-light]
+  :is(
+    .input,
+    dialog,
+    .spotify-player,
+    .spotify-expand,
+    .login-button,
+    .art-card,
+    .daily-strip .daily-item,
+    .daily-feature .daily-label,
+    .reading-card,
+    .shop-card,
+    .night-note,
+    .admin-body,
+    .admin-panel,
+    textarea,
+    select
+  ) {
+  background: var(--night-card);
+  color: var(--night-cream);
+  border-color: var(--night-line);
+}
+html[data-light] .site-header {
+  background: color-mix(in srgb, var(--night) 95%, transparent);
+  border-bottom: 1px solid var(--night-line);
+}
+html[data-light] .mobile-menu {
+  display: inline-flex;
+  width: auto;
+  gap: 4px;
+  color: var(--night-gold);
+}
+html[data-light] .mobile-menu svg {
+  width: 19px;
+}
+html[data-light] .nav a:nth-child(n + 6) {
+  display: none;
+}
+html[data-light] .mobile-nav-open #primary-nav {
+  position: absolute;
+  inset: 100% 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--night-card);
+  max-height: calc(100dvh - 70px);
+  overflow: auto;
+  padding: 12px max(24px, calc(50vw - 300px)) 86px;
+  gap: 0;
+  justify-content: start;
+}
+html[data-light] .mobile-nav-open #primary-nav a {
+  display: flex;
+  font: 600 25px var(--night-display);
+  border-bottom: 1px solid var(--night-line);
+}
+.light-picker {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--night-gold);
+  font: 28px/1 Georgia;
+  flex-shrink: 0;
+}
+.light-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+.light-picker:focus-within {
+  outline: 2px solid currentColor;
+}
+[data-light]:not([data-light='day']) .light-picker span {
+  font-size: 0;
+}
+[data-light]:not([data-light='day']) .light-picker span:before {
+  content: '☾';
+  font-size: 24px;
+}
+html[data-light] .hero {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-height: clamp(570px, 48vw, 810px);
+  padding-top: 76px;
+  background: linear-gradient(
+    155deg,
+    var(--sky),
+    var(--night) 55%,
+    var(--sky-end)
+  );
+  isolation: isolate;
+}
+html[data-light='dusk'] .hero {
+  background: linear-gradient(165deg, #24305c 22%, #533971 72%, #fd9878);
+}
+html[data-light] .hero:before,
+html[data-light] .hero:after,
+.hero-greeting,
+html[data-light] .hero-date {
+  display: none;
+}
+html[data-light] .hero picture {
+  display: block;
+  position: absolute;
+  inset: auto -2vw auto auto;
+  width: min(65vw, 1210px);
+  height: auto;
+  aspect-ratio: 1024/508;
+  animation: none;
+  background-size: cover;
+  mask-image: linear-gradient(90deg, transparent, #000 29%);
+  overflow: hidden;
+}
+html[data-light] .hero picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  filter: none;
+  opacity: 1;
+  transition: filter 1.5s;
+}
+html[data-light] .hero.lit picture img {
+  filter: sepia(0.2) brightness(1.16) saturate(1.15);
+}
+html[data-light] .hero .hero-content {
+  margin: auto;
+  width: min(86%, 1400px);
+  padding: 40px 0;
+  pointer-events: none;
+}
+html[data-light] .hero-content > * {
+  max-width: 39%;
+  pointer-events: auto;
+}
+html[data-light] .hero h1 {
+  font: 600 clamp(46px, 5.4vw, 90px)/1 var(--night-display);
+  letter-spacing: -0.045em;
+  margin: 20px 0;
+}
+html[data-light] .hero-description {
+  width: 340px;
+  font: 17px/1.6 var(--night-ui);
+}
+html[data-light] .salute,
+.season {
+  font: 500 13px/1.6 var(--night-ui);
+  color: var(--night-cream);
+}
+html[data-light] .hero-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 9px;
+  margin-top: 23px;
+  position: relative;
+}
+html[data-light] .hero-buttons .btn {
+  font-size: 14px;
+  min-height: 48px;
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+html[data-light] .hero-buttons .btn-primary {
+  box-shadow: 0 3px color-mix(in srgb, var(--night-gold), var(--night) 35%);
+}
+html[data-light] .hero-buttons .btn-ghost {
+  background: var(--night-card);
+  color: var(--night-cream);
+}
+[data-hint]:after,
+[data-question]:after {
+  content: attr(data-hint);
+  position: absolute;
+  top: 105%;
+  color: var(--night-cream);
+  font-size: 12px;
+}
+[data-question]:after {
+  content: attr(data-question);
+  width: 150px;
+  background: var(--night-card);
+  padding: 6px;
+  border-radius: 10px;
+  left: 0;
+}
+html[data-light] .night-scroll:before {
+  content: '☕';
+  width: auto;
+  text-align: center;
+  background: none;
+  font-size: 24px;
+  animation: bob 2.4s ease-in-out infinite;
+}
+.flame {
+  position: absolute;
+  bottom: 30.5%;
+  left: 76%;
+  width: 1.4%;
+  aspect-ratio: 1/2.1;
+  background: #fff9bc;
+  box-shadow:
+    0 0 8px 4px #ffd453,
+    0 0 70px 39px #ffac3180;
+  border-radius: 90% 10% 60% 45%;
+  transform-origin: bottom;
+  translate: -50%;
+  scale: 0;
+  transition: scale 1.5s;
+  animation: flicker 1.7s infinite;
+}
+.lit .flame {
+  scale: 1;
+}
+.flies i,
+.pointer-glow {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff9cc;
+  box-shadow: 0 0 9px 3px #ffd45c;
+  animation: float 8s ease-in-out alternate infinite;
+  pointer-events: none;
+}
+.pointer-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 88;
+  box-shadow: 0 0 48px 24px #ffbd5c25;
+  background: transparent;
+  animation: none;
+}
+[data-light='day'] .pointer-glow {
+  display: none;
+}
+[data-sky] {
+  position: absolute;
+  left: 35%;
+  top: 15%;
+  font-size: 30px;
+  color: white;
+  background: none;
+  border: none;
+  animation: float 14s infinite alternate;
+  text-shadow: 0 2px 8px #276e93;
+}
+[data-light]:not([data-light='day']) [data-sky] {
+  animation: shoot 30s infinite;
+}
+[data-light='midnight'] [data-sky] {
+  text-shadow:
+    50px 20px 3px white,
+    130px -30px 2px white;
+}
+.week {
+  display: flex;
+  gap: 3px;
+}
+.week i {
+  display: block;
+  width: 4px;
+  height: 10px;
+  background: var(--night-line);
+}
+.week .on {
+  background: #fc9a4c;
+  box-shadow: 0 -4px #ffd45c;
+}
+html[data-light] .night-block {
+  border: 0;
+  margin-block: 0;
+  padding-block: 34px;
+  scroll-margin-top: 68px;
+}
+html[data-light] .night-block:before {
+  content: var(--symbol);
+  display: block;
+  text-align: center;
+  margin: 0 auto 18px;
+  font-size: 26px;
+  color: var(--ink);
+  text-shadow: 0 1px 2px #276e9366;
+}
+html[data-light] #bu-gece {
+  max-width: 1120px;
+}
+html[data-light] .daily-strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: 'thought book' 'art music';
+}
+.book {
+  grid-area: book;
+}
+.book blockquote,
+#toybox blockquote,
+.sips blockquote {
+  font: italic 500 clamp(24px, 3vw, 32px)/1.22 var(--night-display);
+  margin: 0;
+}
+html[data-light] .daily-strip .daily-item,
+html[data-light] .night-note,
+html[data-light] .art-card {
+  border-top: 4px solid var(--tone, #ffd45c);
+}
+html[data-light] .daily-strip .daily-feature,
+html[data-light] .art-card {
+  border-top-color: #3ccfc0;
+}
+html[data-light] .daily-strip .daily-music {
+  border-top-color: #b7a6ff;
+}
+html[data-light] [data-id='calm'],
+html[data-light] [data-tone='calm'] {
+  --tone: #3ccfc0;
+}
+html[data-light] [data-id='dream'],
+html[data-light] [data-tone='dream'] {
+  --tone: #b7a6ff;
+}
+html[data-light] [data-id='smile'],
+html[data-light] [data-tone='smile'] {
+  --tone: #ffd45c;
+}
+html[data-light] [data-id='thought'],
+html[data-light] [data-tone='thought'] {
+  --tone: #276e93;
+}
+html[data-light] [data-id='longing'],
+html[data-light] [data-tone='longing'] {
+  --tone: #ff8fb1;
+}
+html[data-light] [data-id='courage'],
+html[data-light] [data-tone='courage'] {
+  --tone: #ff8a65;
+}
+html[data-light] .room-button {
+  background: transparent;
+  color: var(--night-cream);
+  border: 1px solid var(--night-line);
+}
+html[data-light] .room-button.selected {
+  background: var(--tone, #ffd45c);
+  color: #1a2244;
+}
+html[data-light] .room-button.selected[data-id='thought'] {
+  color: white;
+}
+html[data-light] .night-question {
+  background: color-mix(in srgb, var(--paint) 26%, var(--night-card));
+  padding: 22px;
+  border-radius: 14px;
+}
+html[data-light] .night-question :is(h3, .eyebrow) {
+  color: var(--night-cream);
+}
+.winner {
+  grid-column: 1/-1;
+  font-size: 24px;
+}
+#oyuncaklar .shelf,
+.cinemas,
+.after-read {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+html[data-light] .toy,
+.cinemas article,
+.after-read > a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  background: var(--paint, var(--night-card));
+  color: #1a2244;
+  font: 600 24px/1.1 var(--night-display);
+  border-radius: 16px;
+  gap: 12px;
+  text-decoration: none;
+  padding: 22px;
+}
+html[data-light] .toy b {
+  font-size: 36px;
+}
+html[data-light] .toy small {
+  display: block;
+  color: #253050;
+  font: 13px/1.6 var(--night-ui);
+}
+html[data-light] .toy:hover {
+  transform: translateY(-4px);
+}
+.hidden-cat {
+  background: none;
+  border: none;
+  font-size: 22px;
+  position: absolute;
+  right: 4%;
+  z-index: 2;
+}
+.cinemas {
+  grid-template-columns: 1fr 1fr;
+}
+.cinemas article {
+  padding: 10px;
+  align-items: stretch;
+  background: var(--paint, var(--night-card));
+  color: var(--night-cream);
+}
+html[data-light] .cinemas a {
+  padding: 12px;
+  color: #1a2244;
+  font: 600 24px/1 var(--night-display);
+}
+.episode {
+  padding: 0;
+  position: relative;
+  display: block;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--night);
+}
+.episode img,
+.cinemas img,
+.cinemas iframe,
+#toybox iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border: 0;
+  border-radius: 12px;
+}
+.episode b {
+  position: absolute;
+  inset: calc(50% - 24px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff7ea;
+  color: #276e93;
+  font-size: 20px;
+}
+.cinemas audio {
+  width: 100%;
+}
+html[data-light] .shop-card img {
+  object-fit: contain;
+  background: color-mix(in srgb, var(--tone) 24%, white);
+}
+html[data-light] .shop-card .btn {
+  color: var(--night-gold);
+}
+html[data-light] .sunrise {
+  padding: 170px 18px 44px;
+  text-align: center;
+  background: linear-gradient(var(--night), #88578866, #ffaf8c, #fff7ea 75%);
+  color: #2b2a26;
+}
+html[data-light] .sunrise h2 {
+  color: #2b2a26;
+  font: 600 clamp(30px, 4vw, 48px)/1.1 var(--night-display);
+}
+html[data-light] .site-footer {
+  --night-cream: #2b2a26;
+  --night-ash: #56524b;
+  --night-gold: #276e93;
+  background: #fff7ea;
+  width: 100%;
+  padding-inline: max(20px, calc(50% - 560px));
+  margin: 0;
+  flex-wrap: wrap;
+  color: #2b2a26;
+}
+html[data-light] .site-footer a {
+  color: #276e93;
+}
+html[data-light] #toybox {
+  padding: 26px;
+  width: min(490px, 94vw);
+  max-height: 89dvh;
+  border: 0;
+  border-top: 4px solid var(--paint);
+  background: linear-gradient(color-mix(in srgb,var(--paint) 14%,var(--night-card)),var(--night-card) 180px);
+  border-radius: 20px;
+  text-align: center;
+  font: 16px/1.6 var(--night-ui);
+  margin: auto;
+  overscroll-behavior: contain;
+  animation: arrive 0.45s;
+}
+#toybox::backdrop {
+  background: #1a224499;
+}
+#toybox h2,
+#toybox h3 {
+  font: 600 34px/1.1 var(--night-display);
+  margin: 10px auto 24px;
+  color: inherit;
+}
+#toybox img {
+  max-width: 100%;
+  max-height: 270px;
+  object-fit: contain;
+}
+#toybox button:not(.stir, .episode, .bubbles button),
+#toybox input:not([hidden]),
+#toybox textarea,
+#install button {
+  padding: 10px 16px;
+  border: 1px solid var(--night-line);
+  margin: 5px;
+  border-radius: 16px;
+  background: var(--night-card);
+  color: var(--night-cream);
+  font: 500 15px var(--night-ui);
+}
+#toybox textarea,
+#toybox input {
+  width: 94%;
+}
+#toybox form:first-child {
+  float: right;
+}
+#toybox output,
+#toybox small,
+#toybox a:not(.toy) {
+  display: block;
+  margin: 14px 0;
+  color: var(--night-gold);
+}
+#toybox :is(output p, .shop-card h3) {
+  color: var(--night-cream);
+}
+#toybox .toy,
+main > .toy {
+  margin-top: 24px;
+  flex-direction: row;
+  gap: 15px;
+}
+#toybox .shop-card,
+#subscribe {
+  margin-top: 24px;
+  border-top: 1px solid var(--night-line);
+  padding-top: 12px;
+}
+.coffee {
+  font-size: 78px;
+  animation: bob 3s infinite;
+}
+.turned {
+  animation: spin 0.7s;
+}
+.bubbles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  gap: 2px;
+}
+.bubbles button {
+  background: radial-gradient(
+    circle at 32% 25%,
+    white,
+    var(--bubble) 31%,
+    transparent 86%
+  );
+  border: 1px solid var(--bubble);
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.bubbles button:disabled {
+  visibility: hidden;
+}
+.stir {
+  position: relative;
+  width: 98px;
+  height: 160px;
+  background: transparent;
+  border: 0;
+  --turn: 0;
+}
+.stir i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#89b3cd66 12%, #f5b25c 13%, #b94b19);
+  filter: brightness(calc(1 - var(--turn) * 0.053));
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    79% 48%,
+    97% 90%,
+    90% 100%,
+    10% 100%,
+    3% 90%,
+    21% 48%
+  );
+}
+.stir b,
+.stir span {
+  position: absolute;
+  font-size: 44px;
+  top: 0;
+  left: 25%;
+  transform: rotate(calc(360deg * var(--turn)));
+  transition: transform 0.4s;
+}
+.stir span {
+  top: 65%;
+  color: white;
+  scale: calc(1 - var(--turn) * 0.1);
+}
+.rise,
+.plane {
+  display: block;
+  font-size: 48px;
+  animation: rise 2s forwards;
+}
+.plane {
+  animation: plane 1.5s forwards;
+}
+html[data-light] .calendar a,
+html[data-light] .calendar a small {
+  color: #1a2244;
+  background: color-mix(in srgb, var(--tone) 60%, white);
+}
+html[data-light] .character-result {
+  padding: 24px;
+  border-radius: 18px;
+  --night-cream: #1a2244;
+  --night-gold: #24305c;
+  --night-ash: #24305c;
+  --night-card: white;
+  color: #1a2244;
+}
+.sips article {
+  background: var(--night-card);
+  padding: 28px;
+  margin-block: 18px;
+  border-top: 4px solid #ffd45c;
+}
+.after-read {
+  grid-template-columns: repeat(3, 1fr);
+}
+html[data-light] .after-read > a:not(.toy) {
+  color: var(--night-cream);
+}
+html[data-light] .tea-label {
+  display: inline-block;
+  padding: 4px 12px;
+  margin: 8px;
+  background: #ffd45c;
+  border-radius: 18px;
+  color: #1a2244;
+  font: 600 13px var(--night-ui);
+}
+.dock {
+  display: none;
+}
+html[data-light] #nl-badge-frame {
+  position: static !important;
+  display: block !important;
+  margin: 0 auto !important;
+}
+@keyframes bob {
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes float {
+  to {
+    translate: 45px -18px;
+    opacity: 0.6;
+  }
+}
+@keyframes flicker {
+  35%,
+  78% {
+    rotate: 5deg;
+    opacity: 0.85;
+  }
+  60% {
+    rotate: -6deg;
+  }
+}
+@keyframes shoot {
+  0%,
+  19%,
+  100% {
+    opacity: 0.7;
+  }
+  10% {
+    opacity: 1;
+    translate: 25vw 6vw;
+  }
+  20%,
+  99% {
+    opacity: 0.5;
+    translate: 0 0;
+  }
+}
+@keyframes spin {
+  50% {
+    transform: rotate(180deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rise {
+  to {
+    transform: translateY(-200px);
+    opacity: 0;
+  }
+}
+@keyframes plane {
+  to {
+    transform: translate(60%, 60px);
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arrive {
+    animation: arrive 0.6s both;
+  }
+  html[data-light] body,
+  html[data-light]
+    :is(
+      .daily-item,
+      .night-block,
+      .site-header,
+      .btn,
+      .shop-card,
+      .reading-card,
+      .art-card
+    ) {
+    transition:
+      background-color 2s,
+      color 2s;
+  }
+  .save-art[aria-pressed='true'] svg {
+    fill: currentColor;
+    animation: bob 0.4s;
+  }
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.4s;
+  }
+}
+@media (max-width: 1060px) {
+  html[data-light] .hero {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-top: 68px;
+  }
+  html[data-light] .hero picture {
+    position: relative;
+    inset: auto;
+    width: min(100%, 820px);
+    mask-image: linear-gradient(black 87%, transparent);
+  }
+  html[data-light] .hero .hero-content {
+    width: calc(100% - 28px);
+    padding: 8px 0 70px;
+    text-align: center;
+  }
+  html[data-light] .hero-content > * {
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  html[data-light] .hero h1 {
+    margin: 12px auto;
+    font-size: clamp(40px, 9.7vw, 60px);
+  }
+  html[data-light] .hero-description {
+    font-size: 15px;
+    width: 310px;
+  }
+  html[data-light] .hero-buttons {
+    justify-content: center;
+    margin-top: 16px;
+  }
+  html[data-light] .hero-buttons .btn {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  #oyuncaklar .shelf {
+    grid-template-columns: 1fr 1fr;
+  }
+  html[data-light] .hero .salute {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) {
+  html[data-light] .site-header {
+    height: 62px;
+  }
+  html[data-light] .hero {
+    padding-top: 62px;
+  }
+  html[data-light] body {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+  html[data-light] .header-inner {
+    width: calc(100% - 18px);
+    gap: 0;
+  }
+  html[data-light] .header-actions {
+    gap: 0;
+  }
+  html[data-light]
+    .header-actions
+    :is(.ambience-toggle, .streak, .mobile-menu span) {
+    display: none;
+  }
+  html[data-light] .daily-strip,
+  .cinemas,
+  .after-read {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+  }
+  html[data-light] .daily-strip > * {
+    grid-area: auto;
+  }
+  html[data-light] .dock {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 35;
+    justify-content: space-around;
+    background: var(--night-card);
+    border-top: 1px solid var(--night-line);
+    padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+  }
+  html[data-light] .dock a {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    justify-content: center;
+    color: var(--night-cream);
+    font: 500 12px var(--night-ui);
+    text-decoration: none;
+    min-height: 48px;
+  }
+  .dock span {
+    font-size: 20px;
+  }
+  html[data-light] body .spotify-player {
+    left: 8px;
+    right: auto;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    max-width: 94vw;
+  }
+  html[data-light] body .spotify-player.minimized .spotify-expand {
+    max-width: 46px;
+    width: 46px;
+    height: 46px;
+    overflow: hidden;
+    font-size: 0;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+  }
+  html[data-light] .spotify-expand svg {
+    width: 18px;
+  }
+  html[data-light] .toy {
+    font-size: 21px;
+    padding: 14px;
+  }
+  #oyuncaklar .shelf {
+    gap: 10px;
+  }
+  html[data-light] .mobile-nav-open .dock {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (max-width: 760px) {
+  html[data-light] body:has(.spotify-player) .dock {
+    padding-left: 56px;
+  }
+  html[data-light] body .spotify-player.minimized {
+    bottom: calc(7px + env(safe-area-inset-bottom));
+    z-index: 37;
+    visibility: visible;
+  }
+  html[data-light] .spotify-expand .spotify-note {
+    font-size: 20px;
+  }
+  html[data-light] .hero-description {
+    text-wrap: balance;
+  }
+}
+html[data-light] .shop-card h3 {
+  color: var(--night-cream);
+}
+html[data-light] .site-footer :is(p, .footer-bottom, .footer-bottom button) {
+  color: #56524b;
+  opacity: 1;
+}
+html[data-light] .rr-header {
+  background: var(--night-card);
+}
+html[data-light] .save-art.saved svg {
+  fill: var(--night-gold);
+  animation: bob 0.5s;
+}
+html[data-light] .holiday {
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, #ffd45c 22%, var(--night)),
+    var(--night)
+  );
+}
+html[data-light] .thanks {
+  color: var(--night-gold);
+}
+html[data-light] .night-block .shelf {
+  position: relative;
+}
+html[data-light] .rr-header > .light-picker {
+  float: right;
+}
+html[data-light] .quote-share-card {
+  background: #fff7ea;
+  color: #2b2a26;
+}
+html[data-light]
+  .quote-share-card
+  :is(.quote-card-note, .quote-card-stamp, .rr-eyebrow, .pin-btn-light) {
+  color: #56524b;
+}
+html[data-light] .clocks p {
+  background: var(--night-card);
+  color: var(--night-cream);
+}
+html[data-light] .shop-card img {
+  aspect-ratio: 16/9;
+}
+html[data-light] .shop-card img {
+  filter: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+html[data-light] .reading-card img {
+  filter: none;
+  opacity: 1;
+}
+@media (max-width: 760px) {
+  html[data-light] body.header-away .site-header {
+    transform: none;
+  }
+}
+html[data-light] .hero:has(.thanks) .flame {
+  scale: 1;
+  box-shadow:
+    0 0 12px 5px #ff8fb1,
+    0 0 60px 30px #b7a6ff;
+}
+html[data-light] .hero:has(.thanks) .thanks {
+  font-weight: 600;
+}
+html[data-light] .hidden-cat {
+  padding: 0;
+  width: 44px;
+  opacity: 0.8;
+}
+html[data-light] .hidden-cat:focus-visible {
+  opacity: 1;
+}
+html[data-light] .save-art {
+  background: var(--night-card);
+}
+html[data-light] .night-block .shelf {
+  position: relative;
+}
+html[data-light] .hero picture > img[alt=''] {
+  pointer-events: none;
+}
+html[data-light] .hero-buttons [data-hint]::after {
+  top: auto;
+  bottom: -19px;
+  left: 0;
+}
+html[data-light] .tones label {color:var(--night-cream)}
+html[data-light] .tones label::after {content:"";display:block;width:10px;height:10px;background:var(--tone);border-radius:50%}
+@media(max-width:760px) and (min-width:370px){
+ html[data-light] .header-actions .streak{display:flex;flex-direction:column;gap:1px;font-size:11px}
+ html[data-light] .header-actions .streak svg{display:none}
+ html[data-light] .week{gap:2px}
+ html[data-light] .week i{width:3px;height:7px}
+}
+html[data-light] .hero-buttons [data-hint]::after{left:8px;bottom:-21px}
+html[data-light] .hero-buttons [data-hint]{position:relative}

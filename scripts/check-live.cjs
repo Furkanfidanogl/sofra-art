@@ -30,7 +30,7 @@ async function read(url){return fetch(new URL(url,origin),{signal:AbortSignal.ti
   assert.equal(/index/i.test(indexingHeader)&&!/noindex/i.test(indexingHeader),true,`Expected indexable X-Robots-Tag, got: ${indexingHeader}`);
   const headers={nosniff:home.headers.get('x-content-type-options')==='nosniff',frameDenied:home.headers.get('x-frame-options')==='DENY',hsts:home.headers.get('strict-transport-security')?.includes('max-age=31536000')===true,csp:home.headers.get('content-security-policy')?.includes("frame-ancestors 'none'")===true};
   for(const [name,pass]of Object.entries(headers))assert.equal(pass,true,`Missing security header: ${name}`);
-  const assets=[html.match(/<script[^>]+src="([^"]+)"/)?.[1],html.match(/<link[^>]+href="([^"]+\.css)"[^>]*crossorigin/)?.[1]||html.match(/<link[^>]+href="(\/assets\/[^\"]+\.css)"/)?.[1]].filter(Boolean);
+  const assets=[html.match(/<script[^>]+type="module"[^>]+src="([^"]+)"/)?.[1],html.match(/<link[^>]+href="([^"]+\.css)"[^>]*crossorigin/)?.[1]||html.match(/<link[^>]+href="(\/assets\/[^\"]+\.css)"/)?.[1]].filter(Boolean);
   assert.equal(assets.length,2,'JS/CSS entry discovery');
   const matches=await Promise.all(assets.map(async url=>{
     const response=await read(url);assert.equal(response.status,200);const actual=Buffer.from(await response.arrayBuffer());const expected=fs.readFileSync(path.join(root,'dist',url));assert.equal(sha(actual),sha(expected),`Build differs: ${url}`);return{url,matchesBuild:true,immutable:response.headers.get('cache-control')?.includes('immutable')===true};

@@ -67,6 +67,7 @@ function update(){
   for(const el of document.querySelectorAll('[data-streak]'))el.textContent=log.count;
 }
 if(typeof document!=='undefined'){
+  import('./light.js');
   update();
   // Align to the minute even when the page opens immediately before a boundary.
   setTimeout(()=>{update();setInterval(update,60000)},60000-Date.now()%60000);

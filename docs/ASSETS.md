@@ -46,3 +46,9 @@ The 48 WebP reproductions in `public/images/met/` come from [The Metropolitan Mu
 
 ### Gökyüzü
 [Olaf Frohn, D3-Celestial](https://github.com/ofrohn/d3-celestial/tree/master/data) kataloğundaki stars.6.json dosyasından görünür parlaklığı 5 ve daha parlak olan yıldızların koordinatları ile constellations.lines.json çizgileri alındı. Yerel izdüşüm Sofra tarafından hesaplanır. [Lisans](../public/gokyuzu/license.txt)
+
+## Pencere ve gündüz seçkisi
+
+Marmaris penceresinin üç ışık sürümü, kapak ve mobil boyutlar bu site için hazırlandı. Dükkân kartlarında ürün sahibinin [Gumroad mağazasındaki](https://fatihfidanogl.gumroad.com) önizlemeler yer alır.
+
+Claude Monet'nin 20 eseri [National Gallery of Art açık erişim kataloğundan](https://github.com/NationalGalleryOfArt/opendata) alınmıştır. Kaynak kayıtları ve eser numaraları src/sunlit.json dosyasındadır. Yazı tiplerinin Türkçe ek karakterleri mevcut lisanslarıyla korunmuştur.

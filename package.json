@@ -11,7 +11,9 @@
     "check:emulators": "export JAVA_HOME=\"${JAVA_HOME:-$(/usr/libexec/java_home 2>/dev/null || ([ -d '/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home' ] && echo '/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home') || ([ -d '/Applications/Android Studio.app/Contents/jbr/Contents/Home' ] && echo '/Applications/Android Studio.app/Contents/jbr/Contents/Home'))}\"; export PATH=\"$JAVA_HOME/bin:$PATH\"; npx --yes firebase-tools@15.34.2 emulators:exec --project demo-sofra --only auth,firestore,storage --config \"${SOFRA_EMULATOR_CONFIG:-firebase.emulators.json}\" \"node --test integration/backend.test.cjs\""
   },
   "dependencies": {
-    "firebase": "^12.0.0"
+    "@netlify/blobs": "^11.1.15",
+    "firebase": "^12.0.0",
+    "jose": "^6.3.1"
   },
   "devDependencies": {
     "vite": "^7.3.8"

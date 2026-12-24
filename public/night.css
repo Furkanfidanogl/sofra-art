@@ -2,9 +2,9 @@
 
 :root {
   color-scheme: dark;
-  --night: #090b0e;
-  --night-raised: #111419;
-  --night-card: #15191f;
+  --night: #24305c;
+  --night-raised: #24305c;
+  --night-card: #24305c;
   --night-line: #30343c;
   --night-cream: #f2ede5;
   --night-ash: #bcbac0;
@@ -32,10 +32,10 @@
 @property --night-gold { syntax:"<color>"; inherits:true; initial-value:#d8a657; }
 @property --sky { syntax:"<color>"; inherits:true; initial-value:#1c1611; }
 @property --halo { syntax:"<color>"; inherits:true; initial-value:#e8924a; }
-[data-phase=day] { --night-gold:#a7c8b7; --halo:#b5c27a; --sky:#101916; }
-[data-phase=dusk] { --night-gold:#f1a17d; --halo:#f2b880; --sky:#201513; }
-[data-phase=midnight] { --night-gold:#b9aff6; --halo:#c7d1de; --sky:#101427; --night:#080a12; }
-[data-phase=dawn] { --night-gold:#f0acbf; --halo:#f3c2b0; --sky:#191321; }
+[data-phase=day] { --night-gold:#a7c8b7; --halo:#b5c27a; --sky:#c8e9f9; }
+[data-phase=dusk] { --night-gold:#f1a17d; --halo:#f2b880; --sky:#343262; }
+[data-phase=midnight] { --night-gold:#b9aff6; --halo:#c7d1de; --sky:#1a2244; --night:#24305c; }
+[data-phase=dawn] { --night-gold:#f0acbf; --halo:#f3c2b0; --sky:#403065; }
 @media(prefers-reduced-motion:no-preference) {
   :root { transition:--night-gold 2s,--sky 2s,--halo 2s; }
 }

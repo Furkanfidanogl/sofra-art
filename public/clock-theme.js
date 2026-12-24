@@ -1,0 +1,32 @@
+;(() => {
+  const root = document.documentElement
+  function apply() {
+    let choice
+    try {
+      choice = localStorage.getItem('sofra-light')
+    } catch {}
+    const hour = new Date().getHours()
+    const theme = ['day', 'dusk', 'midnight'].includes(choice)
+      ? choice
+      : hour < 6
+        ? 'midnight'
+        : hour < 19
+          ? 'day'
+          : 'dusk'
+    if (root.dataset.light === theme) return
+    root.dataset.light = theme
+    root.style.backgroundColor = {
+      day: '#FFF7EA',
+      dusk: '#24305C',
+      midnight: '#1A2244',
+    }[theme]
+    document
+      .querySelector('meta[name=theme-color]')
+      ?.setAttribute('content', root.style.backgroundColor)
+    document.dispatchEvent(new Event('lightchange'))
+  }
+  apply()
+  setInterval(apply, 5000)
+  document.addEventListener('visibilitychange', apply)
+  document.addEventListener('lightchoice', apply)
+})()

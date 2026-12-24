@@ -65,7 +65,7 @@ html { overflow-x:clip; scroll-padding-top:0; }
 .daily-thought { grid-area:thought; }
 .daily-music { grid-area:music; }
 .daily-strip .daily-feature { grid-area:art; padding:0; position:relative; overflow:hidden; gap:0; }
-.daily-feature .daily-label { position:absolute; top:16px; left:16px; background:#0f1210db; color:var(--night-cream); padding:8px 12px; border-radius:6px; }
+.daily-feature .daily-label { position:absolute; top:16px; left:16px; background:#24305cdb; color:var(--night-cream); padding:8px 12px; border-radius:6px; }
 .daily-artwork { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; }
 .feature-caption { padding:16px 20px; display:grid; grid-template-columns:1fr auto; gap:5px 12px; align-items:center; }
 .feature-caption .btn { grid-column:2; grid-row:1/3; }
@@ -184,7 +184,7 @@ body:has(.spotify-player:not(.minimized)) .site-footer { padding-bottom:calc(230
   .art-meta { display:block; margin:9px; }
   .art-meta h3 { font-size:20px; }
   .art-meta .art-credit { font-size:11px; }
-  .art-meta .save-art { position:absolute; top:3px; right:3px; margin:0; border-radius:50%; color:var(--night-cream); background:radial-gradient(circle,#080a12df 53%,transparent 56%); }
+  .art-meta .save-art { position:absolute; top:3px; right:3px; margin:0; border-radius:50%; color:var(--night-cream); background:radial-gradient(circle,#24305cdf 53%,transparent 56%); }
   .art-meta .save-art.saved svg { fill:var(--night-gold); color:var(--night-gold); }
   .art-pin { margin-inline:9px; }
   .footer-links { gap:8px 16px; }
