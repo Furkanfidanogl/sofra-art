@@ -107,8 +107,10 @@ test('Gallery thumbnails stay small and originals remain available', () => {
 
 test('First-paint clock is permitted by the production script policy',async()=>{
   const {createHash}=await import('node:crypto')
-  const hash=createHash('sha256').update(readFileSync('public/clock-theme.js')).digest('base64')
-  assert.ok(readFileSync('netlify.toml','utf8').includes("'sha256-"+hash+"'"))
+  for (const file of ['public/clock-theme.js', 'src/first-scene.js']) {
+    const hash = createHash('sha256').update(readFileSync(file)).digest('base64')
+    assert.ok(readFileSync('netlify.toml','utf8').includes("'sha256-"+hash+"'"))
+  }
 })
 
 test('Preview switches at 06:00 and 19:00 in Marmaris, including midnight',async()=>{

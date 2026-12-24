@@ -239,7 +239,14 @@ function render(keepHero=false) {
     const main=hero.parentElement;
     main.querySelectorAll(':scope > :not(.hero)').forEach(section=>section.remove());
     main.append(...next.content.querySelectorAll('main > :not(.hero)'));
-  }else app.innerHTML=html;
+  }else {
+    const light=document.documentElement.dataset.light;
+    app.innerHTML=light==='dusk'||light==='midnight'
+      ? html.replaceAll('/images/night/hero.', '/images/night/hero-'+light+'.')
+          .replaceAll('/images/night/hero-mobile.', '/images/night/hero-'+light+'-mobile.')
+          .replace('<picture>',`<picture data-image-theme="${light}">`)
+      : html;
+  }
   if(reopenMenu)setMobileMenu(true);
   const input=document.querySelector('[data-form="night-note"] textarea');
   if(oldTone)for(const radio of document.querySelectorAll('.tones input'))radio.checked=radio.value===oldTone;

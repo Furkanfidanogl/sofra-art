@@ -28,6 +28,15 @@
     document.dispatchEvent(new Event('lightchange'))
   }
   apply()
+  // Only preload the scene that matches the visitor's light setting.
+  const preloads = document.querySelector('#scene-preloads')
+  if (preloads) {
+    const theme = root.dataset.light
+    for (const link of preloads.content.querySelectorAll('link')) {
+      if (theme !== 'day') link.href = link.href.replace('/hero', '/hero-' + theme)
+    }
+    preloads.replaceWith(preloads.content)
+  }
   setInterval(apply, 5000)
   document.addEventListener('visibilitychange', apply)
   document.addEventListener('lightchoice', apply)

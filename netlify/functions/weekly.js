@@ -1,3 +1,5 @@
+import { getStore } from '@netlify/blobs'
+import { createHash } from 'node:crypto'
 import { totals, report, dayAt, store } from '../summary.js'
 export const config = { schedule: '0 6 * * 1' }
 export default async () => {
@@ -5,24 +7,7 @@ export default async () => {
   const text = Object.entries(report(await totals(days)))
     .map(([name, n]) => name + ' · ' + n)
     .join('\n')
-  const { RESEND_API_KEY, REPORT_FROM, REPORT_TO } = process.env
-  if (RESEND_API_KEY && REPORT_FROM && REPORT_TO) {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + RESEND_API_KEY,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': 'sofra-' + dayAt(),
-      },
-      body: JSON.stringify({
-        from: REPORT_FROM,
-        to: [REPORT_TO],
-        subject: 'Sofra · ' + days[6] + ' – ' + days[0],
-        text,
-      }),
-    })
-    if (!response.ok) throw Error('Haftalık özet gönderilemedi')
-  }
+  await sendReports(process.env, days, text)
   const db = store()
   for (const { key } of (await db.list()).blobs)
     if (
@@ -31,4 +16,38 @@ export default async () => {
         : key.slice(0, 10) < dayAt(30)
     )
       await db.delete(key)
+}
+
+// One request per inbox keeps recipients private and gives retries stable keys.
+export async function sendReports(env, days, text, send = fetch, openStore = getStore) {
+  const { RESEND_API_KEY } = env
+  if (!RESEND_API_KEY) return 0
+  const settings = openStore({ name: 'sofra-private-settings', consistency: 'strong' })
+  const recipients = await settings.get('weekly-recipients')
+  const from = env.REPORT_FROM || env.CUP_FROM || 'Sofra Mektupları <mektup@sofrart.tr>'
+  const addresses = (recipients || '').split(',').map(s => s.trim().toLowerCase())
+  if (addresses.length !== 2 || new Set(addresses).size !== 2 ||
+      addresses.some(s => !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(s))) {
+    throw new Error('Haftalık rapor için iki farklı adres gerekli')
+  }
+  const results = await Promise.allSettled(addresses.map(async address => {
+    const inbox = createHash('sha256').update(address).digest('hex')
+    const response = await send('https://api.resend.com/emails', {
+      method: 'POST',
+      signal: AbortSignal.timeout(8000),
+      headers: {
+        Authorization: 'Bearer ' + RESEND_API_KEY,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': 'weekly-' + days[0] + '-' + inbox,
+      },
+      body: JSON.stringify({
+        from, to: [address], text,
+        subject: 'Sofra · ' + days[6] + ' – ' + days[0],
+      }),
+    })
+    return response.ok
+  }))
+  if (results.some(r => r.status !== 'fulfilled' || !r.value))
+    throw new Error('Haftalık özet tüm alıcılara gönderilemedi')
+  return results.length
 }
