@@ -1,12 +1,13 @@
 name: Sofra quality gate
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
 permissions:
   contents: read
 concurrency:
-  group: quality-${{ github.ref }}
+  group: quality-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 jobs:
   check:
@@ -39,3 +40,37 @@ jobs:
       - run: node scripts/check-assets.cjs
       - run: node scripts/check-secrets.cjs --history
       - run: git diff --check
+  live-performance:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22.23.4'
+          package-manager-cache: false
+      - name: Measure the public homepage from a fresh browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '| Profile | Run | Performance | Accessibility | SEO | FCP ms | LCP ms | TBT ms | CLS |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---|---|---|---|---|---|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          for run in 1 2 3; do
+            for mode in mobile desktop; do
+              flags=()
+              if [[ "$mode" == desktop ]]; then flags+=(--preset=desktop); fi
+              npx --yes lighthouse@13.9.1 https://sofrart.tr/ "${flags[@]}" \
+                --only-categories=performance,accessibility,seo \
+                --chrome-flags="--headless --no-first-run --mute-audio" \
+                --output=json --output-path="$RUNNER_TEMP/result.json" --quiet
+              node - "$RUNNER_TEMP/result.json" "$mode" "$run" <<'JS' | tee -a "$GITHUB_STEP_SUMMARY"
+          const [, , file, profile, run] = process.argv
+          const {categories, audits, finalDisplayedUrl} = require(file)
+          if (finalDisplayedUrl !== 'https://sofrart.tr/') throw Error('Unexpected homepage')
+          const scores = ['performance','accessibility','seo'].map(name => Math.round(100 * categories[name].score))
+          const times = ['first-contentful-paint','largest-contentful-paint','total-blocking-time'].map(name => Math.round(audits[name].numericValue))
+          console.log('| ' + [profile,run,...scores,...times,audits['cumulative-layout-shift'].numericValue.toFixed(4)].join(' | ') + ' |')
+          JS
+            done
+          done

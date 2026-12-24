@@ -734,7 +734,7 @@ if (
 ) {
   const glow = document.createElement('i')
   glow.className = 'pointer-glow'
-  document.body.append(glow)
+  glow.setAttribute('aria-hidden', 'true')
   let frame = 0, x, y
   addEventListener('pointermove', e => {
     if (root.dataset.light === 'day') return
@@ -742,6 +742,7 @@ if (
     y = e.clientY
     if (!frame) frame = requestAnimationFrame(() => {
       glow.style.transform = 'translate(' + x + 'px,' + y + 'px)'
+      if (!glow.isConnected) document.body.append(glow)
       frame = 0
     })
   }, {passive: true})

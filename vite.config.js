@@ -110,7 +110,10 @@ export default defineConfig(({mode})=>{
       if(!ctx.bundle)return page;
       const body=page.slice(page.indexOf('<body'));
       const shellTokensAll=shellTokens(body);
+      // A visitor may move the mouse before the interactive styles load.
+      shellTokensAll.add('.pointer-glow');
       const cover=shellTokens(body.slice(0,body.indexOf('</section>')));
+      cover.add('.pointer-glow');
       const later=[];
       if(!home)throw new Error('Missing home stylesheet');
       const links=['/light.css','/'+home].map(href=>
