@@ -13,6 +13,8 @@
         : hour < 19
           ? 'day'
           : 'dusk'
+    const greeting = hour >= 6 && hour < 12 ? 'morning' : 'welcome'
+    if (root.dataset.greeting !== greeting) root.dataset.greeting = greeting
     if (root.dataset.light === theme) return
     root.dataset.light = theme
     root.style.backgroundColor = {

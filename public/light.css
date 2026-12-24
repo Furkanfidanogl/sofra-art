@@ -606,8 +606,7 @@ html[data-light] #toybox {
   padding: 26px;
   width: min(490px, 94vw);
   max-height: 89dvh;
-  border: 0;
-  border-top: 4px solid var(--paint);
+  border:1px solid var(--night-line);
   background: linear-gradient(color-mix(in srgb,var(--paint) 14%,var(--night-card)),var(--night-card) 180px);
   border-radius: 20px;
   text-align: center;
@@ -1198,7 +1197,8 @@ html[data-light] .hero .salute { min-height: 1.6em; }
 html[data-light] .hero h1 { min-height: 2em; }
 #sofra-title [data-title] { display:none; }
 html:not([data-light]) #sofra-title [data-title="dusk"],
-html[data-light="day"] #sofra-title [data-title="day"],
+html[data-light="day"][data-greeting="morning"] #sofra-title [data-title="day"],
+html[data-light="day"]:not([data-greeting="morning"]) #sofra-title [data-title="welcome"],
 html[data-light="dusk"] #sofra-title [data-title="dusk"],
 html[data-light="midnight"] #sofra-title [data-title="midnight"] { display:inline; }
 html[data-light] .hero h1 em { display:block; }
@@ -1251,8 +1251,8 @@ html[data-light] .sunrise h2 {margin:12px auto}
 html[data-light] header:has(> .word) {gap:clamp(6px,2vw,22px)}
 html[data-light] .info-nav {margin-left:auto}
 .info-toggle {display:none}
-html[data-light] .reading-card:has(> .tea-label) {position:relative}
-html[data-light] .reading-card > .tea-label {position:absolute;z-index:1;left:10px;top:10px;margin:0}
+html[data-light] :is(.reading-card,.info-read):has(> .tea-label) {position:relative}
+html[data-light] :is(.reading-card,.info-read) > .tea-label {position:absolute;z-index:1;left:10px;top:10px;margin:0}
 html[data-light] #anasayfa .shop-card .btn {align-self:flex-start}
 html[data-light] .hero-buttons {flex-wrap:wrap}
 @media(max-width:760px){
@@ -1334,3 +1334,41 @@ html[data-light] main > .brand {
   text-decoration:none;
 }
 html[data-light] main > .brand i {color:var(--night-gold)}
+
+/* Keep the header still while the clock and account finish loading. */
+.header-actions .light-slot {flex:0 0 44px;height:44px}
+@media(min-width:1061px){
+  html[data-light] .header-actions .streak {min-width:88px}
+  html[data-light] .header-actions .login-button {min-width:110px}
+  html[data-light] .header-inner > .brand {min-width:94px}
+  html[data-light] .site-header .nav a {font-size:13px}
+  html[data-light] .hero .salute {max-width:46%}
+  html[data-light] .hero-description {text-wrap:balance}
+}
+html[data-light] .hero picture img[data-fade] {pointer-events:none}
+html[data-light] .hero-buttons .btn-primary {box-shadow:0 2px 4px #16283a14}
+html[data-light] .hero .salute {text-wrap:balance}
+html[data-light] .spotify-player.minimized .spotify-expand {
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  box-shadow:0 4px 18px #1529421a;
+}
+html[data-light] .dock svg {color:var(--night-gold)}
+@media(max-width:760px){
+  html[data-light] .spotify-player.minimized {overflow:visible}
+  html[data-light] body .spotify-player.minimized .spotify-expand {
+    background:var(--night-card);
+    box-shadow:none;
+    color:var(--night-gold);
+    border:1px solid var(--night-line);
+  }
+  html[data-light] .dock a {gap:5px}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  html[data-light] .shelf .toy {
+    transition:background-color .2s,border-color .2s,transform .2s;
+  }
+  html[data-light] .shelf .toy:hover {transform:translateY(-3px)}
+  html[data-light] .episode b {transition:transform .2s}
+  html[data-light] .episode:hover b {transform:scale(1.08)}
+}

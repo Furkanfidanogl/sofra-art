@@ -319,7 +319,8 @@ if(quiz){
       add(quiz,'button',roomText('Yeniden başla','Start again'),()=>{answers.length=0;step()});
     }else{
       const [title,options]=questions[answers.length];
-      add(quiz,'small',(answers.length+1)+' / 8');
+      const progress=add(quiz,'small',(answers.length+1)+' / 8');
+      progress.style.setProperty('--answered',((answers.length+1)*100/questions.length)+'%');
       add(quiz,'h2',title);
       for(const [label,value] of options)add(quiz,'button',label,()=>{answers.push(value);step()});
       if(answers.length)add(quiz,'button',roomText('← Önceki soru','← Previous'),()=>{answers.pop();step()}).className='back';

@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const { dailyInput } = require('../functions/domain.cjs');
 test('the shared public shell contains visible first-paint content and working anchor targets without private account state',()=>{
   const html=pageTemplate({d:daily,art:artworks[0],account:{loading:true,label:''},dateLabel:'BİRAZ DUR.'});
-  assert.match(html,/<h1 id="sofra-title">\s*<span data-title="day">Günaydın\.[\s\S]*?<span data-title="dusk">Biraz dur\.[\s\S]*?<span data-title="midnight">Uyuyamadın mı\?/);assert.match(html,/id="gece-masasi"/);assert.match(html,/id="kutuphane"/);assert.match(html,/id="gunun-dozu"/);assert.match(html,/id="okuma"/);
+  assert.match(html,/<h1 id="sofra-title">\s*<span data-title="welcome">Hoş geldin\.[\s\S]*?<span data-title="day">Günaydın\.[\s\S]*?<span data-title="dusk">Biraz dur\.[\s\S]*?<span data-title="midnight">Uyuyamadın mı\?/);assert.match(html,/id="gece-masasi"/);assert.match(html,/id="kutuphane"/);assert.match(html,/id="gunun-dozu"/);assert.match(html,/id="okuma"/);
   assert.match(html,/srcset=/);assert.equal((html.match(/<h1\b/g)||[]).length,1);
   assert.match(html,/https:\/\/fatihfidanogl\.gumroad\.com\/l\/ggxult/);
   assert.match(html,/https:\/\/x\.com\/sofrart/);

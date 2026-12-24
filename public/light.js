@@ -113,16 +113,18 @@ function theme() {
     previous !== key &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches
   ) {
+    pic.querySelector('img[data-fade]')?.remove()
     const fade = pic.querySelector('img').cloneNode()
+    fade.dataset.fade = ''
     fade.removeAttribute('srcset')
-    fade.src = pic.querySelector('img').currentSrc
+    fade.src = pic.querySelector('img').currentSrc || pic.querySelector('img').src
     fade.alt = ''
     pic.append(fade)
     fade
-      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 2000 })
+      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380 })
       .finished.then(() => fade.remove())
   }
-  if (!previous || previous !== key) {
+  if (previous !== key && (previous || !daytime)) {
     const base = '/images/night/hero' + suffix
     for (const source of pic.querySelectorAll('source')) {
       source.srcset = base + (source.media ? '-mobile' : '') + (source.type ? '.avif' : '.webp')
@@ -180,6 +182,7 @@ function syncPicker() {
   }
 }
 function mountPicker(header) {
+  $('.light-slot')?.remove()
   $('.light-picker')?.remove()
   $('#light-menu')?.remove()
   const label = tr('Tema seç', 'Theme')
@@ -228,11 +231,17 @@ function mountPicker(header) {
     trigger.focus({preventScroll:true})
   }
 }
+const dockIcons = [
+  lightIcons.day,
+  'M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6ZM17 9h2a3 3 0 1 1 0 6h-2M3 22h15M9 5V2m4 3V2',
+  'M10 4q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9ZM19 2v6m-3-3h6',
+  'M5 3h14v18H5zM9 3v18m3-13h4m-4 4h3',
+]
 function shell() {
   $('.dock')?.remove()
   document.body.insertAdjacentHTML(
     'beforeend',
-    `<nav class="dock" aria-label="${tr('Hızlı erişim', 'Quick links')}">${['/#bu-gece', '/#fincan', '/#oyuncaklar', '/defter/'].map((path, i) => `<a href="${path}"><span aria-hidden="true">${['☀', '☕', '✧', '▤'][i]}</span>${tr(['Bugün', 'Fincan', 'Oyuncaklar', 'Defter'], ['Today', 'Cup', 'Toys', 'Journal'])[i]}</a>`).join('')}</nav>`,
+    `<nav class="dock" aria-label="${tr('Hızlı erişim', 'Quick links')}">${['/#bu-gece', '/#fincan', '/#oyuncaklar', '/defter/'].map((path, i) => `<a href="${path}">${glyph(dockIcons[i])}${tr(['Bugün', 'Fincan', 'Oyuncaklar', 'Defter'], ['Today', 'Cup', 'Toys', 'Journal'])[i]}</a>`).join('')}</nav>`,
   )
   const header =
     $('.header-actions') || $('.rr-header-actions') || $('header') || $('main')

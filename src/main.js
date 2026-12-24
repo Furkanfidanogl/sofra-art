@@ -251,6 +251,17 @@ function renderTable() {
   if(best?.reactions)document.querySelector('#table-preview').insertAdjacentHTML('afterbegin',`<article class="night-note winner"><strong>${lang==='en'?'Note of the week':'Haftanın notu'}</strong><p>${esc(best.text)}</p></article>`);
 }
 function previewComment(c, i=0) { return `<div class="comment-preview"><span class="avatar ${i%2?'amber':''}" aria-hidden="true">${esc(c.name[0])}</span><div><span class="comment-name">${esc(c.name)}</span><p>${esc(c.text)}</p></div></div>`; }
+// Keep titles and actions available, but fetch paintings only near the viewport.
+const galleryImages = new IntersectionObserver(entries => {
+  for(const {target,isIntersecting} of entries){
+    if(!isIntersecting)continue;
+    galleryImages.unobserve(target);
+    const pending=target.querySelector('template');
+    if(!pending || !target.isConnected)continue;
+    pending.replaceWith(pending.content);
+    imageLoading.refresh(target);
+  }
+},{rootMargin:'950px 0px'});
 document.addEventListener('lightchange',()=>{if(document.querySelector('#gallery'))renderGallery()});
 function renderGallery() {
   const tx=t(lang);
@@ -259,12 +270,13 @@ function renderGallery() {
   const list = (libraryExpanded || savedOnly?matching:matching.slice(0,6)).map(a=>localizeArtwork(a,lang));
   const moreLocal=document.querySelector('[data-action="library-more"]');
   if(moreLocal)moreLocal.hidden=libraryExpanded || matching.length<=6 || savedOnly;
+  galleryImages.disconnect();
   document.querySelector('#gallery').innerHTML = list.length ? list.map(a => {
     const artUrl=`https://sofrart.tr/#eser-${encodeURIComponent(a.id)}`;
     const pin=pinterestPin(a.image,a.title,artUrl);
-    return `<article class="art-card" data-tone="${esc(a.mood)}"><button class="art-image-button" data-action="art" data-id="${a.id}" aria-label="${esc(a.title)} — ${lang==='en'?'inspect':'incele'}">${framedImage(a.image.startsWith('/images/met/')?a.image.replace('/met/','/thumb/'):a.image,a.alt,{sizes:GALLERY_SIZES,loading:'lazy',compact:true})}<span class="art-open">${icon('arrow')}</span></button><div class="art-meta"><div><span class="eyebrow">${esc(a.tag)}</span><h3><button data-action="art" data-id="${a.id}" style="padding:0;text-align:left">${esc(a.title)}</button></h3><p class="art-credit">${esc(a.credit.split(' · ').slice(0,2).join(' · '))}</p>${a.description?`<p class="art-note">${esc(a.description)}</p>`:''}</div><button class="icon-button save-art ${demo.saved.includes(a.id)?'saved':''}" data-action="save" data-id="${a.id}" aria-label="${esc(a.title)} — ${demo.saved.includes(a.id)?(lang==='en'?'remove bookmark':'kaydı kaldır'):(lang==='en'?'bookmark':'kaydet')}" aria-pressed="${demo.saved.includes(a.id)}">${icon('bookmark')}</button></div>${pin?`<a class="art-pin" href="${esc(pin)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(a.title)} · ${lang==='en'?'Save to Pinterest':'Panoya kaydet'}">${lang==='en'?'Save to Pinterest':'Panoya kaydet'}${icon('arrow')}</a>`:''}</article>`;
+    return `<article class="art-card" data-tone="${esc(a.mood)}"><button class="art-image-button" data-action="art" data-id="${a.id}" aria-label="${esc(a.title)} — ${lang==='en'?'inspect':'incele'}"><template>${framedImage(a.image.startsWith('/images/met/')?a.image.replace('/met/','/thumb/'):a.image,a.alt,{sizes:GALLERY_SIZES,loading:'lazy',compact:true})}</template><span class="art-open">${icon('arrow')}</span></button><div class="art-meta"><div><span class="eyebrow">${esc(a.tag)}</span><h3><button data-action="art" data-id="${a.id}" style="padding:0;text-align:left">${esc(a.title)}</button></h3><p class="art-credit">${esc(a.credit.split(' · ').slice(0,2).join(' · '))}</p>${a.description?`<p class="art-note">${esc(a.description)}</p>`:''}</div><button class="icon-button save-art ${demo.saved.includes(a.id)?'saved':''}" data-action="save" data-id="${a.id}" aria-label="${esc(a.title)} — ${demo.saved.includes(a.id)?(lang==='en'?'remove bookmark':'kaydı kaldır'):(lang==='en'?'bookmark':'kaydet')}" aria-pressed="${demo.saved.includes(a.id)}">${icon('bookmark')}</button></div>${pin?`<a class="art-pin" href="${esc(pin)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(a.title)} · ${lang==='en'?'Save to Pinterest':'Panoya kaydet'}">${lang==='en'?'Save to Pinterest':'Panoya kaydet'}${icon('arrow')}</a>`:''}</article>`;
   }).join('') : `<div class="empty-state">${savedOnly?esc(tx.savedEmpty):esc(tx.roomEmpty)}</div>`;
-  imageLoading.refresh(document.querySelector('#gallery'));
+  document.querySelectorAll('#gallery .art-image-button').forEach(button=>galleryImages.observe(button));
   document.querySelectorAll('.room-button').forEach(b=>{b.classList.toggle('selected',b.dataset.id===currentMood);b.setAttribute('aria-pressed',b.dataset.id===currentMood);});
   document.querySelector('.saved-filter')?.classList.toggle('active',savedOnly);
   document.querySelector('#saved-count').textContent = demo.saved.length;

@@ -34,6 +34,7 @@ test('Local time and manual light selection cover every hour', () => {
           }
         },
       })
+      assert.equal(root.dataset.greeting,h>=6 && h<12 ? 'morning' : 'welcome')
       assert.equal(
         root.dataset.light,
         ['auto', 'bad'].includes(choice)

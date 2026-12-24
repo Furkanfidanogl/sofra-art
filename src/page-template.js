@@ -21,7 +21,7 @@ export function pageTemplate({d,art,account,dateLabel,night='001',greeting='',re
         <a href="#bu-gece">${copy('Bugün','Today')}</a><a href="#oyuncaklar">${copy('Oyuncaklar','Toys')}</a><a href="#izleme">${copy('İzleme Odası','Watch')}</a><a href="#kutuphane">${copy('Kütüphane','Library')}</a><a href="#dukkan">${copy('Dükkân','Shop')}</a>
         <a href="#gece-masasi">${esc(tx.navNight)}</a><a href="#okuma">${copy('Okuma Odası','Reading')}</a><a href="/gece/">${copy('Arşiv','Archive')}</a><a href="/defter/">${copy('Defter','Journal')}</a><a href="#kesfet">${copy('Keşfet','Explore')}</a><a href="/mektup/">${copy('Mektup','Letter')}</a><a href="/duvar/">${copy('Duvar kâğıtları','Wallpapers')}</a>
       </nav>
-      <div class="header-actions">
+      <div class="header-actions"><span class="light-slot" aria-hidden="true"></span>
         <button class="ambience-toggle" data-action="ambience" aria-pressed="false">${copy('Sessiz','Quiet')}</button>
         <button class="lang-toggle" data-action="lang" aria-label="TR / EN · ${en?'Türkçe sürüme geç':'Switch to English'}"><span class="${!en?'active':''}">TR</span><span aria-hidden="true">/</span><span class="${en?'active':''}">EN</span></button>
         <a class="streak" href="/defter/" aria-label="${copy('Gece Defterim','Night journal')}"><svg viewBox="0 0 24 24" width="18" height="22" aria-hidden="true"><path fill="currentColor" d="M12 1q-7 9 0 10 6-1 0-10M8 12h8v9H8zM5 22h14v1H5z"/></svg><span data-streak></span></a>
@@ -36,11 +36,12 @@ export function pageTemplate({d,art,account,dateLabel,night='001',greeting='',re
           <a hidden data-solstice href="/en-uzun-gece/">${copy("Yılın en uzun gecesi. Kimse acele etmesin.","The longest night. Take your time.")} ↗</a><div><a href="/gece/" class="hero-date" hidden>${esc(dateLabel)} · ${copy('Gece No.','Night No.')} ${esc(night)}</a><span class="hero-date" data-phase-label hidden></span></div>
           ${greeting?`<p class="hero-greeting">${esc(greeting)}</p>`:''}
           <p class="salute"></p><h1 id="sofra-title">
+            <span data-title="welcome">${copy('Hoş geldin. <em>Pencereyi aç.</em>','Welcome. <em>Open the window.</em>')}</span>
             <span data-title="day">${copy('Günaydın. <em>Pencereyi aç.</em>','Good morning. <em>Open the window.</em>')}</span>
             <span data-title="dusk">${copy('Biraz dur. <em>Mumu yak.</em>','Pause a little. <em>Light the candle.</em>')}</span>
             <span data-title="midnight">${copy('Uyuyamadın mı? <em>Gel otur.</em>','Can’t sleep? <em>Come sit down.</em>')}</span>
           </h1>
-          <p class="hero-description">${copy('Bir fincan, bir eser, bir tebessüm. Beş dakikan yeter.','A cup, a work of art, a smile. Five minutes are enough.')}</p>
+          <p class="hero-description">${copy('Bir fincan, bir eser, bir&nbsp;tebessüm. Beş dakikan yeter.','A cup, a work of art, a smile. Five minutes are enough.')}</p>
           ${returning?`<p class="hero-quiet-note">${esc(returning)}</p>`:''}
           ${renewed?`<p class="hero-quiet-note">${copy('Yeni günün ilk dakikaları. Sofra yenilendi.','A new day has just begun. The table is set again.')}</p>`:''}
           <div class="hero-buttons"><button class="btn btn-primary" data-light-candle aria-pressed="false">${copy('Mumu yak','Light the candle')}</button><button class="btn btn-ghost" data-balloon>${copy('Sürpriz balon bırak','Release a surprise')}</button></div>

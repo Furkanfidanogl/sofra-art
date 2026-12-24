@@ -15,7 +15,7 @@ for(const [name,bytes] of Object.entries(totals))assert.ok(bytes<=budgets[name],
 assert.match(html,/<link[^>]+rel="preload"[^>]+as="image"[^>]+fetchpriority="high"/);
 assert.match(html,/<audio[^>]+preload="none"/);
 assert.match(html,/<div id="app">\s*<header/,'Visible public shell must not wait for JavaScript');
-assert.match(html,/<h1 id="sofra-title">\s*<span data-title="day">Günaydın\.[\s\S]*?<span data-title="dusk">Biraz dur\.[\s\S]*?<span data-title="midnight">Uyuyamadın mı\?/);
+assert.match(html,/<h1 id="sofra-title">\s*<span data-title="welcome">Hoş geldin\.[\s\S]*?<span data-title="day">Günaydın\.[\s\S]*?<span data-title="dusk">Biraz dur\.[\s\S]*?<span data-title="midnight">Uyuyamadın mı\?/);
 assert.equal(/fonts\.googleapis\.com|googletagmanager|google-analytics/.test(html),false);
 const fontCss=fs.readFileSync(path.join(dist,'fonts/night-fonts.css'),'utf8');assert.equal((fontCss.match(/font-display:\s*swap/g)||[]).length,15);
 const report={checkedAt:new Date().toISOString(),budgets,totals,assets:files,measurement:'Static gzip/raw asset sizes; includes lazy JS chunks in total; excludes cached/conditional network behavior and user uploads. Not field CWV.'};
