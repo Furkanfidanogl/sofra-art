@@ -1,3 +1,4 @@
+import './shop.js'
 import { read, write } from './night-clock.js'
 import { count, start } from './metrics.js'
 import { collection } from './collection.js'

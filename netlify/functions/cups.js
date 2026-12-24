@@ -31,7 +31,7 @@ export async function handleCups(req, getList = subscribers, authorized = isAdmi
     return reply({saved:false},400)
   const key = 'members/'+createHash('sha256').update(email).digest('hex')
   const list = getList()
-  await list.setJSON(key, {email,joined:new Date().toISOString(),consent:'daily-cup-v1'}, {onlyIfNew:true})
+  await list.setJSON(key, {email,lang:body.get('lang')==='en'?'en':'tr',joined:new Date().toISOString(),consent:'daily-cup-v1'}, {onlyIfNew:true})
   const stored = await list.get(key,{type:'json'})
   return stored?.email === email ? reply({saved:true}) : reply({saved:false},503)
 }

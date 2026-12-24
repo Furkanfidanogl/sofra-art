@@ -1,3 +1,4 @@
+import './shop.js'
 import {start,skyPoint,cityInstant,eventAt,read,write,nightDay} from './night-clock.js';
 let english=false
 try{english=localStorage.getItem('sofra-lang')==='en'}catch{}

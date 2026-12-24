@@ -6,7 +6,6 @@
   --serif: var(--night-display); --sans: var(--night-ui);
 }
 body { background: var(--night); color: var(--night-cream); font-family: var(--night-ui); font-size: 15px; }
-body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:30; opacity:.018; background:url('/images/night/paper-grain.webp'); }
 .wrap { width:min(1120px,calc(100% - 40px)); }
 html { overflow-x:clip; scroll-padding-top:0; }
 #anasayfa > .night-block { width:min(1120px,calc(100% - 40px)); margin-inline:auto; }
@@ -104,7 +103,8 @@ html { overflow-x:clip; scroll-padding-top:0; }
 .quiz-section.night-block { display:grid; grid-template-columns:1fr 1fr; align-items:center; border-width:0 0 1px; border-radius:0; background:transparent; gap:32px; }
 .quiz-copy { padding:0; }
 .quiz-copy .btn { margin-top:20px; }
-.quiz-night-image { min-height:260px; height:100%; border-radius:var(--night-radius); background:var(--night-card) url('/images/night/compass.webp') 56% 50%/cover; }
+.quiz-night-image { min-height:260px; height:100%; border-radius:var(--night-radius); position:relative; overflow:hidden; background:var(--night-card); }
+.quiz-night-image img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:56% 50%; }
 .quiz-option { min-height:56px; font-size:15px; }
 .quiz-result blockquote { font:italic 24px/1.3 var(--serif); color:var(--night-cream); }
 .gallery-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-items:stretch; }

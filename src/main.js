@@ -1089,10 +1089,10 @@ document.addEventListener('input',event=>{
 const mobileScreen=matchMedia('(max-width:760px)');
 mobileScreen.addEventListener('change',()=>document.body.classList.remove('header-away','header-scrolled'));
 let lastScroll=0,scrollAt=-Infinity;
-function afterScroll(){
+function afterScroll(quiet=200){
   return new Promise(resolve=>{
     const check=()=>{
-      const left=200-(performance.now()-scrollAt);
+      const left=quiet-(performance.now()-scrollAt);
       if(left>0)setTimeout(check,left);
       else resolve();
     };
@@ -1120,7 +1120,12 @@ if(shellButtons.length && lang==='tr' && !visits.length && !pendingNightDraft &&
 renderPlayer();handleHash();
 // The first screen is static. Fetch live material when the visitor approaches it.
 async function loadFirstDaily(){
-  await afterScroll();
+  // Keep the verification SDK out of short pauses between touch gestures.
+  if(!location.hash){
+    await afterScroll(1250);
+    if(window.requestIdleCallback)await new Promise(done=>window.requestIdleCallback(done,{timeout:1200}));
+    await afterScroll(1250);
+  }
   if(backendEnabled())import('./rituals.js').then(m=>m.startRituals(visitorId)).catch(()=>{});
 
   refreshPublic('table',true).then(()=>{
