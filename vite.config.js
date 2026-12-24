@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import postcss from 'postcss';
+import {build as bundle} from 'esbuild';
 import path from 'node:path';
 import {defineConfig,loadEnv,transformWithEsbuild} from 'vite';
 import {pageTemplate} from './src/page-template.js';
@@ -48,7 +49,13 @@ export default defineConfig(({mode})=>{
     buildStart(){
       if(mode==='production')this.emitFile({type:'chunk',id:path.resolve('src/sound-presence.js'),fileName:'sound-presence.js'});
     },
-    generateBundle(){
+    async generateBundle(){
+      // Only the homepage loads this whole set. Other routes retain their own modules.
+      const {outputFiles}=await bundle({
+        entryPoints:['public/night-clock.js'],bundle:true,write:false,format:'esm',
+        minify:true,target:'es2020',external:['./page-language.js','/night-card.js'],
+      });
+      this.emitFile({type:'asset',fileName:'home-clock.js',source:outputFiles[0].contents});
       this.emitFile({type:'asset',fileName:'night-card.js',source:fs.readFileSync('src/quote-card.js','utf8')});
       this.emitFile({type:'asset',fileName:'reading-room.js',source:fs.readFileSync(readingScriptPath,'utf8')});
     },
@@ -59,7 +66,10 @@ export default defineConfig(({mode})=>{
         const fonts=fs.readFileSync('public/fonts/night-fonts.css','utf8');
         const light=(await transformWithEsbuild(fs.readFileSync('public/light.css','utf8'),'light.css',{loader:'css',minify:true})).code;
         const clock=fs.readFileSync('public/clock-theme.js','utf8');
-        html=html.replace('<script src="/clock-theme.js"></script>',()=>'<script>'+clock+'</script>')
+        html=html.replace('src="/night-clock.js"','src="/home-clock.js" fetchpriority="low"')
+          .replaceAll('crossorigin src="/assets/', 'crossorigin fetchpriority="low" src="/assets/')
+          .replaceAll('rel="modulepreload" crossorigin', 'rel="modulepreload" fetchpriority="low" crossorigin')
+          .replace('<script src="/clock-theme.js"></script>',()=>'<script>'+clock+'</script>')
           .replace('<link href="/fonts/night-fonts.css?v=2" rel="stylesheet" />',()=>'<style data-fonts>'+fonts+'</style>')
           .replace('<link rel="stylesheet" href="/light.css">',()=>'<style data-light-css>'+light+'</style>')
           .replace(/<link [^>]*rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/g,(_,file)=>{
