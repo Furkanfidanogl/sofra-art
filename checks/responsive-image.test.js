@@ -13,6 +13,9 @@ test('responsive local variants match their sources, exist and share the hero pr
     assert.equal(imageSource(src),value.sources.at(-1).src);
     assert.match(imageAttributes(src),/srcset=/);
   }
+  // A fixed CDN Link header would fetch daylight even for dusk and midnight.
+  const headers=fs.readFileSync(new URL('../netlify.toml',import.meta.url),'utf8');
+  assert.doesNotMatch(headers,/^\s*Link\s*=.*images\/night\/hero/im);
   const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
   const template=fs.readFileSync(new URL('../src/page-template.js',import.meta.url),'utf8');
   for(const [image,query] of [['hero-mobile','max-width: 680px'],['hero','min-width: 681px']]){

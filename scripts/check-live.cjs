@@ -10,6 +10,7 @@ const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 async function read(url){return fetch(new URL(url,origin),{signal:AbortSignal.timeout(20000)});}
 (async()=>{
   const home=await read('/');assert.equal(home.status,200);const html=await home.text();
+  assert.doesNotMatch(home.headers.get('link') || '',/images\/night\/hero/i,'Unexpected fixed scene preload');
   const metadata={title:html.match(/<title>([^<]+)<\/title>/)?.[1],description:html.match(/<meta name="description" content="([^"]+)"/)?.[1],canonical:html.match(/rel="canonical" href="([^"]+)"/)?.[1],ogImage:html.match(/property="og:image" content="([^"]+)"/)?.[1]};
   assert.match(metadata.title,/Sofra Art/);assert.ok(metadata.description?.length>20);assert.equal(metadata.canonical,canonicalOrigin+'/');
   assert.equal(new URL(metadata.ogImage).origin,canonicalOrigin);

@@ -56,7 +56,6 @@
   for = "/"
   [headers.values]
     Netlify-CDN-Cache-Control = "public, s-maxage=31536000, must-revalidate"
-    Link = '</images/night/hero.avif>; rel=preload; as=image; type="image/avif"; media="(min-width: 681px)", </images/night/hero-mobile.avif>; rel=preload; as=image; type="image/avif"; media="(max-width: 680px)"'
 
 [[headers]]
   for = "/404.html"
