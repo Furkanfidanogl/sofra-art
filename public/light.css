@@ -1353,7 +1353,7 @@ html[data-light] main > .brand i {color:var(--night-gold)}
   html[data-light] .hero .salute {max-width:46%}
   html[data-light] .hero-description {text-wrap:balance}
 }
-html[data-light] .hero picture img[data-fade] {pointer-events:none}
+html[data-light] .hero picture img[data-fade] {position:absolute;inset:0;z-index:1;pointer-events:none}
 html[data-light] .hero-buttons .btn-primary {box-shadow:0 2px 4px #16283a14}
 html[data-light] .hero .salute {text-wrap:balance}
 html[data-light] .spotify-player.minimized .spotify-expand {

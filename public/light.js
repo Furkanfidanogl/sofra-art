@@ -121,6 +121,7 @@ function theme() {
   if (!home) return
   const suffix = daytime ? '' : '-' + key
   const pic = $('.hero picture')
+  const painting = pic.querySelector('img:not([data-fade])')
   const previous = pic.dataset.imageTheme
   pic.dataset.imageTheme = key
   if (
@@ -129,22 +130,34 @@ function theme() {
     !matchMedia('(prefers-reduced-motion: reduce)').matches
   ) {
     pic.querySelector('img[data-fade]')?.remove()
-    const fade = pic.querySelector('img').cloneNode()
+    const fade = painting.cloneNode()
     fade.dataset.fade = ''
     fade.removeAttribute('srcset')
-    fade.src = pic.querySelector('img').currentSrc || pic.querySelector('img').src
+    fade.src = painting.currentSrc || painting.src
     fade.alt = ''
-    pic.append(fade)
-    fade
-      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380 })
-      .finished.then(() => fade.remove())
+    // A clone after <source> would switch to the new picture as well.
+    pic.prepend(fade)
+    // Keep the old painting visible while a slow connection loads the next one.
+    // Source attributes change below, so decode after the picture update.
+    queueMicrotask(async () => {
+      try {
+        await painting.decode()
+        if (fade.isConnected && pic.dataset.imageTheme === key) {
+          await fade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380 }).finished
+        }
+      } catch {
+        // A superseding selection can cancel the decode or animation.
+      } finally {
+        fade.remove()
+      }
+    })
   }
   if (previous !== key && (previous || !daytime)) {
     const base = '/images/night/hero' + suffix
     for (const source of pic.querySelectorAll('source')) {
       source.srcset = base + (source.media ? '-mobile' : '') + (source.type ? '.avif' : '.webp')
     }
-    pic.querySelector('img').src = base + '.webp'
+    painting.src = base + '.webp'
     pic.style.backgroundImage = 'url(' + base + '-tiny.webp)'
   }
   const sky = $('[data-sky]')
