@@ -1,3 +1,4 @@
+import { sender, replyAddress } from '../mail.js'
 import { getStore } from '@netlify/blobs'
 import { createHash } from 'node:crypto'
 import { totals, report, dayAt, store } from '../summary.js'
@@ -24,7 +25,7 @@ export async function sendReports(env, days, text, send = fetch, openStore = get
   if (!RESEND_API_KEY) return 0
   const settings = openStore({ name: 'sofra-private-settings', consistency: 'strong' })
   const recipients = await settings.get('weekly-recipients')
-  const from = env.REPORT_FROM || env.CUP_FROM || 'Sofra Mektupları <mektup@sofrart.tr>'
+  const from = env.REPORT_FROM || env.CUP_FROM || sender
   const addresses = (recipients || '').split(',').map(s => s.trim().toLowerCase())
   if (addresses.length !== 2 || new Set(addresses).size !== 2 ||
       addresses.some(s => !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(s))) {
@@ -41,7 +42,7 @@ export async function sendReports(env, days, text, send = fetch, openStore = get
         'Idempotency-Key': 'weekly-' + days[0] + '-' + inbox,
       },
       body: JSON.stringify({
-        from, to: [address], text,
+        from, reply_to: replyAddress, to: [address], text,
         subject: 'Sofra · ' + days[6] + ' – ' + days[0],
       }),
     })

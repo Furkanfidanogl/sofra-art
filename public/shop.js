@@ -19,7 +19,7 @@ async function poll(){
     if(!result.ok)wait=60000
     const status=result.ok?await result.json():{}
     if(status.enabled===false&&current===pending)return clear()
-    if(status.paid===true&&current===pending){
+    if((status.paid===true||status.redeemed===true)&&current===pending){
       clear()
       location.assign('/tesekkur/')
     }
@@ -31,7 +31,7 @@ async function poll(){
 }
 document.addEventListener('click',event=>{
   const a=event.target.closest('a')
-  if(a?.origin!=='https://fatihfidanogl.gumroad.com'||!/^\/l\/(ggxult|bjtnhk|fytkay)$/.test(a.pathname))return
+  if(a?.origin!=='https://fatihfidanogl.gumroad.com'||!/^\/l\/(ggxult|bjtnhk|fytkay|izrsyt)$/.test(a.pathname))return
   const id=crypto.randomUUID().replaceAll('-','')
   pending={id,at:Date.now()}
   const url=new URL(a.href)

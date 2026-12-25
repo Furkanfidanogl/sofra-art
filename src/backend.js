@@ -5,7 +5,7 @@ export const getPublicContent = (artId,catalogCursor) => callFunction('getPublic
 // comment threads continue to use the authenticated callable transport.
 export async function publishedTable(){
   const response=await fetch('https://europe-west1-sofra-512816.cloudfunctions.net/publishedTable',{
-    credentials:'omit',priority:'low',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)
+    credentials:'omit',cache:'no-store',priority:'low',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)
   });
   if(!response.ok)throw new Error('PUBLIC_TABLE_UNAVAILABLE');
   const data=await response.json();

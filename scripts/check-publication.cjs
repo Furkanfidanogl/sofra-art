@@ -20,7 +20,7 @@ function allowedFile(file){
   if(file.startsWith('scripts/'))return /\.(?:cjs|py)$/.test(file);
   if(file.startsWith('checks/')||file.startsWith('integration/'))return /\.(?:js|cjs|json)$/.test(file);
   if(['public/archive-en.js','public/page-language.js','public/pages-en.js','public/privacy-en.js','public/stories-en.js'].includes(file))return true;
-  if(['public/sofra.webmanifest','public/reading-index.js','public/night-clock.js','public/rooms.js','public/mixer.js','public/light.js','public/collection.js','public/play.js','public/metrics.js','public/clock-theme.js','netlify/summary.js','netlify/admin.js','public/shop.js','public/cup.js','netlify/functions/checkout.js','netlify/functions/daily.js','netlify/functions/unsubscribe.js','netlify/functions/cups.js','netlify/edge-functions/cover.js','netlify/functions/pulse.js','netlify/functions/weekly.js','netlify/functions/episodes.js'].includes(file))return true;
+  if(['public/sofra.webmanifest','public/reading-index.js','public/night-clock.js','public/rooms.js','public/mixer.js','public/light.js','public/collection.js','public/play.js','public/metrics.js','public/clock-theme.js','netlify/summary.js','netlify/mail.js','netlify/admin.js','public/shop.js','public/cup.js','netlify/functions/checkout.js','netlify/functions/daily.js','netlify/functions/unsubscribe.js','netlify/functions/cups.js','netlify/edge-functions/cover.js','netlify/functions/pulse.js','netlify/functions/weekly.js','netlify/functions/episodes.js'].includes(file))return true;
   if(file.startsWith('public/'))return /\.(?:html|css|svg|txt|xml|woff2|webp|avif|jpg|png|wav|m4a)$/.test(file);
   return file==='netlify/functions/.gitkeep';
 }

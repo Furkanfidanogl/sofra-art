@@ -110,3 +110,9 @@ summary{cursor:pointer;padding:12px 0}
   #life label,#life input,#life button,#letter input,#letter button {width:100%;margin-right:0}
   #letter textarea {height:260px}
 }
+
+#print-offer {max-width:540px;margin:22px auto 36px;text-align:center}
+#print-offer h2 {margin:0 0 8px}
+#print-offer p {margin:0 auto 16px;max-width:40ch;color:var(--night-ash)}
+#print-offer a {display:inline-flex;align-items:center;min-height:46px;padding:0 22px;background:var(--night-gold);color:var(--night);border-radius:30px;text-decoration:none;font:600 15px var(--night-ui)}
+#print-offer a:focus-visible {outline:2px solid var(--night-cream);outline-offset:4px}

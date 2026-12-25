@@ -257,18 +257,26 @@ function render(keepHero=false) {
 }
 
 function tableStarterHTML() {
+  if(backendEnabled()&&!remoteComments.has('table'))return '<p role="status">'+ui('Notlar yükleniyor…','Loading notes…')+'</p>';
   return '<p>'+(lang==='en'?'No reviewed notes yet.':'Henüz onaylanmış not yok.')+'</p>';
 }
 function renderTable() {
+  const preview=document.querySelector('#table-preview');
+  if(backendEnabled() && !remoteComments.has('table')){
+    preview.setAttribute('aria-busy','true');
+    preview.textContent=lang==='en'?'Loading notes…':'Notlar yükleniyor…';
+    return;
+  }
+  preview.removeAttribute('aria-busy');
   const approved = commentList('table');
-  document.querySelector('#table-preview').innerHTML = approved.length
+  preview.innerHTML = approved.length
     ? approved.slice(-6).reverse().map(c=>{
       const time=new Intl.DateTimeFormat('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'}).format(c.createdAt);
       const pressed=reactionIds.has(c.id);
       return `<article class="night-note" data-tone="${esc(c.tone)}"><p>${esc(c.text)}</p><small>${lang==='en'?'a night owl':'bir gece kuşu'} · ${time}</small>
         <button class="reaction" data-action="night-react" data-id="${esc(c.id)}" aria-pressed="${pressed}" ${pressed?'disabled':''}>♥ ${lang==='en'?'Heart':'Kalp'} <span>${c.reactions || 0}</span></button></article>`;
     }).join('')
-    : '<p>'+(lang==='en'?'No reviewed notes yet.':'Henüz onaylanmış not yok.')+'</p>';
+    : tableStarterHTML();
   const start=new Date();
   start.setHours(0,0,0,0);
   start.setDate(start.getDate()-(start.getDay()+6)%7);
@@ -1174,6 +1182,7 @@ async function loadFirstDaily(){
     message.textContent=lang==='en'?'Live notes could not be loaded.':'Canlı notlar şu an yüklenemedi.';
     retry.textContent=lang==='en'?'Try again':'Tekrar dene';
     retry.onclick=()=>{retry.disabled=true;loadFirstDaily()};
+    preview.removeAttribute('aria-busy');
     preview.replaceChildren(message,retry);
   });
 }

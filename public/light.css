@@ -521,6 +521,12 @@ html[data-light] .toy:hover {
 .cinemas {
   grid-template-columns: 1fr 1fr;
 }
+#izleme .cinemas article {
+  padding: 10px;
+  border: 1px solid color-mix(in srgb,var(--paint) 65%,var(--night-line));
+  background: color-mix(in srgb,var(--paint) 22%,var(--night-card));
+}
+#izleme .cinemas article > a { padding: 10px 6px 6px; }
 .cinemas article {
   padding: 0;
   align-items: stretch;
@@ -1090,7 +1096,9 @@ html[data-light] .shop-card img {
   mix-blend-mode: normal;
   opacity: 1;
 }
-html[data-light] .reading-card img {
+html[data-light] :is(.reading-card,.info-read) img {
+  background: linear-gradient(145deg,var(--sky),var(--night-line));
+
   filter: none;
   opacity: 1;
 }

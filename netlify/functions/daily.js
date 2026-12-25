@@ -1,3 +1,4 @@
+import { sender, replyAddress } from '../mail.js'
 import {getStore} from '@netlify/blobs'
 import {randomUUID,createHash} from 'node:crypto'
 import {readingFor} from '../../public/cup.js'
@@ -16,11 +17,10 @@ export function message(date,en,link){
   const info=en?'You joined the daily cup list at Sofra Art. These readings are just for fun.':'Bu mektubu Sofra Art’ta günlük fincan listesine katıldığın için alıyorsun. Fincan yorumları eğlence amaçlıdır.'
   const leave=en?'Unsubscribe':'Listeden ayrıl'
   const url='https://sofrart.tr/#fincan'
-  const reply='fatihfidanogl@gmail.com'
   const caption=en?'Today’s colour and time':'Günün rengi ve saati'
   return {
     subject:title+' · '+sign,
-    reply_to:reply,
+    reply_to:replyAddress,
     text:[greeting+'! '+stamp,sign,reading,caption+' — '+color+' · '+time,
       open+'\n'+url,info,leave+'\n'+link].join('\n\n'),
     html:`<!doctype html><html lang="${en?'en':'tr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title></head>
@@ -46,7 +46,7 @@ export async function deliver(store,env,now,send=fetch,pause=ms=>new Promise(r=>
   const date=new Date(now+10800000).toISOString().slice(0,10)
   const {blobs}=await store.list({prefix:'members/'})
   if(!blobs.length)return 0
-  const {RESEND_API_KEY:token,CUP_FROM:from}=env
+  const {RESEND_API_KEY:token,CUP_FROM:from=sender}=env
   if(!token||!from)throw Error('Daily cup sender is not configured')
   let sent=0
   for(const {key} of blobs){

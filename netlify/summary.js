@@ -19,6 +19,7 @@ export const events = [
   'shop',
   'toy',
   'lantern',
+  'reading','sky','gallery','cinema','table','library','games',
 ]
 export const store = () =>
   getStore({ name: 'daily-events', consistency: 'strong' })
@@ -60,5 +61,12 @@ export function report(c) {
         'Fener',
       ].map((n, i) => [n, c[events[9 + i]]]),
     ),
+    'Okuma Odası': c.reading,
+    'Gökyüzü': c.sky,
+    'Gece odaları': c.gallery,
+    'İzleme Odası': c.cinema,
+    'Gece Masası': c.table,
+    'Kütüphane': c.library,
+    'Oyuncaklar': c.games,
   }
 }

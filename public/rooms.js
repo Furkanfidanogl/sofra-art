@@ -3,7 +3,6 @@ import {start,skyPoint,cityInstant,eventAt,read,write,nightDay} from './night-cl
 let english=false
 try{english=localStorage.getItem('sofra-lang')==='en'}catch{}
 const roomText=(tr,en)=>english?en:tr
-const posterURL=''; // Only fill when the Gumroad listing is approved.
 const shopItems=[
   ['Life in Weeks','life-in-weeks','ggxult','Yaşadığın haftaları tek bir posterde gör.'],
   ['Memento Mori','memento-mori','bjtnhk','Zamanını neye ayıracağını hatırlatan bir baskı.'],
@@ -515,7 +514,9 @@ if($('#sky')){
   document.querySelectorAll('#occasion option').forEach((option,i)=>option.textContent=['The night you were born','The night we met','The night you arrived'][i])
   $('#sky button').textContent='Show my sky'
   $('#sky + p').textContent='Your choices stay on this device.'
-  $('#print-offer h2').textContent='Your night together'
+  $('#print-offer h2').textContent='The night sky poster'
+  $('#print-offer p').textContent='Choose your date and location on Gumroad to order a printable star map.'
+  $('#print-offer a').textContent='View poster · $19 ↗'
  }
  const [day,time,person]=$('#sky').querySelectorAll('input');
   day.value=localDate(new Date());
@@ -562,12 +563,7 @@ if($('#sky')){
       ctx.fillText((name?name+' · ':'')+$('#occasion').value,540,1120,990);
       ctx.font='30px sans-serif';ctx.fillText(city+'  ·  '+day.value.split('-').reverse().join('.')+'  ·  '+time.value,540,1190);
       ctx.fillStyle='#a99be0';ctx.font='24px sans-serif';ctx.fillText(roomText('SOFRA ART   /   ÖNİZLEME','SOFRA ART   /   PREVIEW'),540,1286);
-      const offer=$('#print-offer');
-      offer.hidden=false;if(!posterURL&&!offer.querySelector('.pairing'))recommend(offer,2,'gokyuzu');
-      if(posterURL && offer.querySelector('button')){
-        offer.querySelector('button').remove();
-        add(offer,'a','Posteri incele ↗').href=posterURL;
-      }
+      $('#print-offer').hidden=false;
       chart.hidden=false;msg.textContent='';chart.scrollIntoView({block:'nearest'});
     }catch{if(current===revision)msg.textContent=roomText('Harita yüklenemedi. Yeniden dene.','Could not load the map. Try again.')}
   };

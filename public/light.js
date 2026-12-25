@@ -46,7 +46,17 @@ function channel(i) {
 }
 document.addEventListener('error', e => {
   if (e.target.matches?.('.episode img')) e.target.hidden = true
+  if (e.target.matches?.('.reading-card img,.info-read img')) recoverCover(e.target)
 }, true)
+function recoverCover(img) {
+  if (img.dataset.fallback) return
+  img.dataset.fallback = 'true'
+  img.removeAttribute('srcset')
+  img.src = '/images/night/museum-moonrise.webp'
+}
+for (const img of all('.reading-card img,.info-read img')) {
+  if (img.complete && !img.naturalWidth) recoverCover(img)
+}
 function film(id) {
   return `<button class="episode" data-video="${id}" aria-label="${tr('Bölümü oynat', 'Play episode')}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><b>▶</b></button>`
 }
@@ -754,7 +764,7 @@ const checkoutKey = 'sofra:shop-visit'
 try { checkoutStarted = Number(sessionStorage.getItem(checkoutKey)) || 0 } catch {}
 function rememberShopLink(event) {
   const link = event.target.closest('a')
-  if (link?.origin !== 'https://fatihfidanogl.gumroad.com' || !/^\/l\/(ggxult|bjtnhk|fytkay)$/.test(link.pathname)) return
+  if (link?.origin !== 'https://fatihfidanogl.gumroad.com' || !/^\/l\/(ggxult|bjtnhk|fytkay|izrsyt)$/.test(link.pathname)) return
   checkoutStarted = Date.now()
   try { sessionStorage.setItem(checkoutKey, String(checkoutStarted)) } catch {}
 }

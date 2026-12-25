@@ -26,6 +26,32 @@ export function start() {
   }
   write('lastSeen', now)
   count('page')
+  // Only fixed room names leave the device. Never send search terms or URLs.
+  const route = location.pathname.split('/')[1]
+  const room = new Map([['oku','reading'],['gokyuzu','sky'],['gece','gallery']]).get(route)
+  if (room) count(room)
+  if (document.querySelector('#app')) {
+    const rooms = new Map([['izleme','cinema'],['gece-masasi','table'],['kutuphane','library'],['oyuncaklar','games'],['okuma','reading']])
+    const seen = new Set()
+    const views = new IntersectionObserver(entries => {
+      for (const {target,isIntersecting} of entries) {
+        if (!isIntersecting || document.hidden || seen.has(target.id)) continue
+        seen.add(target.id)
+        views.unobserve(target)
+        count(rooms.get(target.id))
+      }
+    },{rootMargin:'-10% 0px -10% 0px'})
+    function observeRooms(){
+      views.disconnect()
+      for(const id of rooms.keys()){
+        const section=document.getElementById(id)
+        if(section && !seen.has(id))views.observe(section)
+      }
+    }
+    queueMicrotask(observeRooms)
+    document.addEventListener('sofra-render',()=>queueMicrotask(observeRooms))
+    document.addEventListener('visibilitychange',observeRooms)
+  }
   let from = document.hidden ? 0 : now,
     lastInput = now
   function flush() {

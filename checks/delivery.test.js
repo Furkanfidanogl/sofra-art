@@ -64,3 +64,28 @@ test('only an independently verified, current sale can activate its own return',
   assert.equal(await read(now),true)
   assert.equal(await read(now+3600000),false)
 })
+
+test('sky orders use the verified buyer once and separate discounts from payments', async()=>{
+  for(const price of [0,1900]){
+    const id='a'.repeat(32),store=memory(),calls=[]
+    const endpoint='https://sofrart.tr/.netlify/functions/checkout'
+    const sale={id:'order-test',price,short_product_id:'izrsyt',offer_code:'coupon',email:'buyer@example.org',created_at:new Date(now).toISOString(),url_params:{sofra_ref:id}}
+    const send=async(url,init)=>{
+      if(url==='https://api.gumroad.com/v2/sales/order-test')return Response.json({success:true,sale})
+      assert.equal(url,'https://api.resend.com/emails')
+      calls.push(JSON.parse(init.body))
+      return Response.json({ok:true})
+    }
+    const post=()=>checkout(new Request(endpoint,{method:'POST',body:new URLSearchParams({sale_id:sale.id,'url_params[sofra_ref]':id,email:'wrong@example.org'})}),store,'fixture',send,now,{RESEND_API_KEY:'fixture'})
+    await post()
+    await post()
+    assert.equal(calls.length,1)
+    assert.deepEqual(calls[0].to,[sale.email])
+    assert.match(calls[0].from,/mektup@sofrart\.tr/)
+    assert.match(calls[0].reply_to,/@gmail\.com$/)
+    assert.match(calls[0].subject,/O Gecenin Gökyüzü/)
+    const read=async t=>(await checkout(new Request(endpoint+'?id='+id),store,'fixture',send,t)).json()
+    assert.deepEqual(await read(now),price?{paid:true}:{paid:false,redeemed:true})
+    assert.deepEqual(await read(now+3600000),{paid:false})
+  }
+})
