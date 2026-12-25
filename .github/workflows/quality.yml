@@ -54,6 +54,16 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/audit" --no-audit --no-fund lighthouse@13.9.1
           fc-cache
+      - name: Stage the runner's Chrome binary on local disk
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=$(dirname "$(readlink -f "$(command -v google-chrome)")")
+          test -x "$root/chrome"
+          cp -a --no-preserve=ownership "$root" "$RUNNER_TEMP/chrome-local"
+          cmp "$root/chrome" "$RUNNER_TEMP/chrome-local/chrome"
+          "$RUNNER_TEMP/chrome-local/google-chrome" --version
+          echo "CHROME_PATH=$RUNNER_TEMP/chrome-local/google-chrome" >> "$GITHUB_ENV"
       - name: Measure the public homepage from a fresh browser
         shell: bash
         run: |
