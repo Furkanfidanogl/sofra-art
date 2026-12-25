@@ -1196,7 +1196,21 @@ function watchGallery(){
   galleryObserver.disconnect();
   if(!museum.length)galleryObserver.observe(document.querySelector('#kutuphane'));
 }
+// Lay out a section at a time between interactions, before a fast swipe
+// could force an entire offscreen gallery into one frame.
+async function prepareSections(){
+  if(!matchMedia('(max-width:479px)').matches || !CSS.supports('content-visibility','auto'))return;
+  for(const section of document.querySelectorAll('#anasayfa > .night-block:not(#bu-gece)')){
+    if('requestIdleCallback' in window)await new Promise(resolve=>requestIdleCallback(resolve));
+    await afterScroll();
+    if(!section.isConnected)return;
+    section.classList.add('layout-ready');
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+  }
+}
 watchGallery();
+prepareSections();
+document.addEventListener('sofra-render',prepareSections);
 document.addEventListener('sofra-render',watchGallery);
 loadFirstDaily();
 
