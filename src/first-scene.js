@@ -15,20 +15,20 @@
   // Apply the full cascade together, including sheets already in the cache.
   // Keep the inline fallback if either request fails.
   function applyStyles() {
-    if (!styles.every(link => link.sheet)) return
+    if (document.readyState === 'loading' || !styles.every(link => link.sheet)) return
     for (const link of styles) link.media = 'all'
-    const clearInline = () => document.querySelectorAll(
+    document.querySelectorAll(
       'style[data-light-css],style[data-home-css],style[data-sections-css]'
     ).forEach(el => el.remove())
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', clearInline, { once: true })
-    } else clearInline()
   }
   if (styles.length) {
     for (const link of styles) {
       if (!link.sheet) link.addEventListener('load', applyStyles, { once: true })
     }
-    applyStyles()
+    // Swap and remove the fallback in one pass once the last inline style exists.
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', applyStyles, { once: true })
+    } else applyStyles()
   }
   script.remove()
 })()

@@ -1380,3 +1380,20 @@ html[data-light] .dock svg {color:var(--night-gold)}
   html[data-light] .episode b {transition:transform .2s}
   html[data-light] .episode:hover b {transform:scale(1.08)}
 }
+
+/* Reserve the narrow, single-column sections while offscreen. Use measured
+   heights after the first visit. Resolve fragment destinations at full size. */
+@media screen and (max-width: 479px) {
+  #oyuncaklar { --section-height: 570px; }
+  #gece-masasi { --section-height: 975px; }
+  #kesfet { --section-height: 470px; }
+  #kutuphane { --section-height: calc(2160px + 350vw); }
+  #okuma { --section-height: 1600px; }
+  #izleme { --section-height: calc(240px + 110vw); }
+  #dukkan { --section-height: 1460px; }
+  #anasayfa:not(:has(:target)) > .night-block:not(#bu-gece) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--section-height, 600px);
+    overflow-clip-margin: 32px;
+  }
+}
