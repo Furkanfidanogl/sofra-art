@@ -54,18 +54,6 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/audit" --no-audit --no-fund lighthouse@13.9.1
           fc-cache
-      - name: Record browser startup separately on the new runner
-        shell: bash
-        run: |
-          set -euo pipefail
-          # No website or network warmup. Lighthouse creates its own fresh profile on each run.
-          profile=$(mktemp -d "$RUNNER_TEMP/chrome-probe.XXXXXX")
-          start=$(date +%s%3N)
-          google-chrome --headless --no-first-run --disable-background-networking \
-            --user-data-dir="$profile" --dump-dom about:blank > "$RUNNER_TEMP/blank.html"
-          grep -q '<body></body>' "$RUNNER_TEMP/blank.html"
-          echo "Chrome startup on about:blank (isolated profile): $(( $(date +%s%3N) - start )) ms" >> "$GITHUB_STEP_SUMMARY"
-          echo >> "$GITHUB_STEP_SUMMARY"
       - name: Measure the public homepage from a fresh browser
         shell: bash
         run: |
@@ -79,12 +67,26 @@ jobs:
               "$RUNNER_TEMP/audit/node_modules/.bin/lighthouse" https://sofrart.tr/ "${flags[@]}" \
                 --only-categories=performance,accessibility,seo \
                 --chrome-flags="--headless --no-first-run --mute-audio" \
-                --output=json --output-path="$RUNNER_TEMP/result.json" --quiet
+                --save-assets --output=json --output-path="$RUNNER_TEMP/result.json" --quiet
               node - "$RUNNER_TEMP/result.json" "$mode" "$run" <<'JS' | tee -a "$GITHUB_STEP_SUMMARY"
           const [, , file, profile, run] = process.argv
           const {categories, audits, finalDisplayedUrl} = require(file)
           if (finalDisplayedUrl !== 'https://sofrart.tr/') throw Error('Unexpected homepage')
           console.error('Runner benchmark', require(file).environment.benchmarkIndex)
+          // Keep raw traces on the ephemeral runner. Log only timing and event types.
+          const events = require(file.replace(/\.json$/, '-0.trace.json')).traceEvents
+          const nav = events.find(e => e.name === 'navigationStart' && e.args.data?.documentLoaderURL === finalDisplayedUrl)
+          if (nav) {
+            const main = events.filter(e => e.tid === nav.tid && e.pid === nav.pid && e.ts >= nav.ts)
+            const busy = main.filter(e => e.name === 'RunTask' && e.dur > 8000).sort((a,b) => b.dur-a.dur)
+            for (const task of busy.slice(0,5)) {
+              const costly = main.filter(e => e.ts >= task.ts && e.ts < task.ts+task.dur &&
+                /^(Layout|UpdateLayoutTree|EvaluateScript|EvaluateModule|ParseHTML|Paint|v8.compile|FunctionCall|RunMicrotasks)$/.test(e.name)
+              ).sort((a,b) => b.dur-a.dur)[0]
+              console.error('Main thread wall/cpu ms', Math.round(task.dur/1000),
+                task.tdur == null ? 'n/a' : Math.round(task.tdur/1000), costly?.name ?? 'other')
+            }
+          }
           const tasks = audits['long-tasks']?.details?.items ?? []
           console.error('Longest tasks (ms)', tasks.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(t=>[t.url?.split('?')[0],Math.round(t.duration)]))
           const scores = ['performance','accessibility','seo'].map(name => Math.round(100 * categories[name].score))
