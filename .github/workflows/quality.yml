@@ -54,6 +54,18 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/audit" --no-audit --no-fund lighthouse@13.9.1
           fc-cache
+      - name: Record browser startup separately on the new runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          # No website or network warmup. Lighthouse creates its own fresh profile on each run.
+          profile=$(mktemp -d "$RUNNER_TEMP/chrome-probe.XXXXXX")
+          start=$(date +%s%3N)
+          google-chrome --headless --no-first-run --disable-background-networking \
+            --user-data-dir="$profile" --dump-dom about:blank > "$RUNNER_TEMP/blank.html"
+          grep -q '<body></body>' "$RUNNER_TEMP/blank.html"
+          echo "Chrome startup on about:blank (isolated profile): $(( $(date +%s%3N) - start )) ms" >> "$GITHUB_STEP_SUMMARY"
+          echo >> "$GITHUB_STEP_SUMMARY"
       - name: Measure the public homepage from a fresh browser
         shell: bash
         run: |
@@ -72,6 +84,7 @@ jobs:
           const [, , file, profile, run] = process.argv
           const {categories, audits, finalDisplayedUrl} = require(file)
           if (finalDisplayedUrl !== 'https://sofrart.tr/') throw Error('Unexpected homepage')
+          console.error('Runner benchmark', require(file).environment.benchmarkIndex)
           const tasks = audits['long-tasks']?.details?.items ?? []
           console.error('Longest tasks (ms)', tasks.slice().sort((a,b)=>b.duration-a.duration).slice(0,4).map(t=>[t.url?.split('?')[0],Math.round(t.duration)]))
           const scores = ['performance','accessibility','seo'].map(name => Math.round(100 * categories[name].score))

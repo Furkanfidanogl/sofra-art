@@ -117,7 +117,7 @@ export default defineConfig(({mode})=>{
       const later=[];
       if(!home)throw new Error('Missing home stylesheet');
       const links=['/light.css','/'+home].map(href=>
-        `<link rel="stylesheet" media="print" data-full-style href="${href}">`).join('');
+        `<link rel="stylesheet" media="print" fetchpriority="low" data-full-style href="${href}">`).join('');
       return page.replace(/<style data-(light|home)-css>([\s\S]*?)<\/style>/g,
         (_,name,css)=>{
           const [first,rest]=splitStyles(css,shellTokensAll,cover);

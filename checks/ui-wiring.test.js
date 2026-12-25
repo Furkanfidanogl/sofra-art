@@ -93,3 +93,33 @@ test('reload resets section hashes to clean main URL and scrolls to top while pr
   vm.runInNewContext(fn+';resetInitialPosition()',s3);
   assert.deepEqual(replaced,['/']);
 });
+
+test('Mobile startup defers the initial gallery once and respects existing cards and deep links',()=>{
+  const code=section('function prepareGallery()', 'function renderGallery()')+'prepareGallery()';
+  for(const scenario of ['first','populated','replaced','fragment','desktop','unsupported']){
+    let pending, renders=0;
+    const grid={isConnected:true,firstElementChild:null};
+    const context={
+      document:{querySelector:selector=>{assert.equal(selector,'#gallery');return grid}},
+      location:{hash:scenario==='fragment'?'#okuma':''},
+      matchMedia:()=>({matches:scenario!=='desktop'}),
+      renderGallery:()=>{renders++},
+      requestIdleCallback:scenario==='unsupported'?undefined:(callback,options)=>{
+        assert.ok(options.timeout>0 && options.timeout<=350);
+        pending=callback;
+      },
+    };
+    context.window=context;
+    vm.runInNewContext(code,context);
+    if(['fragment','desktop','unsupported'].includes(scenario)){
+      assert.equal(renders,1);
+      assert.equal(pending,undefined);
+      continue;
+    }
+    assert.equal(renders,0);
+    if(scenario==='populated')grid.firstElementChild={};
+    if(scenario==='replaced')grid.isConnected=false;
+    pending();
+    assert.equal(renders,scenario==='first'?1:0);
+  }
+});

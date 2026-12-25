@@ -252,7 +252,7 @@ function render(keepHero=false) {
   if(oldTone)for(const radio of document.querySelectorAll('.tones input'))radio.checked=radio.value===oldTone;
   if(input){input.value=pendingNightDraft;document.querySelector('#night-count').textContent=`${input.value.length} / 160`;document.querySelector('.night-form-status').textContent=nightStatus;}
   syncAmbience();
-  renderTable(); renderGallery();imageLoading.refresh();
+  renderTable();prepareGallery();imageLoading.refresh();
   document.dispatchEvent(new Event('sofra-render'));
 }
 
@@ -296,6 +296,18 @@ const galleryImages = new IntersectionObserver(entries => {
   }
 },{rootMargin:'950px 0px'});
 document.addEventListener('lightchange',()=>{if(document.querySelector('#gallery'))renderGallery()});
+// Keep deep links synchronous. On a narrow first screen the six cards are
+// several screens away. A filter, feed update or re-render can get here first.
+function prepareGallery() {
+  const grid=document.querySelector('#gallery');
+  if(location.hash || !matchMedia('(max-width:479px)').matches || !window.requestIdleCallback){
+    renderGallery();
+    return;
+  }
+  requestIdleCallback(()=>{
+    if(grid.isConnected && !grid.firstElementChild)renderGallery();
+  },{timeout:350});
+}
 function renderGallery() {
   const tx=t(lang);
   const matching = catalog.concat(museum).filter(a => (currentMood==='all' || a.mood===currentMood || ({longing:['museum-temeraire','museum-moonrise','museum-sisters'],courage:['wanderer','museum-wave','museum-lark']})[currentMood]?.includes(a.id)) && (!savedOnly || demo.saved.includes(a.id)));
@@ -1162,7 +1174,7 @@ const shellButtons=document.querySelectorAll('#app [data-shell-button]');
 if(shellButtons.length && lang==='tr' && !visits.length && !pendingNightDraft && backendEnabled() && new Date().getHours()!==0){
   for(const button of shellButtons){button.disabled=false;button.removeAttribute('data-shell-button')}
   document.querySelector('a.hero-date').textContent=todayDate()+' · Gece No. '+nightNumber(displayedDay);
-  syncAccountUI();syncAmbience();renderTable();renderGallery();imageLoading.refresh();
+  syncAccountUI();syncAmbience();renderTable();prepareGallery();imageLoading.refresh();
   document.dispatchEvent(new Event('sofra-render'));
 }else render(lang==='tr');
 renderPlayer();handleHash();
@@ -1200,7 +1212,7 @@ function watchGallery(){
 // could force an entire offscreen gallery into one frame.
 async function prepareSections(){
   if(!matchMedia('(max-width:479px)').matches || !CSS.supports('content-visibility','auto'))return;
-  for(const section of document.querySelectorAll('#anasayfa > .night-block:not(#bu-gece)')){
+  for(const section of document.querySelectorAll('#gece-masasi, #kesfet, #kutuphane, #okuma, #dukkan')){
     if('requestIdleCallback' in window)await new Promise(resolve=>requestIdleCallback(resolve));
     await afterScroll();
     if(!section.isConnected)return;
