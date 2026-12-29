@@ -9,33 +9,30 @@ const dist = path.resolve(__dirname, '../dist')
 const origin = 'http://127.0.0.1'
 
 async function checkLateStyles(page) {
-  // Revisit with the same language and theme. Both stylesheets can arrive after the scripts.
-  let release
-  const pending = new Promise(resolve => { release = resolve })
-  await page.route(/\/(?:light|assets\/index-[^/]+)\.css$/, async route => {
-    await pending
-    await route.fallback()
-  })
-  const geometry = () => page.evaluate(() =>
-    ['.hero-buttons', '.light-picker', '.dock', '.spotify-player', '#bu-gece'].map(selector => {
+  // Start both requests after the first measurement. Holding them in flight also
+  // blocks font readiness in Firefox and WebKit.
+  const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
+  await page.route(origin+'/', route => route.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: html.replaceAll('data-full-style href=', 'data-full-style data-test-href=')
+  }), {times:1})
+  const geometry = () => page.evaluate(async () => {
+    await document.fonts.ready
+    return ['.hero-buttons', '.light-picker', '.dock', '.spotify-player', '#bu-gece'].map(selector => {
       const el = document.querySelector(selector)
       const {x, y, width, height} = el.getBoundingClientRect()
       return [getComputedStyle(el).position, ...[x, y, width, height].map(Math.round)]
-    }))
-  let before
-  try {
-    await page.goto(origin, {waitUntil:'domcontentloaded'})
-    await page.waitForSelector('.hero-quiet-note')
-    await page.waitForSelector('.dock')
-    // WebKit's fonts.ready also waits for the sheets intentionally held here.
-    await page.waitForFunction(() => document.fonts.status === 'loaded')
-    assert.equal(await page.locator('link[data-full-style][media=print]').count(), 2)
-    before = await geometry()
-    assert.equal(before[2][0], 'fixed', 'The bottom menu must start in the viewport')
-    assert.equal(before[3][0], 'fixed', 'The player must start in the viewport')
-  } finally {
-    release()
-  }
+    })
+  })
+  await page.goto(origin)
+  await page.waitForSelector('.hero-quiet-note')
+  await page.waitForSelector('.dock')
+  const sheets = page.locator('link[data-full-style][data-test-href][media=print]')
+  assert.equal(await sheets.count(), 2)
+  const before = await geometry()
+  assert.equal(before[2][0], 'fixed', 'The bottom menu must start in the viewport')
+  assert.equal(before[3][0], 'fixed', 'The player must start in the viewport')
+  await sheets.evaluateAll(links => links.forEach(link => { link.href = link.dataset.testHref }))
   await page.waitForFunction(() => document.querySelectorAll('link[data-full-style][media=all]').length === 2)
   assert.deepEqual(await geometry(), before, 'Late styles must not move the mobile controls')
 }
