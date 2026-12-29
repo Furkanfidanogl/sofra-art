@@ -359,24 +359,26 @@ function shell() {
     const holder = original.parentElement
     const slot = [...holder.children].indexOf(original)
     holder.style.position = 'relative'
-    const positionCat=()=>{
+    let pending = false
+    const positionCat = () => {
+      pending = false
+      if (!holder.isConnected) return resize.disconnect()
       // Daily cards can be replaced after the public feed arrives.
       const place = holder.children[slot]
       if (!place || place === cat) return
-      cat.style.top = place.offsetTop + 8 + 'px'
-      cat.style.left = place.offsetLeft + place.offsetWidth - 45 + 'px'
+      const top = place.offsetTop + 8, left = place.offsetLeft + place.offsetWidth - 45
+      cat.style.top = top + 'px'
+      cat.style.left = left + 'px'
       cat.style.visibility = 'visible'
     }
-    const resize = new ResizeObserver(() => {
-      if (!holder.isConnected) resize.disconnect()
-      else positionCat()
-    })
-    resize.observe(holder)
-    // Re-observe after card replacement so layout reads wait until sizing is done.
+    // Coalesce feed and size changes, and keep layout work out of resize delivery.
     cat.reposition = () => {
-      resize.unobserve(holder)
-      resize.observe(holder)
+      if (pending) return
+      pending = true
+      requestAnimationFrame(positionCat)
     }
+    const resize = new ResizeObserver(cat.reposition)
+    resize.observe(holder)
     cat.style.right = 'auto'
     holder.append(cat)
     cat.onclick = () => {
