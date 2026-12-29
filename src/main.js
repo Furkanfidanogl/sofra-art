@@ -120,6 +120,28 @@ function getDaily() {
 function getArt(id) { return catalog.find(a => a.id === id) || museum.find(a=>a.id===id) || catalog[0] || {id:'',title:'Bugünün seçkisi hazırlanıyor',image:'/images/moon-terrace.webp',alt:'Sofra için özgün ay terası',credit:'Sofra Art',question:defaultQuestion}; }
 function persist() { if (!saveDemo(browserStorage, demo)) toast(ui('Tarayıcı kaydı kullanılamıyor; değişiklikler bu oturumda kalacak.','Browser storage is unavailable. Changes will last only for this session.')); }
 function commentList(id) { return backendEnabled()?(remoteComments.get(id)||[]):demo.comments.filter(c => c.artId === id && c.status === 'approved'); }
+function rememberReadingPosition(){
+  if(window.scrollY<=0)return;
+  const marker=[...document.querySelectorAll('#anasayfa > section[id], .site-footer')]
+    .reverse().find(el=>el.getBoundingClientRect().top<=Math.min(160,innerHeight/3));
+  if(!marker)return;
+  const top=marker.getBoundingClientRect().top;
+  return ()=>{
+    let target=marker;
+    if(!marker.isConnected){
+      target=marker.id ? document.getElementById(marker.id) : document.querySelector('.site-footer');
+      if(!target)return;
+      // A language or date change rebuilds the page, including the deferred gallery.
+      for(const section of document.querySelectorAll('#anasayfa > section[id]')){
+        if(section.id==='kutuphane' && !document.querySelector('#gallery').firstElementChild)renderGallery();
+        section.classList.add('layout-ready');
+        if(section===target)break;
+      }
+    }
+    const offset=target.getBoundingClientRect().top-top;
+    if(Math.abs(offset)>=0.5)window.scrollBy({top:offset,behavior:'instant'});
+  };
+}
 async function refreshPublic(id,updateDaily=false,read=getPublicContent) {
   if(!backendEnabled())return;
   const ticket=updateDaily?++publicRequest:null;
@@ -127,6 +149,9 @@ async function refreshPublic(id,updateDaily=false,read=getPublicContent) {
   if(updateDaily)await afterScroll();
   if(updateDaily && ticket!==publicRequest)return;
   if(!updateDaily && id==='table' && (value.tableKey || 'legacy')!==tableKey)return;
+  // Capture only after the request and scroll have settled. Older Safari leaves
+  // the viewport behind when the board above a reader fills with late notes.
+  const restore=updateDaily && !CSS.supports('overflow-anchor','auto') ? rememberReadingPosition() : null;
   if(id==='table')weeklyNote=value.weeklyNote||null;
   remoteComments.set(id,value.comments);
   remotePending=remotePending.filter(c=>c.artId!==id || !value.comments.some(approved=>approved.id===c.id));
@@ -161,6 +186,7 @@ async function refreshPublic(id,updateDaily=false,read=getPublicContent) {
     clearTimeout(midnightTimer);
     if(value.serverTime){const next=Date.parse(value.serverDate+'T00:00:00+03:00')+86400000;midnightTimer=setTimeout(()=>refreshPublic('table',true,publishedTable).catch(()=>{}),Math.max(1000,next-value.serverTime+100));}
   } else if(id==='table')renderTable();
+  restore?.();
   if(currentCommentId===id && document.querySelector('#detail-dialog[open]') && (id!=='table' || document.querySelector('[data-form="comment"]')?.dataset.tableKey===(value.tableKey || 'legacy'))) {
     const list=document.querySelector('#detail-dialog .approved-comments');
     if(list)list.innerHTML=commentList(id).map(previewComment).join('')||(id==='table'?tableStarterHTML(3):emptyArtworkComments());
@@ -935,24 +961,13 @@ document.addEventListener('click',async e=>{
   if(action==='lang'){
     const focused=document.activeElement===b;
     const y=window.scrollY;
-    // Translated sections have different heights. Keep the reader on the same
-    // section even when a new gallery would normally be built on an idle frame.
-    const marker=y>0 && [...document.querySelectorAll('#anasayfa > section[id], .site-footer')]
-      .reverse().find(el=>el.getBoundingClientRect().top<=Math.min(160,innerHeight/3));
-    const top=marker && marker.getBoundingClientRect().top;
+    const restore=rememberReadingPosition();
     lang=lang==='tr'?'en':'tr';
     saveLang(browserStorage,lang);
     render();renderPlayer();syncAccountUI();
     if(focused)document.querySelector('.lang-toggle')?.focus({preventScroll:true});
-    const target=marker && (marker.id ? document.getElementById(marker.id) : document.querySelector('.site-footer'));
-    if(target){
-      for(const section of document.querySelectorAll('#anasayfa > section[id]')){
-        if(section.id==='kutuphane' && !document.querySelector('#gallery').firstElementChild)renderGallery();
-        section.classList.add('layout-ready');
-        if(section===target)break;
-      }
-      window.scrollBy({top:target.getBoundingClientRect().top-top,behavior:'instant'});
-    }else window.scrollTo({top:y,behavior:'instant'});
+    if(restore)restore();
+    else window.scrollTo({top:y,behavior:'instant'});
     return;
   }
   if(action==='share-quote'){

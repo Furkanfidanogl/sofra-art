@@ -68,6 +68,28 @@ test('artwork hash navigation closes the modal on Back and invalidates an in-fli
   assert.equal(replaced,'/');assert.equal(scrolled[0]?.top,0);assert.equal(scrolled[0]?.behavior,'smooth');
 });
 
+test('late notes preserve the settled section without double scrolling native anchors',async()=>{
+  const feed=section('function rememberReadingPosition(', 'const feedback=createFeedback(');
+  for(const [native,scrollY,growth,expected] of [
+    [false,3881,253,[253]], [false,4134,-253,[-253]], [false,0,253,[]], [true,3881,253,[]]
+  ]){
+    let top=1000;
+    const changes=[];
+    const gallery={isConnected:true,getBoundingClientRect:()=>({top})};
+    const sandbox={
+      window:{scrollY,scrollBy:move=>{assert.equal(move.behavior,'instant');changes.push(move.top)}},
+      innerHeight:549,document:{querySelectorAll:()=>[gallery]},CSS:{supports:()=>native},
+      backendEnabled:()=>true,afterScroll:async()=>{top=68},renderTable:()=>{top+=growth},
+      publicRequest:0,remoteComments:new Map(),remotePending:[],tableKey:'legacy',
+      displayedDay:'today',catalog:[],artworks:[],remoteDaily:null,
+      midnightTimer:null,clearTimeout,currentCommentId:null
+    };
+    vm.runInNewContext(feed,sandbox);
+    await sandbox.refreshPublic('table',true,async()=>({comments:[],daily:null,serverDate:'today'}));
+    assert.deepEqual(changes,expected);
+  }
+});
+
 test('reload resets section hashes to clean main URL and scrolls to top while preserving artwork shares',()=>{
   let replaced=[],scrolled=[];
   const makeSandbox=(hash,navType)=>({
