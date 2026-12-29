@@ -1,6 +1,7 @@
 // Run the built site in a fresh browser, with no production traffic or account data.
 // Usage: node scripts/check-browser.cjs firefox (see the quality workflow).
 const assert = require('node:assert/strict')
+const {setTimeout: delay} = require('node:timers/promises')
 const fs = require('node:fs')
 const path = require('node:path')
 const playwright = require('playwright')
@@ -129,12 +130,18 @@ async function check(browser, width, language, javaScriptEnabled = true) {
       assert.ok(await reading.isVisible(), 'Section links must work without the menu script')
       await reading.press('Enter')
       await page.waitForURL(origin + '/#okuma')
-      // Fragment navigation can commit the URL a frame before the viewport moves.
-      await page.waitForFunction(() => {
-        const title = document.querySelector('#okuma h2').getBoundingClientRect()
-        return document.querySelector('.site-header').getBoundingClientRect().bottom <= 0 &&
-          title.top >= 0 && title.bottom <= innerHeight
-      })
+      // Fragment navigation can commit the URL before the viewport moves. Poll from
+      // Node so the no-script check doesn't need animation callbacks in the page.
+      const header = page.locator('.site-header')
+      const heading = page.locator('#okuma h2')
+      const deadline = Date.now() + 5000
+      for (;;) {
+        const [bar, title] = await Promise.all([header.boundingBox(), heading.boundingBox()])
+        if (bar && title && bar.y + bar.height <= 0 && title.y >= 0 &&
+            title.y + title.height <= page.viewportSize().height) break
+        assert.ok(Date.now() < deadline, 'Reading room navigation: ' + JSON.stringify({width, bar, title}))
+        await delay(50)
+      }
       assert.equal(await page.locator('#okuma .reading-card img').count(), 3)
       return
     }
