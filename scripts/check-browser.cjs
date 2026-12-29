@@ -87,6 +87,16 @@ async function checkFirstClock(page) {
     assert.equal(await door.isVisible(), open, 'The midnight room must use local time on first paint')
     assert.ok(await door.isDisabled(), 'The shell stays inert until its actions are ready')
   }
+  // Recreate the parser boundary after </nav>, with no account controls yet.
+  const shift = await page.locator('#primary-nav').evaluate(nav => {
+    const controls = nav.nextElementSibling
+    const left = nav.getBoundingClientRect().left
+    controls.remove()
+    const delta = nav.getBoundingClientRect().left - left
+    nav.after(controls)
+    return Math.abs(delta)
+  })
+  assert.ok(shift <= 1, 'Late header controls moved navigation by ' + shift + 'px')
 }
 
 async function check(browser, width, language, javaScriptEnabled = true) {

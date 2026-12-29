@@ -1355,7 +1355,12 @@ html[data-light] main > .brand i {color:var(--night-gold)}
   html[data-light] .hero h1 {max-width:48%}
   html[data-light] .header-actions .streak {min-width:88px}
   html[data-light] .header-actions .login-button {min-width:110px}
-  html[data-light] .header-inner > .brand {min-width:94px}
+  /* Reserve the logo, five links and controls even if the HTML stream pauses between them. */
+  html[data-light] .header-inner {
+    display:grid;
+    grid-template-columns:94px minmax(362px,auto) minmax(460px,auto);
+  }
+  html[data-light] .header-actions {grid-column:3;justify-self:end}
   html[data-light] .site-header .nav a {font-size:13px}
   html[data-light] .hero .salute {max-width:46%}
   html[data-light] .hero-description {text-wrap:balance}
