@@ -43,13 +43,30 @@ async function read(url){return fetch(new URL(url,origin),{signal:AbortSignal.ti
   const sheets=[...html.matchAll(/data-full-style href="([^"]+)"/g)].map(match=>match[1]);
   assert.equal(sheets.length,2,'Missing interactive stylesheets');
   assert.ok(sheets.every(file=>built.includes('data-full-style href="'+file+'"')),'Unexpected stylesheet');
-  const assets=[entry,...sheets,'/home-clock.js','/shop.js','/cup.js','/light.js','/metrics.js','/play.js','/clock-theme.js'];
+  const assets=[entry,...sheets,'/home-clock.js','/shop.js','/cup.js','/light.js','/metrics.js','/play.js','/clock-theme.js',
+    '/night-clock.js','/rooms.js','/page-language.js','/pages-en.js','/archive-en.js','/stories-en.js','/privacy-en.js','/reading-room.css'];
   const matches=await Promise.all(assets.map(async url=>{
     const response=await read(url);assert.equal(response.status,200);const actual=Buffer.from(await response.arrayBuffer());const expected=fs.readFileSync(path.join(root,'dist',url));assert.equal(sha(actual),sha(expected),`Build differs: ${url}`);return{url,matchesBuild:true,immutable:response.headers.get('cache-control')?.includes('immutable')===true};
   }));
-  const routes=await Promise.all([...['/gece/','/gokyuzu/','/oku/gece-treni/','/oku/gece-uc/','/duvar/','/mektup/','/en-uzun-gece/','/karakter/','/hayat/','/ses/','/defter/','/sofra.webmanifest',...Array.from({length:16},(_,i)=>'/gece/'+String(i+1).padStart(3,'0')+'/')].map(url=>[url,200]),['/gizlilik/',200],['/oku/',200],['/hakkinda/',200],['/iletisim/',200],['/reading-index.js',200],['/night.css',200],['/oku/yavaslamak-da-bir-yere-varmaktir/',200],['/oku/bir-resmi-anlamak-zorunda-miyiz/',200],['/oku/kucuk-seylerin-tarafini-tutmak/',200],['/reading-room.css',200],['/reading-room.js',200],['/sitemap.xml',200],['/favicon.svg',200],['/fonts/fonts.css',200],['/sofra-release-missing-page',404]].map(async([url,status])=>{
+  const sitemap=fs.readFileSync(path.join(root,'dist/sitemap.xml'),'utf8');
+  const pages=new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,url])=>{
+    const parsed=new URL(url);
+    assert.equal(parsed.origin,canonicalOrigin,'Unexpected sitemap origin');
+    return parsed.pathname;
+  }));
+  assert.ok(pages.has('/') && pages.has('/oku/') && pages.has('/gizlilik/'),'Missing public pages');
+  const expectedRoutes=[...pages].filter(url=>url!=='/'); // Home was verified above.
+  expectedRoutes.push('/sofra.webmanifest','/reading-index.js','/night.css','/reading-room.js',
+    '/sitemap.xml','/favicon.svg','/fonts/fonts.css','/sofra-release-missing-page');
+  const routes=await Promise.all(expectedRoutes.map(async url=>{
+    const status=url==='/sofra-release-missing-page'?404:200;
     const response=await read(url);assert.equal(response.status,status,`Wrong route status: ${url}`);
     const body=await response.text();
+    if(pages.has(url)){
+      assert.ok(body.includes(`rel="canonical" href="${canonicalOrigin}${url}"`),`Wrong canonical: ${url}`);
+      assert.doesNotMatch(response.headers.get('x-robots-tag')||'',/noindex/i,`Unexpected noindex: ${url}`);
+    }
+    if(url==='/sitemap.xml')assert.equal(sha(body),sha(sitemap),'Published sitemap differs from this release');
     if(url==='/gizlilik/'){assert.equal(body.includes('fatihfidanogl@gmail.com'),true);assert.equal(body.includes('BreadcrumbList'),true);}
     if(url.startsWith('/oku/')&&url!=='/oku/'){assert.equal(body.includes('"@type":"Article"'),true,`Missing Article JSON-LD on ${url}`);assert.equal(body.includes('BreadcrumbList'),true);}
     if(url==='/sitemap.xml'){assert.equal(body.includes(`${canonicalOrigin}/`),true);assert.equal(body.includes(`${canonicalOrigin}/oku/yavaslamak-da-bir-yere-varmaktir/`),true);}

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { getStore } from '@netlify/blobs'
+import { validCupAddress } from '../mail.js'
 import { isAdmin } from '../admin.js'
 
 export const config = {rateLimit:{windowLimit: 15, windowSize: 60, aggregateBy: ['ip']}}
@@ -25,9 +26,8 @@ export async function handleCups(req, getList = subscribers, authorized = isAdmi
   if (raw.length > 1024) return reply({},413)
   const body = new URLSearchParams(raw)
   const email = (body.get('email') || '').trim().toLowerCase()
-  if (body.get('website') || body.get('consent') !== 'daily-cup-v1' ||
-    body.getAll('email').length !== 1 || email.length > 254 || email.includes('..') ||
-    !/^[a-z0-9_+%-][a-z0-9._+%-]{0,63}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(email))
+  if (body.get('website') || body.getAll('consent').length !== 1 || body.get('consent') !== 'daily-cup-v1' ||
+    body.getAll('email').length !== 1 || !validCupAddress(email))
     return reply({saved:false},400)
   const key = 'members/'+createHash('sha256').update(email).digest('hex')
   const list = getList()

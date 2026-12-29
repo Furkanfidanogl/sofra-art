@@ -64,7 +64,13 @@ function update(){
   if(theme!=='midnight')document.querySelector('#midnight[open]')?.close();
   const log=visit(read('visits',{}),nightDay(now));
   if(log.day!==read('visits',{}).day)write('visits',log);
-  for(const el of document.querySelectorAll('[data-streak]'))el.textContent=log.count;
+  for(const el of document.querySelectorAll('[data-streak]')){
+    el.textContent=log.count;
+    const link=el.closest('a.streak');
+    if(link)link.setAttribute('aria-label',en
+      ? `Night journal · ${log.count} ${log.count===1?'night':'nights'}`
+      : `Gece Defterim · ${log.count} gece`);
+  }
 }
 if(typeof document!=='undefined'){
   if(!document.querySelector('#app')){
@@ -120,6 +126,7 @@ if(typeof document!=='undefined'){
     const works=[['starry','Yıldızlı Gece'],['moonrise','Deniz Üzerinde Ay Doğuşu'],['monk','Deniz Kenarında Keşiş']];
     const [id,title]=works[i%works.length];
     const english=document.documentElement.lang==='en';
+    room.setAttribute('aria-label',english?'Midnight room':'Gece yarısı odası');
     if(english)room.querySelector('button').textContent='Close room ×';
     image.src='/images/night/museum-'+id+'.webp';
     image.alt=english?['The Starry Night','Moonrise over the Sea','The Monk by the Sea'][i%3]:title;
@@ -144,6 +151,7 @@ function slowLook(source){
   const modal=document.createElement('dialog');
   modal.id='slow-look';
   const en=document.documentElement.lang==='en';
+  modal.setAttribute('aria-label',en?'Look slowly':'Yavaş bakış');
   const image=new Image();
   image.src=source.currentSrc||source.src;image.alt=source.alt;
   const close=document.createElement('button'),zoom=document.createElement('button');

@@ -749,7 +749,8 @@ html.candle-mode .light-pause-window {
 .pin-btn-light:hover { background: rgba(23, 22, 19, 0.06); }
 
 .quote-card-note {
-  font-size: 11px;
+  font-size: 14px;
+  line-height: 1.5;
   color: #6b6456;
 }
 

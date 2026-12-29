@@ -3,12 +3,16 @@ import { getStore } from '@netlify/blobs'
 import { createHash } from 'node:crypto'
 import { totals, report, dayAt, store } from '../summary.js'
 export const config = { schedule: '0 6 * * 1' }
+// A shared daily mail key alone must not start a second weekly delivery.
+const enabled = env => env.WEEKLY_REPORT_DELIVERY === 'resend' && !!env.RESEND_API_KEY
 export default async () => {
-  const days = Array.from({ length: 7 }, (_, i) => dayAt(i + 1))
-  const text = Object.entries(report(await totals(days)))
-    .map(([name, n]) => name + ' · ' + n)
-    .join('\n')
-  await sendReports(process.env, days, text)
+  if (enabled(process.env)) {
+    const days = Array.from({ length: 7 }, (_, i) => dayAt(i + 1))
+    const text = Object.entries(report(await totals(days)))
+      .map(([name, n]) => name + ' · ' + n)
+      .join('\n')
+    await sendReports(process.env, days, text)
+  }
   const db = store()
   for (const { key } of (await db.list()).blobs)
     if (
@@ -22,7 +26,7 @@ export default async () => {
 // One request per inbox keeps recipients private and gives retries stable keys.
 export async function sendReports(env, days, text, send = fetch, openStore = getStore) {
   const { RESEND_API_KEY } = env
-  if (!RESEND_API_KEY) return 0
+  if (!enabled(env)) return 0
   const settings = openStore({ name: 'sofra-private-settings', consistency: 'strong' })
   const recipients = await settings.get('weekly-recipients')
   const from = env.REPORT_FROM || env.CUP_FROM || sender

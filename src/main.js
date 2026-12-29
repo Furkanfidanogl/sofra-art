@@ -330,8 +330,17 @@ function renderGallery() {
 }
 
 const dialogFocus=createDialogFocus(document);
-function closeButton(view='') { return `<button class="icon-button dialog-close" data-action="close" aria-label="${view==='asset-preview'?'Önizlemeyi kapat':(lang==='en'?'Close dialog':'Pencereyi kapat')}">${icon('close')}</button>`; }
-function labelDialog(dialog){const title=dialog.querySelector?.('h2');if(title){title.id=`${dialog.id}-title`;dialog.setAttribute('aria-labelledby',title.id);}}
+function closeButton(view='') { return `<span class="dialog-caption" aria-hidden="true"></span><button class="icon-button dialog-close" data-action="close" aria-label="${view==='asset-preview'?'Önizlemeyi kapat':(lang==='en'?'Close dialog':'Pencereyi kapat')}">${icon('close')}</button>`; }
+function labelDialog(dialog){
+  const title=dialog.querySelector?.('h2');
+  if(!title)return;
+  title.id=`${dialog.id}-title`;
+  dialog.setAttribute('aria-labelledby',title.id);
+  const caption=dialog.querySelector('.dialog-caption');
+  if(caption)caption.textContent=dialog.querySelector('.quiz-result')
+    ? (lang==='en'?'Your result':'Test sonucun')
+    : (dialog.querySelector('.quiz-modal-body>.eyebrow')?.textContent || title.textContent);
+}
 function closeDialog(dialog) {
   if(dialog?.id==='admin-dialog' && dialog.dataset.view==='asset-preview' && isAdmin()) {
     showAdmin('uploads',false);return;
@@ -380,6 +389,7 @@ function renderDialog(id, html, view='', preserveNavigation=false) {
   openDialog(id, html, view);
 }
 document.querySelectorAll('dialog').forEach(d => {
+  d.addEventListener('scroll',()=>d.classList.toggle('has-scroll-caption',d.scrollTop>12),{passive:true});
   d.addEventListener('close',()=>{ const feedback=d.querySelector('#toast');if(feedback && feedback.parentElement!==document.body)document.body.append(feedback);if(!document.querySelector('dialog[open]')) document.body.classList.remove('dialog-open'); });
   d.addEventListener('click',e=>{ if(e.target===d){ const r=d.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(d); } });
   d.addEventListener('cancel',e=>{e.preventDefault();closeDialog(d);});
@@ -546,10 +556,10 @@ function renderQuiz() {
     const pairing=nightPairing(mood,lang),product=products[{calm:0,dream:1,smile:2,thought:1}[mood]];
     const heading=lang==='en'?`Tonight’s mood: ${pairing.name}`:`Bu gecenin ruh hâli: ${pairing.name}`;
     const pin=pinterestPin(art.image,`${pairing.name} · ${pairing.quote} · ${pairing.song}`);
-    openDialog('#quiz-dialog',`<div class="quiz-modal-body quiz-result"><h2>${esc(heading)}</h2>${framedImage(art.image,art.alt,{className:'quiz-result-image'})}<p>${esc(result.text)}</p><p><strong>${esc(art.title)}</strong> · <a href="${esc(pairing.url)}" target="_blank" rel="noopener noreferrer">${esc(pairing.song)}</a></p><blockquote>“${esc(pairing.quote)}”</blockquote><p class="daily-credit">${esc(pairing.source)}</p><div class="quiz-actions"><button class="btn btn-primary" data-action="quiz-card" data-mood="${esc(mood)}" data-art="${esc(art.title)}">${lang==='en'?'Download my card':'Kartımı indir'}</button><a class="btn btn-ghost" href="${esc(pin)}" target="_blank" rel="noopener noreferrer">${lang==='en'?'Save to Pinterest':'Panoya kaydet'}</a><button class="btn btn-ghost" data-action="quiz">${esc(tx.quizResultRetry)}</button></div><a class="quiz-shop-card" href="${product.url}" target="_blank" rel="noopener noreferrer"><strong>${esc(product.name)}</strong><span>${esc(tx.quizShopCta)} ${icon('arrow')}</span></a></div>`);return;
+    openDialog('#quiz-dialog',`<div class="quiz-modal-body quiz-result"><h2>${esc(heading)}</h2>${framedImage(art.image,art.alt,{className:'quiz-result-image'})}<p>${esc(result.text)}</p><p><strong>${esc(art.title)}</strong> · <a href="${esc(pairing.url)}" target="_blank" rel="noopener noreferrer">${esc(pairing.song)}</a></p><blockquote>“${esc(pairing.quote)}”</blockquote><p class="daily-credit">${esc(pairing.source)}</p><div class="quiz-actions"><button class="btn btn-primary" data-action="quiz-card" data-mood="${esc(mood)}" data-art="${esc(art.title)}">${lang==='en'?'Download my card':'Kartımı indir'}</button><a class="btn btn-ghost" href="${esc(pin)}" target="_blank" rel="noopener noreferrer">${lang==='en'?'Save to Pinterest':'Panoya kaydet'}</a><button class="btn btn-ghost" data-action="quiz">${esc(tx.quizResultRetry)}</button></div><a class="quiz-shop-card" href="${product.url}" target="_blank" rel="noopener noreferrer"><strong>${esc(product.name)}</strong><span class="quiz-shop-cta">${esc(tx.quizShopCta)} ${icon('arrow')}</span></a></div>`);return;
   }
   const q=questions[step];
-  openDialog('#quiz-dialog',`<div class="quiz-modal-body"><span class="eyebrow">${esc(tx.quizStepEyebrow)} · ${step+1}/3</span><div class="quiz-step" aria-label="${step+1}/3">${questions.map((_,i)=>`<i class="${i<=step?'done':''}"></i>`).join('')}</div><h2>${esc(q.title)}</h2><div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option" data-action="quiz-answer" data-id="${o.mood}"><span>${String.fromCharCode(65+i)}</span>${esc(o.text)}</button>`).join('')}</div>${step?`<button class="quiz-back" data-action="quiz-back">${icon('back')} ${esc(tx.quizBack)}</button>`:''}<p class="quiz-fineprint">${esc(tx.quizStepFineprint)}</p></div>`);
+  openDialog('#quiz-dialog',`<div class="quiz-modal-body"><span class="eyebrow">${esc(tx.quizStepEyebrow)} · ${step+1}/3</span><div class="quiz-step" aria-hidden="true">${questions.map((_,i)=>`<i class="${i<=step?'done':''}"></i>`).join('')}</div><h2>${esc(q.title)}</h2><div class="quiz-options">${q.options.map((o,i)=>`<button class="quiz-option" data-action="quiz-answer" data-id="${o.mood}"><span>${String.fromCharCode(65+i)}</span>${esc(o.text)}</button>`).join('')}</div>${step?`<button class="quiz-back" data-action="quiz-back">${icon('back')} ${esc(tx.quizBack)}</button>`:''}<p class="quiz-fineprint">${esc(tx.quizStepFineprint)}</p></div>`);
 }
 
 function isAdmin() {

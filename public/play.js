@@ -160,12 +160,14 @@ function cup(box, friend) {
       ['Kurban', 'Eid al-Adha', 'Telvede bir köprü belirdi. Bayramda uzaktaki bir ses yakına gelecek.', 'A bridge appears in the grounds. A distant voice will feel close this holiday.'],
     ].find(row => special.startsWith(row[en()?1:0]))
     const reading = seasonal ? tr(seasonal[2], seasonal[3]) + ' ' + text : text
+    const moveFocus = document.activeElement === turn
     turn.remove()
     box.querySelector('.coffee').classList.add('turned')
     box.querySelector('output').innerHTML =
-      `<h3>${sign}</h3><p>${reading}</p><strong>${color} · ${time}</strong><p>${special}</p><small>${tr('Eğlence içindir, kehanet değil.', 'Just for fun, not a prediction.')}</small>
+      `<h3 tabindex="-1">${sign}</h3><p>${reading}</p><strong>${color} · ${time}</strong><p>${special}</p><small>${tr('Eğlence içindir, kehanet değil.', 'Just for fun, not a prediction.')}</small>
  <button data-download>${tr('Kartı indir', 'Download card')}</button><button data-friend>${tr('Arkadaşına bak', 'A cup for a friend')}</button>
  <form id="subscribe"><label>${tr('Her sabah fincanını e-postana göndereyim mi?', 'Get your cup by email each morning?')}<input type="email" required aria-label="E-mail" name="email" maxlength="254" placeholder="mail@example.com" autocomplete="email"></label><input name="website" hidden><small><a href="/gizlilik/" target="_blank" rel="noopener">${tr('Adresimi nasıl kullanıyorsunuz?', 'How is my address used?')}</a></small><button>${tr('Listeye katıl', 'Join the list')}</button><small role="status"></small></form>`
+    if (moveFocus) box.querySelector('output h3').focus({preventScroll:true})
     const product = $('[data-product="memento-mori"]')
     if (product) box.querySelector('output').append(product.cloneNode(true))
     box.querySelector('[data-download]').onclick = async () => {
@@ -216,7 +218,10 @@ function cup(box, friend) {
         if (location.hostname !== 'sofrart.tr') throw Error()
         const r = await fetch('/.netlify/functions/cups', { method: 'POST', body })
         if (!r.ok || (await r.json()).saved !== true) throw Error()
-        form.textContent = tr('Listeye katıldın.', 'You joined the list.')
+        status.textContent = tr('Listeye katıldın.', 'You joined the list.')
+        status.tabIndex = -1
+        form.replaceChildren(status)
+        status.focus()
       } catch {
         submit.disabled = false
         status.textContent = tr('Kayıt tamamlanamadı.', 'Could not sign up.')

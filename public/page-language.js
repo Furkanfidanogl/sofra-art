@@ -1,13 +1,15 @@
 // Translate only authored text on secondary pages, once, before the reader opens.
 // Saved entries and content written by visitors stay in their original language.
-import common from './pages-en.js'
-
 export async function applyEnglish() {
   const path = location.pathname
-  const extra = path.startsWith('/gizlilik/') ? await import('./privacy-en.js')
-    : path.startsWith('/oku/') ? await import('./stories-en.js')
-    : path.startsWith('/gece/') ? await import('./archive-en.js') : null
-  const words = {...common, ...extra?.default}
+  // Request the two dictionaries in parallel, only for English readers.
+  const [common, extra] = await Promise.all([
+    import('./pages-en.js'),
+    path.startsWith('/gizlilik/') ? import('./privacy-en.js')
+      : path.startsWith('/oku/') ? import('./stories-en.js')
+      : path.startsWith('/gece/') ? import('./archive-en.js') : null,
+  ])
+  const words = {...common.default, ...extra?.default}
   const translate = text => {
     const key = text.trim()
     return Object.hasOwn(words, key) ? text.replace(key, () => words[key]) : text

@@ -1191,6 +1191,7 @@ html[data-light] .spotify-player { backdrop-filter: none; -webkit-backdrop-filte
     background:var(--night-card);
     border-radius:0 0 10px 10px;
   }
+  html[data-light] .mobile-nav-open .site-header .header-actions .streak,
   html[data-light] .header-actions .streak svg { display:none }
 }
 html[data-light] .art-card { contain: layout style; }

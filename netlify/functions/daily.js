@@ -1,4 +1,4 @@
-import { sender, replyAddress } from '../mail.js'
+import { sender, replyAddress, validCupAddress } from '../mail.js'
 import {getStore} from '@netlify/blobs'
 import {randomUUID,createHash} from 'node:crypto'
 import {readingFor} from '../../public/cup.js'
@@ -48,10 +48,13 @@ export async function deliver(store,env,now,send=fetch,pause=ms=>new Promise(r=>
   if(!blobs.length)return 0
   const {RESEND_API_KEY:token,CUP_FROM:from=sender}=env
   if(!token||!from)throw Error('Daily cup sender is not configured')
-  let sent=0
+  const deadline=Date.parse(date+'T04:00:00Z')
+  let sent=0,rejected=0
   for(const {key} of blobs){
     const row=await store.get(key,{type:'json'})
-    if(row?.consent!=='daily-cup-v1'||Date.parse(row.joined)>Date.parse(date+'T04:00:00Z'))continue
+    if(row?.consent!=='daily-cup-v1'||!validCupAddress(row.email)||typeof row.joined!=='string')continue
+    const joined=Date.parse(row.joined)
+    if(!Number.isFinite(joined)||joined>deadline||new Date(joined).toISOString()!==row.joined)continue
     const receipt='delivery/'+digest(key+row.joined)
     let state=await store.get(receipt,{type:'json'})
     if(state?.day===date)continue
@@ -62,17 +65,22 @@ export async function deliver(store,env,now,send=fetch,pause=ms=>new Promise(r=>
     const link='https://sofrart.tr/.netlify/functions/unsubscribe?id='+state.id
     await store.setJSON('leave/'+state.id,{key,joined:row.joined,receipt},{onlyIfNew:true})
     const active=await store.get(key,{type:'json'})
-    if(active?.joined!==row.joined)continue
+    if(active?.joined!==row.joined||active.email!==row.email||active.consent!==row.consent)continue
     const response=await send('https://api.resend.com/emails',{
       method:'POST',signal:AbortSignal.timeout(8000),
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','Idempotency-Key':date+'-'+state.id},
       body:JSON.stringify({from,to:[row.email],...message(date,row.lang==='en',link)})
     })
-    if(!response.ok)throw Error('Daily delivery failed '+response.status)
-    await store.setJSON(receipt,{id:state.id,day:date})
-    sent++
+    if(response.ok){
+      await store.setJSON(receipt,{id:state.id,day:date})
+      sent++
+    }else if(response.status===422){
+      // A rejected message must not block the rest of the list.
+      rejected++
+    }else throw Error('Daily delivery failed '+response.status)
     await pause(550)
   }
+  if(rejected)throw Error('Daily messages rejected: '+rejected)
   return sent
 }
 export default async()=>{await deliver(getStore({name:'cup-list',consistency:'strong'}),process.env,Date.now())}

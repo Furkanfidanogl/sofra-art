@@ -374,6 +374,7 @@ if($('#doors')){
       if(kind==='art'){const img=add(body,'img','');img.alt=title;img.src='/images/night/museum-'+asset+'.webp'}
       if(kind==='song')add(body,'a',title+' · Spotify ↗').href='https://open.spotify.com/track/'+asset;
       else add(body,'blockquote',title);
+      $('#gift').setAttribute('aria-label',roomText('Gece hediyesi','Night gift'));
       $('#gift').showModal();
     });
     add(button,'small','');return button;

@@ -15,5 +15,5 @@ function check(dir) {
     }
   }
 }
-for (const name of ['src', 'functions', 'scripts', 'checks', 'integration']) check(path.join(root, name));
+for (const name of ['src', 'public', 'functions', 'netlify', 'scripts', 'checks', 'integration']) check(path.join(root, name));
 console.log(`Syntax checked ${count} JavaScript files.`);

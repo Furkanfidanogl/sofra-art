@@ -176,3 +176,23 @@ test('operator grant requires the exact verified Google identity and preserves e
   await grantAdmin(auth,target);
   assert.deepEqual(writes,[['brother',{editor:true,admin:true}]]);
 });
+
+test('Netlify reports and subscribers share the verified Firebase owner policy', async () => {
+  const { isAdminIdentity, isAdmin } = await import('../netlify/admin.js')
+  const { AUTHORIZED_ADMIN_EMAIL } = createRequire(import.meta.url)('../functions/authorization.cjs')
+  const token = {
+    sub: 'owner', email: AUTHORIZED_ADMIN_EMAIL, email_verified: true,
+    admin: true, firebase: { sign_in_provider: 'google.com' }, auth_time: 10, iat: 13,
+  }
+  assert.equal(isAdminIdentity(token, 13), true)
+  for (const edit of [
+    {sub: ''}, {sub: ' '.repeat(2)}, {sub: 'a'.repeat(129)}, {sub: 1},
+    {email: 'other@example.invalid'}, {email: undefined}, {email_verified: 'true'},
+    {admin: 'true'}, {admin: false}, {firebase: {sign_in_provider: 'password'}},
+    {auth_time: undefined}, {auth_time: 14}, {iat: 9}, {iat: 14}, {iat: '13'},
+  ]) assert.equal(isAdminIdentity({...token, ...edit}, 13), false)
+  for (const value of ['', 'Basic invalid', 'Bearer bad format']) {
+    const req = new Request('https://example.invalid/', {headers: {Authorization: value}})
+    assert.equal(await isAdmin(req), false)
+  }
+})

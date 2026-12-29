@@ -40,6 +40,13 @@ jobs:
       - run: node scripts/check-assets.cjs
       - run: node scripts/check-secrets.cjs --history
       - run: git diff --check
+      - name: Exercise mobile and desktop flows in Firefox
+        env:
+          NODE_PATH: ${{ runner.temp }}/sofra-browser/node_modules
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sofra-browser" --no-audit --no-fund --ignore-scripts playwright@1.66.1
+          "$NODE_PATH/.bin/playwright" install firefox
+          node scripts/check-browser.cjs firefox
   live-performance:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

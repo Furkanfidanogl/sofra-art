@@ -89,3 +89,55 @@ test('sky orders use the verified buyer once and separate discounts from payment
     assert.deepEqual(await read(now+3600000),{paid:false})
   }
 })
+
+test('a rejected cup does not starve the list and successful deliveries are not repeated', async()=>{
+  const store=memory(),attempts=[]
+  const row={consent:'daily-cup-v1',joined:new Date(now-1000).toISOString(),email:'first@example.org'}
+  await store.setJSON('members/first',row)
+  await store.setJSON('members/second',{...row,email:'second@example.org'})
+  const run=()=>deliver(store,{RESEND_API_KEY:'fixture'},now,async(_,init)=>{
+    attempts.push([JSON.parse(init.body).to[0],init.headers['Idempotency-Key']])
+    return attempts.length===1?{ok:false,status:422}:{ok:true}
+  },async()=>{})
+  await assert.rejects(run(),{message:'Daily messages rejected: 1'})
+  assert.equal(await run(),1)
+  assert.equal(await run(),0)
+  assert.deepEqual(attempts.map(([address])=>address),[row.email,'second@example.org',row.email])
+  assert.equal(attempts[0][1],attempts[2][1])
+})
+
+test('daily cup skips incomplete, late or withdrawn subscriptions and stops on provider errors',async()=>{
+  const row={consent:'daily-cup-v1',joined:new Date(now-1000).toISOString(),email:'reader@example.org'}
+  const store=memory(),send=()=>assert.fail('Not a current subscription')
+  for(const [i,edit] of [{joined:'invalid'},{joined:null},{joined:'2026-02-30T01:00:00.000Z'},{joined:new Date(now+1000).toISOString()},
+    {email:undefined},{email:'two@example.org,other@example.org'},{consent:''}].entries()){
+    await store.setJSON('members/'+i,{...row,...edit})
+  }
+  await store.setJSON('members/active',row)
+  const get=store.get
+  let reads=0
+  store.get=key=>key==='members/active'&&++reads===2?{...row,consent:''}:get(key)
+  assert.equal(await deliver(store,{RESEND_API_KEY:'fixture'},now,send),0)
+  await store.setJSON('members/second',{...row,email:'other@example.org'})
+  for(const status of [401,403,429,503]){
+    let calls=0
+    const error=async()=>{calls++;return {ok:false,status}}
+    await assert.rejects(deliver(store,{RESEND_API_KEY:'fixture'},now,error),{message:'Daily delivery failed '+status})
+    assert.equal(calls,1)
+  }
+})
+
+test('the four daily runs share a single cutoff and never repeat an eligible delivery',async()=>{
+  const store=memory(),delivered=[]
+  for(const delta of [-86400000,-1,0,1,900000,2700000]){
+    await store.setJSON('members/'+delta,{consent:'daily-cup-v1',joined:new Date(now+delta).toISOString(),email:'reader'+delta+'@example.org'})
+  }
+  for(const minutes of [0,15,30,45]){
+    const count=await deliver(store,{RESEND_API_KEY:'test'},now+minutes*60000,async(_,init)=>{
+      delivered.push(JSON.parse(init.body).to[0])
+      return {ok:true}
+    },async()=>{})
+    assert.equal(count,minutes===0?3:0)
+  }
+  assert.deepEqual(delivered,['reader-86400000@example.org','reader-1@example.org','reader0@example.org'])
+})

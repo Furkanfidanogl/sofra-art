@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { sendReports, config } from '../netlify/functions/weekly.js'
 
-const env = { RESEND_API_KEY: 'test' }
+const env = { RESEND_API_KEY: 'test', WEEKLY_REPORT_DELIVERY: 'resend' }
 const pair = ' a@example.org, B@example.org '
 const store = list => options => {
   assert.deepEqual(options,{ name: 'sofra-private-settings', consistency:'strong' })
@@ -32,7 +32,10 @@ test('Monday 09:00 Istanbul sends two private copies with stable per-week keys',
 test('No delivery for absent config, duplicates, malformed or additional recipients', async () => {
   let calls=0
   const send=()=>{calls++}
-  assert.equal(await sendReports({},week,'',send),0)
+  for (const settings of [{}, {RESEND_API_KEY:'test'}, {WEEKLY_REPORT_DELIVERY:'resend'},
+      {...env,WEEKLY_REPORT_DELIVERY:'gmail'}]) {
+    assert.equal(await sendReports(settings,week,'',send,()=>assert.fail('Unexpected store access')),0)
+  }
   for(const list of [null,'a@example.org','a@example.org, A@example.org','bad,b@example.org','a@example.org,','a@example.org,b@example.org,c@example.org','a@example.org,b@example.org\nCc:other@example.org']){
     await assert.rejects(sendReports(env,week,'',send,store(list)),/iki farklı/)
   }
