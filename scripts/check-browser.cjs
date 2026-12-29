@@ -32,6 +32,12 @@ async function checkLateStyles(page) {
   const before = await geometry()
   assert.equal(before[2][0], 'fixed', 'The bottom menu must start in the viewport')
   assert.equal(before[3][0], 'fixed', 'The player must start in the viewport')
+  // The offline build has no public feed. Exercise the populated board too.
+  await page.locator('#table-preview').evaluate(board => {
+    board.innerHTML = '<article class="night-note"><p>A quiet night.</p><small>00:05</small>' +
+      '<button class="reaction">♥ Heart</button></article>'
+    board.closest('section').classList.add('layout-ready')
+  })
   // Bring the lazy image into the viewport before either full sheet is applied.
   await page.locator('#gallery .art-image-button').first().evaluate(button =>
     button.scrollIntoView({block:'center', behavior:'instant'}))
@@ -42,9 +48,10 @@ async function checkLateStyles(page) {
     const rect = img.getBoundingClientRect()
     const shelf = document.querySelector('#oyuncaklar .shelf')
     const film = document.querySelector('#izleme .episode')
+    const note = document.querySelector('#table-preview .night-note')
     return {
       crop: [rect.x-box.x, rect.y-box.y, rect.width-box.width, rect.height-box.height].map(Math.round),
-      heights: [img.offsetHeight, img.closest('.art-card').offsetHeight, shelf.offsetHeight, film.offsetHeight]
+      heights: [img.offsetHeight, img.closest('.art-card').offsetHeight, shelf.offsetHeight, film.offsetHeight, note.offsetHeight]
     }
   })
   const cards = await measureCards()
@@ -52,7 +59,7 @@ async function checkLateStyles(page) {
   assert.ok(cards.heights.every(n => n > 0), 'Dynamic sections must reserve their height')
   await sheets.evaluateAll(links => links.forEach(link => { link.href = link.dataset.testHref }))
   await page.waitForFunction(() => document.querySelectorAll('link[data-full-style][media=all]').length === 2)
-  assert.deepEqual(await measureCards(), cards, 'Late styles must not resize the shelf, artwork or film')
+  assert.deepEqual(await measureCards(), cards, 'Late styles must not resize the shelf, artwork, film or notes')
   await page.evaluate(() => window.scrollTo({top:0, behavior:'instant'}))
   assert.deepEqual(await geometry(), before, 'Late styles must not move the mobile controls')
 }

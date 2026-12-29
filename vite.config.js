@@ -113,7 +113,9 @@ export default defineConfig(({mode})=>{
       const day=new Intl.DateTimeFormat('sv-SE',options).format(now);
       const shell=pageTemplate({d:daily,art:artworks[0],account:{loading:true,label:''},dateLabel,night:nightNumber(day),greeting:nightGreeting(now,'tr'),backend});
       // Anchors work immediately; application actions become available after JS initializes.
-      const loadingShell=shell.replace(/<button(?![^>]*\bdisabled\b)([^>]*)>/g,'<button disabled data-shell-button$1>');
+      const loadingShell=shell
+        .replace(/>\n[ \t]+</g,'> <')
+        .replace(/<button(?![^>]*\bdisabled\b)([^>]*)>/g,'<button disabled data-shell-button$1>');
       // An inert picture prevents speculative downloads of the wrong time of day.
       const scene = fs.readFileSync('src/first-scene.js','utf8');
       const ready = loadingShell.replace(/<picture>.*?<\/picture>/, picture =>
@@ -130,6 +132,7 @@ export default defineConfig(({mode})=>{
         '.book', '.art-card', '.art-image-button', '.art-meta', '.art-open', '.save-art',
         '.art-credit', '.art-note', '.art-pin', '.portrait', '.sofra-image-frame',
         '#oyuncaklar', '#played', '.shelf', '.toy', '.hidden-cat',
+        '.night-note', '.reaction', '.winner',
         '#izleme', '.cinemas', '.episode', '.film-channel',
       ])shellTokensAll.add(name);
       // A visitor may move the mouse before the interactive styles load.
