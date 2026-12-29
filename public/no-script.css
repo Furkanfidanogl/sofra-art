@@ -1,0 +1,9 @@
+/* Without the menu controller, keep section links in reach as the header scrolls away. */
+#app .site-header { position:static; height:auto; }
+#app .header-inner { flex-wrap:wrap; gap:4px 24px; padding-block:12px; }
+#app .header-actions, #app .hero-buttons { display:none; }
+#primary-nav { display:flex; overflow-x:auto; gap:18px; padding-inline:4px; }
+#primary-nav a { flex:none; font:500 13px/1.4 var(--night-ui); color:var(--night-cream); }
+#app .hero { min-height:85svh; }
+/* Dynamic galleries never populate here. Use the real heights for fragment links. */
+body #app #anasayfa > .night-block { content-visibility:visible; }

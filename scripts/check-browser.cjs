@@ -88,9 +88,9 @@ async function checkFirstClock(page) {
   }
 }
 
-async function check(browser, width, language) {
+async function check(browser, width, language, javaScriptEnabled = true) {
   const page = await browser.newPage({
-    viewport: {width, height: 810}, locale: language, reducedMotion: 'reduce'
+    viewport: {width, height: 810}, locale: language, reducedMotion: 'reduce', javaScriptEnabled
   })
   const errors = []
   const distantImages = []
@@ -123,7 +123,24 @@ async function check(browser, width, language) {
   }
   try {
     await page.goto(origin)
+    if (!javaScriptEnabled) {
+      await fits()
+      const reading = page.locator('#primary-nav a[href="#okuma"]')
+      assert.ok(await reading.isVisible(), 'Section links must work without the menu script')
+      await reading.press('Enter')
+      await page.waitForURL(origin + '/#okuma')
+      // Fragment navigation can commit the URL a frame before the viewport moves.
+      await page.waitForFunction(() => {
+        const title = document.querySelector('#okuma h2').getBoundingClientRect()
+        return document.querySelector('.site-header').getBoundingClientRect().bottom <= 0 &&
+          title.top >= 0 && title.bottom <= innerHeight
+      })
+      assert.equal(await page.locator('#okuma .reading-card img').count(), 3)
+      return
+    }
     await page.waitForSelector('.light-picker')
+    assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
+      .some(entry => entry.name.endsWith('/no-script.css'))), false, 'Only load the fallback CSS without scripts')
     await page.waitForFunction(() => document.querySelector('.hero picture img')?.naturalWidth > 0)
     assert.deepEqual(distantImages, [], 'Offscreen covers must leave the first connection to the hero')
     assert.equal(await page.locator('.quiz-night-image img, .reading-card img').count(), 0)
@@ -217,6 +234,8 @@ async function check(browser, width, language) {
   try {
     await check(browser,320,'en')
     await check(browser,1280,'tr')
+    await check(browser,320,'tr',false)
+    await check(browser,1280,'tr',false)
   } finally {
     await browser.close()
   }
