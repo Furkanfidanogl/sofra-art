@@ -12,8 +12,7 @@
   }
   template.replaceWith(template.content)
   const styles = [...document.querySelectorAll('link[data-full-style]')]
-  // Apply the full cascade together, including sheets already in the cache.
-  // Keep the inline fallback if either request fails.
+  // Keep the inline fallback until both sheets are ready.
   function applyStyles() {
     if (document.readyState === 'loading' || !styles.every(link => link.sheet)) return
     for (const link of styles) link.media = 'all'
@@ -25,9 +24,12 @@
     for (const link of styles) {
       if (!link.sheet) link.addEventListener('load', applyStyles, { once: true })
     }
-    // Swap and remove the fallback in one pass once the last inline style exists.
+    // Show the door before deferred modules run.
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', applyStyles, { once: true })
+      document.addEventListener('readystatechange', () => {
+        if (new Date().getHours() < 4) document.querySelector('[data-midnight]')?.removeAttribute('hidden')
+        applyStyles()
+      }, { once: true })
     } else applyStyles()
   }
   script.remove()

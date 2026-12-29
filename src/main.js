@@ -276,6 +276,8 @@ function render(keepHero=false) {
           .replace('<picture>',`<picture data-image-theme="${light}">`)
       : html;
   }
+  // A translated shell can render before the clock module attaches its listener.
+  app.querySelector('[data-midnight]').hidden=hour>=4;
   if(reopenMenu)setMobileMenu(true);
   const input=document.querySelector('[data-form="night-note"] textarea');
   if(oldTone)for(const radio of document.querySelectorAll('.tones input'))radio.checked=radio.value===oldTone;

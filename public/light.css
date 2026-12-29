@@ -251,7 +251,8 @@ html[data-light] .hero-content > * {
   pointer-events: auto;
 }
 html[data-light] .hero h1 {
-  font: 600 clamp(46px, 5.4vw, 76px)/1 var(--night-display);
+  /* Times has a closer advance width on the Turkish midnight title. */
+  font: 600 clamp(46px, 5.4vw, 76px)/1 'Cormorant Garamond', Times, serif;
   letter-spacing: -0.045em;
   margin: 20px 0;
 }
@@ -1213,6 +1214,7 @@ html[data-light="day"]:not([data-greeting="morning"]) #sofra-title [data-title="
 html[data-light="dusk"] #sofra-title [data-title="dusk"],
 html[data-light="midnight"] #sofra-title [data-title="midnight"] { display:inline; }
 html[data-light] .hero h1 em { display:block; }
+[data-midnight] {line-height:1.2}
 #shop-return {
   padding: 16px;
   border-radius: var(--night-radius);
@@ -1349,6 +1351,8 @@ html[data-light] main > .brand i {color:var(--night-gold)}
 /* Keep the header still while the clock and account finish loading. */
 .header-actions .light-slot {flex:0 0 44px;height:44px}
 @media(min-width:1061px){
+  /* Keep the first line intact while the display font loads. */
+  html[data-light] .hero h1 {max-width:48%}
   html[data-light] .header-actions .streak {min-width:88px}
   html[data-light] .header-actions .login-button {min-width:110px}
   html[data-light] .header-inner > .brand {min-width:94px}

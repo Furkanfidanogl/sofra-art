@@ -64,6 +64,22 @@ async function checkLateStyles(page) {
   assert.deepEqual(await geometry(), before, 'Late styles must not move the mobile controls')
 }
 
+async function checkFirstClock(page) {
+  // Exercise just the initial HTML, before the application or clock module runs.
+  const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
+    .replace(/<script type="module"[^>]*><\/script>/g, '')
+  await page.route(origin+'/', route => route.fulfill({
+    contentType: 'text/html; charset=utf-8', body: shell
+  }), {times:2})
+  for (const [hour, minute, open] of [[3,59,true],[4,0,false]]) {
+    await page.clock.setFixedTime(new Date(2026,11,30,hour,minute))
+    await page.goto(origin)
+    const door = page.locator('[data-midnight]')
+    assert.equal(await door.isVisible(), open, 'The midnight room must use local time on first paint')
+    assert.ok(await door.isDisabled(), 'The shell stays inert until its actions are ready')
+  }
+}
+
 async function check(browser, width, language) {
   const page = await browser.newPage({
     viewport: {width, height: 810}, locale: language, reducedMotion: 'reduce'
@@ -156,6 +172,7 @@ async function check(browser, width, language) {
     assert.ok((await smaller.getAttribute('aria-label')).includes('A−'))
     await fits()
     if (width === 320) await checkLateStyles(page)
+    if (width === 1280) await checkFirstClock(page)
     assert.deepEqual(errors, [])
     console.log(engine, width, language, 'passed')
   } finally {
