@@ -40,9 +40,13 @@ if (home) {
 }
 const book = collection.books[day % 50]
 const videos = ['lH-FrixuBRQ', 'hm9hKXlFZG4']
-const channels = ['TheObsoleteHome', 'ShelfFlicks']
+const channels = [
+  {handle:'TheObsoleteHome', name:'The Obsolete Home'},
+  {handle:'ShelfFlicks', name:'ShelfFlicks'},
+]
 function channel(i) {
-  return `<a href="https://www.youtube.com/@${channels[i]}" target="_blank" rel="noopener noreferrer">▶ ${i ? 'ShelfFlicks' : 'The Obsolete Home'} ↗</a>`
+  const {handle, name} = channels[i]
+  return `<a class="film-channel" href="https://www.youtube.com/@${handle}" target="_blank" rel="noopener noreferrer">${name} ${glyph('M5 19 19 5M5 5h14v14')}</a>`
 }
 document.addEventListener('error', e => {
   if (e.target.matches?.('.episode img')) e.target.hidden = true
@@ -57,8 +61,9 @@ function recoverCover(img) {
 for (const img of all('.reading-card img,.info-read img')) {
   if (img.complete && !img.naturalWidth) recoverCover(img)
 }
-function film(id) {
-  return `<button class="episode" data-video="${id}" aria-label="${tr('Bölümü oynat', 'Play episode')}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><b>▶</b></button>`
+function film(id, title = '') {
+  const name = title ? ' · ' + title : ''
+  return `<button class="episode" data-video="${id}" data-film-title="${title}" aria-label="${tr('Bölümü oynat', 'Play episode')}${name}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><b aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></svg></b></button>`
 }
 const englishBooks = 'The Metamorphosis|The Trial|Pride and Prejudice|Pride and Prejudice|Persuasion|Sense and Sensibility|A Tale of Two Cities|A Christmas Carol|Anna Karenina|The Death of Ivan Ilyich|The Brothers Karamazov|Crime and Punishment|The Idiot|Notes from Underground|The Picture of Dorian Gray|The Picture of Dorian Gray|The Importance of Being Earnest|Frankenstein|Frankenstein|A Dream Within a Dream|The Raven|The Tell-Tale Heart|Dracula|Strange Case of Dr Jekyll and Mr Hyde|Treasure Island|Alice in Wonderland|Alice in Wonderland|Through the Looking-Glass|Hamlet|Hamlet|As You Like It|Romeo and Juliet|A Midsummer Night’s Dream|Twelfth Night|The Tempest|Jane Eyre|Wuthering Heights|Moby-Dick|Twenty Thousand Leagues Under the Seas|The Count of Monte Cristo|The Three Musketeers|Don Quixote|Inferno|The Odyssey|The Sign of Four|A Scandal in Bohemia|The Wonderful Wizard of Oz|The Great Gatsby|Mrs Dalloway|Walden'.split('|')
 const englishDay = 'Anne of Green Gables|Anne of Green Gables|The Secret Garden|The Secret Garden|Little Women|Peter and Wendy|Society and Solitude|Alice in Wonderland|Lady Windermere’s Fan|Pride and Prejudice|Northanger Abbey|Sonnet 18|Hamlet|War and Peace|Les Misérables|The Wonderful Wizard of Oz|A Christmas Carol|Anne of Green Gables|Gone with the Wind|The Wizard of Oz|Dead Poets Society|Finding Nemo|Toy Story|Forrest Gump|The Shawshank Redemption|Up|Meet the Robinsons|Star Wars|Lilo & Stitch|The Lion King'.split('|')
@@ -334,7 +339,7 @@ function shell() {
     )
     $('#dukkan').insertAdjacentHTML(
       'beforebegin',
-      `<section class="night-block" id="izleme"><h2>${tr('İzleme Odası', 'Screening room')}</h2><div class="cinemas">${videos.map((id, i) => `<article style="--paint:${colors[3 - i]}">${film(id)}${channel(i)}</article>`).join('')}</div></section>`,
+      `<section class="night-block" id="izleme"><h2>${tr('İzleme Odası', 'Screening room')}</h2><div class="cinemas">${videos.map((id, i) => `<article style="--paint:${colors[3 - i]}">${film(id, channels[i].name)}${channel(i)}</article>`).join('')}</div></section>`,
     )
     $('.footer-links').insertAdjacentHTML('beforeend', channel(0) + channel(1))
     const tomorrow = fortune(
@@ -560,8 +565,8 @@ function pages() {
       `<section class="sips"><h2>${tr('Bir çaylık alıntılar','Tea break reads')}</h2>${excerpts.map(([title, quote, note]) => `<article><span class="tea-label">${tr('1 çay','1 tea')}</span><h3>${title}</h3><blockquote>${quote}</blockquote><p>${tr('Sofra notu','Sofra note')} · ${note}</p></article>`).join('')}</section>`,
     )
     $('main').insertAdjacentHTML('beforeend', `<section class="sips"><h2>ShelfFlicks</h2><div class="cinemas">
-      <article><h3>${tr('Dönüşüm','The Metamorphosis')} · Franz Kafka</h3><p>${tr('Gregor bir böcek olarak uyandığında neden önce treni düşünüyor?', 'Why does Gregor worry about the train when he wakes up as an insect?')}</p>${film('x6VEIjZvoA8')}</article>
-      <article><h3>${tr('Küçük Prenses','A Little Princess')} · Frances Hodgson Burnett</h3><p>${tr('Sara altı çörek aldı. Peki neden yalnızca birini yedi?', 'Sara bought six buns. Why did she eat only one?')}</p>${film('hm9hKXlFZG4')}</article>
+      <article><h3>${tr('Dönüşüm','The Metamorphosis')} · Franz Kafka</h3><p>${tr('Gregor bir böcek olarak uyandığında neden önce treni düşünüyor?', 'Why does Gregor worry about the train when he wakes up as an insect?')}</p>${film('x6VEIjZvoA8',tr('Dönüşüm','The Metamorphosis'))}</article>
+      <article><h3>${tr('Küçük Prenses','A Little Princess')} · Frances Hodgson Burnett</h3><p>${tr('Sara altı çörek aldı. Peki neden yalnızca birini yedi?', 'Sara bought six buns. Why did she eat only one?')}</p>${film('hm9hKXlFZG4',tr('Küçük Prenses','A Little Princess'))}</article>
     </div></section>`)
   }
   const slugs = [
@@ -756,14 +761,17 @@ document.addEventListener('click', (e) => {
     } else surprise(1)
   }
   if (button.dataset.video) {
+    const moveFocus = document.activeElement === button
     const iframe = document.createElement('iframe')
     iframe.title = tr('Kısa film', 'Short film')
+    if (button.dataset.filmTitle) iframe.title += ' · ' + button.dataset.filmTitle
     iframe.allow = 'autoplay; fullscreen'
     iframe.src =
       'https://www.youtube-nocookie.com/embed/' +
       button.dataset.video +
       '?autoplay=1'
     button.replaceWith(iframe)
+    if (moveFocus) iframe.focus({preventScroll:true})
   }
 })
 if (

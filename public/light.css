@@ -527,6 +527,8 @@ html[data-light] .toy:hover {
   background: color-mix(in srgb,var(--paint) 22%,var(--night-card));
 }
 #izleme .cinemas article > a { padding: 10px 6px 6px; }
+.film-channel {display:inline-flex;align-items:center;gap:.35em}
+.film-channel svg {width:.82em;height:.82em;flex:none}
 .cinemas article {
   padding: 0;
   align-items: stretch;
@@ -946,6 +948,10 @@ html[data-light] #nl-badge-frame {
     width: calc(100% - 18px);
     gap: 0;
   }
+  html[data-light] .site-header .brand {
+    min-height: 44px;
+    align-items: center;
+  }
   html[data-light] .header-actions {
     gap: 0;
   }
@@ -1136,7 +1142,7 @@ html[data-light] .hero picture > img[alt=''] {
 
 html[data-light] .tones label {color:var(--night-cream)}
 html[data-light] .tones label::after {content:"";display:block;width:10px;height:10px;background:var(--tone);border-radius:50%}
-@media(max-width:760px) and (min-width:370px){
+@media(max-width:760px) and (min-width:320px){
  html[data-light] .site-header .header-actions .streak{display:flex;flex-direction:column;gap:1px;font-size:11px}
  html[data-light] .header-actions .streak svg{display:none}
  html[data-light] .week{gap:2px}
@@ -1181,18 +1187,14 @@ html[data-light] .spotify-player { backdrop-filter: none; -webkit-backdrop-filte
 }
 
 @media (max-width:369px) {
-  html[data-light] .site-header .header-actions .streak {
-    display:flex;
-    position:absolute;
-    left:12px;
-    top:100%;
-    min-height:28px;
-    padding:4px 8px;
-    background:var(--night-card);
-    border-radius:0 0 10px 10px;
+  /* Only show the destination language so the journal stays inside the bar. */
+  html[data-light] .lang-toggle {
+    flex:0 0 44px;
+    width:44px;
+    justify-content:center;
+    padding:0;
   }
-  html[data-light] .mobile-nav-open .site-header .header-actions .streak,
-  html[data-light] .header-actions .streak svg { display:none }
+  html[data-light] .lang-toggle :is(.active,[aria-hidden]) {display:none}
 }
 html[data-light] .art-card { contain: layout style; }
 html[data-light] .art-image-button img { filter:none; }

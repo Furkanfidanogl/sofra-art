@@ -930,11 +930,26 @@ document.addEventListener('click',async e=>{
       }
     }}
   if(action==='lang'){
+    const focused=document.activeElement===b;
+    const y=window.scrollY;
+    // Translated sections have different heights. Keep the reader on the same
+    // section even when a new gallery would normally be built on an idle frame.
+    const marker=y>0 && [...document.querySelectorAll('#anasayfa > section[id], .site-footer')]
+      .reverse().find(el=>el.getBoundingClientRect().top<=Math.min(160,innerHeight/3));
+    const top=marker && marker.getBoundingClientRect().top;
     lang=lang==='tr'?'en':'tr';
     saveLang(browserStorage,lang);
-    const y=window.scrollY;
     render();renderPlayer();syncAccountUI();
-    window.scrollTo(0,y);
+    if(focused)document.querySelector('.lang-toggle')?.focus({preventScroll:true});
+    const target=marker && (marker.id ? document.getElementById(marker.id) : document.querySelector('.site-footer'));
+    if(target){
+      for(const section of document.querySelectorAll('#anasayfa > section[id]')){
+        if(section.id==='kutuphane' && !document.querySelector('#gallery').firstElementChild)renderGallery();
+        section.classList.add('layout-ready');
+        if(section===target)break;
+      }
+      window.scrollBy({top:target.getBoundingClientRect().top-top,behavior:'instant'});
+    }else window.scrollTo({top:y,behavior:'instant'});
     return;
   }
   if(action==='share-quote'){

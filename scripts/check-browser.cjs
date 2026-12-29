@@ -20,6 +20,8 @@ async function check(browser, width, language) {
   }, language)
   await page.route('**/*', route => {
     const url = new URL(route.request().url())
+    if (url.origin === 'https://www.youtube-nocookie.com' && url.pathname.startsWith('/embed/'))
+      return route.fulfill({contentType:'text/html', body:'<button>Player controls</button>'})
     if (url.origin !== origin) return route.abort()
     const file = path.resolve(dist, '.' + url.pathname, ...(url.pathname.endsWith('/') ? ['index.html'] : []))
     if (!file.startsWith(dist + path.sep) || !fs.statSync(file,{throwIfNoEntry:false})?.isFile())
@@ -60,6 +62,35 @@ async function check(browser, width, language) {
     await page.waitForFunction(() => document.activeElement?.matches('#toybox output h3'))
     await fits()
     await page.keyboard.press('Escape')
+    await page.locator('#izleme h2').scrollIntoViewIfNeeded()
+    if (width === 320) {
+      const contained = await page.locator('.streak').evaluate(link => {
+        const box = link.getBoundingClientRect()
+        const bar = link.closest('header').getBoundingClientRect()
+        return box.width >= 44 && box.height >= 44 && box.top >= bar.top && box.bottom <= bar.bottom
+      })
+      assert.ok(contained, 'Journal link must stay inside the header while scrolling')
+      await page.evaluate(() => document.fonts.ready)
+      await page.waitForFunction(() => !CSS.supports('content-visibility','auto') ||
+        document.querySelector('#dukkan.layout-ready'))
+      const room = page.locator('#izleme')
+      await room.evaluate(el => window.scrollBy({top: el.getBoundingClientRect().top - 82, behavior:'instant'}))
+      for (const next of ['tr', 'en']) {
+        await activate('.lang-toggle')
+        await page.waitForFunction(lang => document.documentElement.lang === lang &&
+          document.querySelector('#gallery')?.firstElementChild, next)
+        assert.ok(await page.locator('.lang-toggle').evaluate(el => el === document.activeElement))
+        assert.ok(Math.abs(await room.evaluate(el => el.getBoundingClientRect().top) - 82) <= 8,
+          'Changing language must keep the current section in place')
+      }
+    }
+    const names = await page.locator('#izleme .episode').evaluateAll(buttons =>
+      buttons.map(button => button.getAttribute('aria-label')))
+    assert.equal(names.length, 2)
+    assert.ok(names.every(Boolean) && names[0] !== names[1], 'Film buttons need distinct names')
+    await activate('#izleme .episode')
+    await page.waitForFunction(() => document.activeElement?.matches('#izleme iframe'))
+    await fits()
     await page.goto(origin+'/oku/yavaslamak-da-bir-yere-varmaktir/')
     await page.waitForFunction(lang => document.querySelector('h1').textContent
       .includes(lang === 'en' ? 'Slowing down' : 'Yavaşlamak'), language)
