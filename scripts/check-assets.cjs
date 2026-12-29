@@ -16,6 +16,11 @@ assert.ok(sections>html.indexOf('<h1 id="sofra-title">') && sections<html.indexO
 const totals={coverGzip:gzipSync(html.slice(0,sections)).length,clockGzip:gzipSync(fs.readFileSync(path.join(dist,'home-clock.js'))).length,htmlGzip:gzipSync(html).length,entryGzip:files.find(f=>'/'+f.file===entry).gzip,totalJsGzip:files.filter(f=>f.file.endsWith('.js')).reduce((n,f)=>n+f.gzip,0),cssGzip:files.filter(f=>f.file.endsWith('.css')).reduce((n,f)=>n+f.gzip,0),fontTotal:fs.readdirSync(path.join(dist,'fonts')).filter(f=>/^night-(?:cormorant-garamond|inter)-(?:core|latin|latin-ext)-wght-normal\.woff2$/.test(f)).reduce((n,f)=>n+fs.statSync(path.join(dist,'fonts',f)).size,0),hero:fs.statSync(path.join(dist,hero)).size,gallery320Total};
 for(const [name,bytes] of Object.entries(totals))assert.ok(bytes<=budgets[name],`${name}: ${bytes} exceeds ${budgets[name]}`);
 assert.match(html,/<link[^>]+rel="preload"[^>]+as="image"[^>]+fetchpriority="high"/);
+// In Chrome a font preload can hold first paint even with font-display: swap.
+// Let the inline CSS request just the faces selected by the current language.
+const inlineFonts=html.match(/<style data-fonts>([\s\S]*?)<\/style>/)?.[1];
+assert.ok(inlineFonts?.includes('Cormorant Garamond') && inlineFonts.includes('Inter'),'Missing first-paint typography');
+assert.ok(!/<link\b(?=[^>]*\brel=["']preload["'])(?=[^>]*\bas=["']font["'])/i.test(html),'Font preloads must not hold the first paint');
 const sheets=[...html.matchAll(/data-full-style href="([^"]+)"/g)].map(match=>match[1]);
 assert.equal(sheets.length,2);
 for(const file of sheets){

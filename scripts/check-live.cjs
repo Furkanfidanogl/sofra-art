@@ -32,6 +32,9 @@ async function read(url){return fetch(new URL(url,origin),{signal:AbortSignal.ti
   const headers={nosniff:home.headers.get('x-content-type-options')==='nosniff',frameDenied:home.headers.get('x-frame-options')==='DENY',hsts:home.headers.get('strict-transport-security')?.includes('max-age=31536000')===true,csp:home.headers.get('content-security-policy')?.includes("frame-ancestors 'none'")===true};
   for(const [name,pass]of Object.entries(headers))assert.equal(pass,true,`Missing security header: ${name}`);
   const built=fs.readFileSync(path.join(root,'dist/index.html'),'utf8');
+  // A change in the preload order can leave every JS and CSS hash untouched.
+  const preloads=markup=>markup.match(/<link\b[^>]*\brel=["']preload["'][^>]*>/gi) || [];
+  assert.deepEqual(preloads(html),preloads(built),'Published preload hints differ from this release');
   for(const name of ['data-fonts','data-light-css','data-home-css','data-sections-css']){
     const pattern=new RegExp('<style '+name+'>([\\s\\S]*?)</style>');
     const expected=built.match(pattern)?.[1],actual=html.match(pattern)?.[1];
