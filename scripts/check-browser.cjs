@@ -32,8 +32,28 @@ async function checkLateStyles(page) {
   const before = await geometry()
   assert.equal(before[2][0], 'fixed', 'The bottom menu must start in the viewport')
   assert.equal(before[3][0], 'fixed', 'The player must start in the viewport')
+  // Bring the lazy image into the viewport before either full sheet is applied.
+  await page.locator('#gallery .art-image-button').first().evaluate(button =>
+    button.scrollIntoView({block:'center', behavior:'instant'}))
+  const image = page.locator('#gallery .art-card:first-child .art-image-button img')
+  const measureCards = () => image.evaluate(async img => {
+    await document.fonts.ready
+    const box = img.closest('button').getBoundingClientRect()
+    const rect = img.getBoundingClientRect()
+    const shelf = document.querySelector('#oyuncaklar .shelf')
+    const film = document.querySelector('#izleme .episode')
+    return {
+      crop: [rect.x-box.x, rect.y-box.y, rect.width-box.width, rect.height-box.height].map(Math.round),
+      heights: [img.offsetHeight, img.closest('.art-card').offsetHeight, shelf.offsetHeight, film.offsetHeight]
+    }
+  })
+  const cards = await measureCards()
+  assert.ok(cards.crop.every(n => n === 0), 'The first artwork must fill its frame')
+  assert.ok(cards.heights.every(n => n > 0), 'Dynamic sections must reserve their height')
   await sheets.evaluateAll(links => links.forEach(link => { link.href = link.dataset.testHref }))
   await page.waitForFunction(() => document.querySelectorAll('link[data-full-style][media=all]').length === 2)
+  assert.deepEqual(await measureCards(), cards, 'Late styles must not resize the shelf, artwork or film')
+  await page.evaluate(() => window.scrollTo({top:0, behavior:'instant'}))
   assert.deepEqual(await geometry(), before, 'Late styles must not move the mobile controls')
 }
 

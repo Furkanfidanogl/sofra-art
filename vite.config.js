@@ -8,7 +8,6 @@ import {daily,artworks} from './src/content.js';
 import {nightGreeting,nightNumber} from './src/night-design.js';
 
 // Send the header and cover before rules used only farther down the page.
-// Keep complex selectors intact when their applicability is ambiguous.
 function shellTokens(markup){
   const tokens=new Set();
   for(const [,attr,value] of markup.matchAll(/\b(class|id)="([^"]*)"/g)){
@@ -18,11 +17,24 @@ function shellTokens(markup){
 }
 
 function splitStyles(css,shell,cover){
-  const absent=(selector,tokens)=>!/[\\(]/.test(selector) &&
-    (selector.match(/[.#][a-zA-Z_-][\w-]*/g)||[]).some(name=>!tokens.has(name));
+  // Only the prefix before :is(), :not(), :nth-child(), etc. is unconditional.
+  const prefix=selector=>selector.split('(',1)[0];
+  const absent=(selector,tokens)=>!selector.includes('\\') &&
+    (prefix(selector).match(/[.#][a-zA-Z_-][\w-]*/g)||[]).some(name=>!tokens.has(name));
   const root=postcss.parse(css);
   root.walkRules(rule=>{
-    if(rule.selectors.every(sel=>absent(sel,shell)))rule.remove();
+    // Defer pointer hover effects, retaining grouped focus and checked states.
+    const keep=rule.selectors.filter(sel=>!absent(sel,shell)&&!prefix(sel).includes(':hover'));
+    if(!keep.length)rule.remove();
+    else if(keep.length!==rule.selectors.length)rule.selectors=keep;
+  });
+  // Only ship keyframes referenced by the remaining inline declarations.
+  const animations=new Set();
+  root.walkDecls(/^animation(-name)?$/,decl=>{
+    for(const token of decl.value.split(/[ ,]+/))animations.add(token);
+  });
+  root.walkAtRules('keyframes',rule=>{
+    if(!animations.has(rule.params))rule.remove();
   });
   const later=root.clone();
   for(const sheet of [root,later]){
@@ -112,9 +124,13 @@ export default defineConfig(({mode})=>{
       const shellTokensAll=shellTokens(body);
       // The live shell can add controls and cards before either full stylesheet arrives.
       for(const name of [
+        '.header-scrolled', '.header-away',
         '.hero-quiet-note', '.light-picker', '#light-menu', '.week', '.on', '.mobile-nav-open',
         '.dock', '.spotify-player', '.minimized', '.spotify-inner', '.spotify-expand', '.spotify-note',
         '.book', '.art-card', '.art-image-button', '.art-meta', '.art-open', '.save-art',
+        '.art-credit', '.art-note', '.art-pin', '.portrait', '.sofra-image-frame',
+        '#oyuncaklar', '#played', '.shelf', '.toy', '.hidden-cat',
+        '#izleme', '.cinemas', '.episode', '.film-channel',
       ])shellTokensAll.add(name);
       // A visitor may move the mouse before the interactive styles load.
       shellTokensAll.add('.pointer-glow');
