@@ -8,6 +8,38 @@ const engine = process.argv[2] || 'firefox'
 const dist = path.resolve(__dirname, '../dist')
 const origin = 'http://127.0.0.1'
 
+async function checkLateStyles(page) {
+  // Revisit with the same language and theme. Both stylesheets can arrive after the scripts.
+  let release
+  const pending = new Promise(resolve => { release = resolve })
+  await page.route(/\/(?:light|assets\/index-[^/]+)\.css$/, async route => {
+    await pending
+    await route.fallback()
+  })
+  const geometry = () => page.evaluate(() =>
+    ['.hero-buttons', '.light-picker', '.dock', '.spotify-player', '#bu-gece'].map(selector => {
+      const el = document.querySelector(selector)
+      const {x, y, width, height} = el.getBoundingClientRect()
+      return [getComputedStyle(el).position, ...[x, y, width, height].map(Math.round)]
+    }))
+  let before
+  try {
+    await page.goto(origin, {waitUntil:'domcontentloaded'})
+    await page.waitForSelector('.hero-quiet-note')
+    await page.waitForSelector('.dock')
+    // WebKit's fonts.ready also waits for the sheets intentionally held here.
+    await page.waitForFunction(() => document.fonts.status === 'loaded')
+    assert.equal(await page.locator('link[data-full-style][media=print]').count(), 2)
+    before = await geometry()
+    assert.equal(before[2][0], 'fixed', 'The bottom menu must start in the viewport')
+    assert.equal(before[3][0], 'fixed', 'The player must start in the viewport')
+  } finally {
+    release()
+  }
+  await page.waitForFunction(() => document.querySelectorAll('link[data-full-style][media=all]').length === 2)
+  assert.deepEqual(await geometry(), before, 'Late styles must not move the mobile controls')
+}
+
 async function check(browser, width, language) {
   const page = await browser.newPage({
     viewport: {width, height: 810}, locale: language, reducedMotion: 'reduce'
@@ -99,6 +131,7 @@ async function check(browser, width, language) {
     const smaller = page.locator('[data-action=type-size][data-delta="-1"]')
     assert.ok((await smaller.getAttribute('aria-label')).includes('A−'))
     await fits()
+    if (width === 320) await checkLateStyles(page)
     assert.deepEqual(errors, [])
     console.log(engine, width, language, 'passed')
   } finally {

@@ -240,6 +240,9 @@ function render(keepHero=false) {
     main.querySelectorAll(':scope > :not(.hero)').forEach(section=>section.remove());
     main.append(...next.content.querySelectorAll('main > :not(.hero)'));
   }else {
+    // A language change can replace the entire shell before the full styles have loaded.
+    const sectionStyles=app.querySelector('style[data-sections-css]');
+    if(sectionStyles)document.head.append(sectionStyles);
     const light=document.documentElement.dataset.light;
     app.innerHTML=light==='dusk'||light==='midnight'
       ? html.replaceAll('/images/night/hero.', '/images/night/hero-'+light+'.')

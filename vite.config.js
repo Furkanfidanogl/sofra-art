@@ -110,6 +110,12 @@ export default defineConfig(({mode})=>{
       if(!ctx.bundle)return page;
       const body=page.slice(page.indexOf('<body'));
       const shellTokensAll=shellTokens(body);
+      // The live shell can add controls and cards before either full stylesheet arrives.
+      for(const name of [
+        '.hero-quiet-note', '.light-picker', '#light-menu', '.week', '.on', '.mobile-nav-open',
+        '.dock', '.spotify-player', '.minimized', '.spotify-inner', '.spotify-expand', '.spotify-note',
+        '.book', '.art-card', '.art-image-button', '.art-meta', '.art-open', '.save-art',
+      ])shellTokensAll.add(name);
       // A visitor may move the mouse before the interactive styles load.
       shellTokensAll.add('.pointer-glow');
       const cover=shellTokens(body.slice(0,body.indexOf('</section>')));
