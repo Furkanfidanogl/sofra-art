@@ -10,6 +10,9 @@
     }
     picture.dataset.imageTheme = theme
   }
+  const door = template.content.querySelector('[data-midnight]')
+  door.hidden = new Date().getHours() >= 4
+  script.closest('section').after(door)
   template.replaceWith(template.content)
   const styles = [...document.querySelectorAll('link[data-full-style]')]
   // Keep the inline fallback until both sheets are ready.
@@ -24,12 +27,8 @@
     for (const link of styles) {
       if (!link.sheet) link.addEventListener('load', applyStyles, { once: true })
     }
-    // Show the door before deferred modules run.
     if (document.readyState === 'loading') {
-      document.addEventListener('readystatechange', () => {
-        if (new Date().getHours() < 4) document.querySelector('[data-midnight]')?.removeAttribute('hidden')
-        applyStyles()
-      }, { once: true })
+      document.addEventListener('readystatechange', applyStyles, { once: true })
     } else applyStyles()
   }
   script.remove()

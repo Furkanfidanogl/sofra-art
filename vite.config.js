@@ -118,8 +118,11 @@ export default defineConfig(({mode})=>{
         .replace(/<button(?![^>]*\bdisabled\b)([^>]*)>/g,'<button disabled data-shell-button$1>');
       // An inert picture prevents speculative downloads of the wrong time of day.
       const scene = fs.readFileSync('src/first-scene.js','utf8');
-      const ready = loadingShell.replace(/<picture>.*?<\/picture>/, picture =>
-        `<template>${picture}</template><script>${scene}</script><noscript>${picture}</noscript>`);
+      // Resolve both time-dependent elements together, before the next section can paint.
+      const door = loadingShell.match(/<button\b[^>]*\bdata-midnight\b[^>]*>.*?<\/button>/)?.[0];
+      if(!door)throw new Error('Missing midnight room entry');
+      const ready = loadingShell.replace(door, '').replace(/<picture>.*?<\/picture>/, picture =>
+        `<template>${picture}${door}</template><script>${scene}</script><noscript>${picture}</noscript>`);
       const page=html.replace('<div id="app"></div>',()=>`<div id="app">${ready}</div>`);
       if(!ctx.bundle)return page;
       const body=page.slice(page.indexOf('<body'));

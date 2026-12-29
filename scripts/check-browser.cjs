@@ -66,8 +66,14 @@ async function checkLateStyles(page) {
 
 async function checkFirstClock(page) {
   // Exercise just the initial HTML, before the application or clock module runs.
+  // Sample the door while the parser could still be waiting for the next chunk.
+  const sample = `<script>
+    const entry = document.querySelector('[data-midnight]')
+    document.body.dataset.earlyDoor = String(!!entry && !entry.hidden)
+  </script>`
   const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
     .replace(/<script type="module"[^>]*><\/script>/g, '')
+    .replace('<section id="bu-gece"', sample + '<section id="bu-gece"')
   await page.route(origin+'/', route => route.fulfill({
     contentType: 'text/html; charset=utf-8', body: shell
   }), {times:2})
@@ -75,6 +81,8 @@ async function checkFirstClock(page) {
     await page.clock.setFixedTime(new Date(2026,11,30,hour,minute))
     await page.goto(origin)
     const door = page.locator('[data-midnight]')
+    assert.equal(await page.locator('body').getAttribute('data-early-door'), String(open),
+      'Set the midnight room visibility before the daily section arrives')
     assert.equal(await door.isVisible(), open, 'The midnight room must use local time on first paint')
     assert.ok(await door.isDisabled(), 'The shell stays inert until its actions are ready')
   }
@@ -85,6 +93,11 @@ async function check(browser, width, language) {
     viewport: {width, height: 810}, locale: language, reducedMotion: 'reduce'
   })
   const errors = []
+  const distantImages = []
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname
+    if (/\/images\/night\/(compass|read-(?:look|small|slow))\.webp$/.test(path)) distantImages.push(path)
+  })
   page.on('pageerror', error => errors.push(error.message))
   await page.addInitScript(lang => {
     if (!localStorage.getItem('sofra-light')) localStorage.setItem('sofra-light','day')
@@ -112,6 +125,8 @@ async function check(browser, width, language) {
     await page.goto(origin)
     await page.waitForSelector('.light-picker')
     await page.waitForFunction(() => document.querySelector('.hero picture img')?.naturalWidth > 0)
+    assert.deepEqual(distantImages, [], 'Offscreen covers must leave the first connection to the hero')
+    assert.equal(await page.locator('.quiz-night-image img, .reading-card img').count(), 0)
     await fits()
     await activate('.mobile-menu')
     await page.waitForFunction(() => document.querySelector('#primary-nav').contains(document.activeElement))
@@ -123,12 +138,28 @@ async function check(browser, width, language) {
       const img = document.querySelector('.hero picture img:not([data-fade])')
       return img?.naturalWidth > 0 && /hero-midnight(-mobile)?\.webp$/.test(img.currentSrc)
     })
+    await page.locator('.quiz-night-image').scrollIntoViewIfNeeded()
+    await page.waitForFunction(() => document.querySelector('.quiz-night-image img')?.naturalWidth > 0)
     await activate('[data-action=quiz]')
     for (let i=0; i<3; i++) await activate('#quiz-dialog .quiz-option')
     await page.waitForSelector('#quiz-dialog[open] .quiz-shop-card')
     await fits()
     await page.keyboard.press('Escape')
     await page.waitForFunction(() => document.activeElement?.dataset.action === 'quiz')
+    const covers = await page.locator('#okuma .reading-card').all()
+    assert.equal(covers.length, 3)
+    for (const [index, card] of covers.entries()) {
+      await card.scrollIntoViewIfNeeded()
+      // WebKit can reject decode() while a newly inserted lazy image selects its source.
+      await page.waitForFunction(i => {
+        const image = document.querySelectorAll('#okuma .reading-card')[i]?.querySelector('img')
+        return image?.complete && image.naturalWidth > 0
+      }, index)
+      const cover = card.locator('img')
+      assert.equal(await cover.getAttribute('data-fallback'), null, 'The original reading cover must load')
+      await cover.evaluate(img => img.decode())
+    }
+    assert.equal(new Set(distantImages).size, 4, 'Show the quiz and all three reading covers on approach')
     await page.evaluate(() => {location.hash='fincan'})
     await activate('#toybox [data-turn]')
     await page.waitForFunction(() => document.activeElement?.matches('#toybox output h3'))

@@ -131,7 +131,7 @@ html { overflow-x:clip; scroll-padding-top:0; }
 .section-link svg { width:12px; height:12px; }
 .reading-grid,.shop-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:17px; }
 .reading-card,.shop-card { padding:0; background:var(--night-card); border:1px solid var(--night-line); border-radius:var(--night-radius); overflow:hidden; transition:transform .55s,border-color .55s; }
-.reading-card img,.shop-card img { width:100%; height:auto; display:block; aspect-ratio:3/2; object-fit:cover; }
+.reading-cover,.reading-card img,.shop-card img { width:100%; height:auto; display:block; aspect-ratio:3/2; object-fit:cover; }
 .shop-card img { object-fit:contain; background:var(--night-raised); }
 .reading-card>div,.shop-card>div { padding:18px; }
 .reading-card h3 { margin:10px 0; }
